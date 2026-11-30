@@ -129,6 +129,13 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
 .kdlg-conflit label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;cursor:pointer;}
 .kdlg-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px;}
 .kdlg-btns .btn{flex:1 1 140px;}
+/* Projet des primes quand la journée compte plusieurs chantiers */
+.repas-proj:empty{display:none;}
+.repas-proj{flex-basis:100%;width:100%;margin-top:10px;padding:10px 12px;border:1px dashed var(--marine-mid);border-radius:5px;background:var(--card-bg);}
+.repas-proj-titre{font-size:11px;font-weight:800;color:var(--marine);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;}
+.repas-proj-l{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:13px;}
+.repas-proj-l span{min-width:150px;font-weight:600;}
+.repas-proj-l select{padding:7px 10px;font-size:13px;border:1.5px solid var(--gris-brd);border-radius:3px;background:var(--input-bg);color:var(--texte);font-family:inherit;}
 /* Après un envoi (téléphone): proposer la sauvegarde */
 .apres-envoi{display:flex;flex-direction:column;gap:12px;background:var(--succes-lt);border-left:3px solid var(--succes);border-radius:3px;padding:14px 16px;margin-top:14px;font-size:13px;color:var(--texte);}
 /* Rappel de sauvegarde (étape Heures & Factures) */
@@ -1696,6 +1703,7 @@ function buildH(){
           <div class="repas-check${j.repas.peloi?' on-peloi':''}" onclick="togRepas('${j.key}','peloi')" title="1 par nuit couchée — Non applicable pour les projets HQ">Éloignement (PELOI)</div>
         </div>
         ${repNote?`<span class="repas-note">${repNote}</span>`:''}
+        <div class="repas-proj" id="rproj-${j.key}"></div>
       </div>
       <div id="tot-${j.key}"></div>
       <div id="per-${j.key}"></div>`;
@@ -1813,7 +1821,50 @@ function trierLignes(rows){
 const estTrie=rows=>rows.every((e,i)=>!i||String(rows[i-1].deb||'').localeCompare(String(e.deb||''))<=0);
 // Montants des primes de repas affiches dans l'app
 const PERDIEM={dej:20,din:23,sou:40,jou:83};
+// ── Projet des primes quand la journée compte plusieurs chantiers (2.13) ──
+// Par défaut (règle validée), toutes les primes repas / PELOI d'une journée de
+// chantier vont sur le premier chantier de la journée. Si l'employé a travaillé
+// sur 2 chantiers ou plus ce jour-là, il peut choisir le chantier de chaque
+// prime (j.repasProj = {dej, din, sou, jou, peloi}). L'activité G91xx ne change pas.
+// Une journée de bureau (aucun G####) garde la règle ADMIN + 73150, sans choix.
+const CLE_PRIME={RPDEJ:'dej',RPDIN:'din',RPSOU:'sou',RPJOU:'jou',PELOI:'peloi'};
+// Activités des primes de chantier (comme PRIME_CFG du Excel), pour la Révision
+const PRIME_ACT_REV={RPDEJ:'G9131',RPDIN:'G9132',RPSOU:'G9133',RPJOU:'G9133',PELOI:'G9140'};
+const NOM_PRIME={dej:'Déjeuner',din:'Dîner',sou:'Souper',jou:'Journée complète',peloi:'Éloignement (PELOI)'};
+// Chantiers (G####) qui ont des heures ce jour-là, dans l'ordre de la journée
+function chantiersJour(key){
+  const v=[];
+  (entr[key]||[]).forEach(e=>{if(!hCalc(e.deb,e.fin))return;const p=normProj(e.proj);if(/^G\d/.test(p)&&!v.includes(p))v.push(p);});
+  return v;
+}
+// Projet et contexte d'une prime de la journée j (utilisé par le Excel ET la Révision)
+function projetPrime(j,prime){
+  const projG=(entr[j.key]||[]).map(e=>normProj(e.proj)).find(p=>/^G\d/.test(p))||'';
+  const projJour=entr[j.key]&&entr[j.key][0]?normProj(entr[j.key][0].proj):'';
+  // Regle paie (Karl, 2026-09): les primes repas rattachees a des heures PAIE*/FORMATION*
+  // vont sur le projet ADMIN* correspondant, jamais sur le projet de salaire.
+  if(!projG)return {proj:projAdminRepas(projJour),surAdmin:true};
+  const choisi=j.repasProj&&j.repasProj[CLE_PRIME[prime]];
+  return {proj:(choisi&&chantiersJour(j.key).includes(choisi))?choisi:projG,surAdmin:false};
+}
+function setRepasProj(key,cle,val){
+  const j=jours.find(x=>x.key===key);if(!j)return;
+  j.repasProj=j.repasProj||{};j.repasProj[cle]=val;
+}
+function majRepasProj(key){
+  const el=document.getElementById('rproj-'+key);if(!el)return;
+  const j=jours.find(x=>x.key===key);
+  const ch=chantiersJour(key);
+  const r=(j&&j.repas)||{};
+  const cles=(r.jou?['jou']:['dej','din','sou'].filter(c=>r[c])).concat(r.peloi?['peloi']:[]);
+  if(!j||ch.length<2||!cles.length){el.innerHTML='';return;}
+  const prime={dej:'RPDEJ',din:'RPDIN',sou:'RPSOU',jou:'RPJOU',peloi:'PELOI'};
+  el.innerHTML=`<div class="repas-proj-titre">Plusieurs chantiers ce jour-là : choisissez le projet de chaque prime</div>`+
+    cles.map(c=>{const cur=projetPrime(j,prime[c]).proj;
+      return `<label class="repas-proj-l"><span>${NOM_PRIME[c]}</span><select onchange="setRepasProj('${key}','${c}',this.value)">${ch.map(p=>`<option value="${p}"${p===cur?' selected':''}>${p}</option>`).join('')}</select></label>`;}).join('');
+}
 function updPerdiem(key){
+  majRepasProj(key);
   const el=document.getElementById('per-'+key); if(!el)return;
   const j=jours.find(x=>x.key===key); const r=(j&&j.repas)||{};
   const lignes=[]; let total=0;
@@ -1936,7 +1987,7 @@ function onProjH(key,i,val){
   const libre=document.getElementById('proj-libre-'+key+'-'+i);
   if(libre)libre.style.display=val==='__libre__'?'block':'none';
 }
-function upE(k,i,f,v){entr[k][i][f]=v;}
+function upE(k,i,f,v){entr[k][i][f]=v;if(f==='proj')majRepasProj(k);}
 // Ajoute des minutes à une heure HH:MM (reste sur 24h)
 function addMin(hhmm,mins){
   const[h,m]=hhmm.split(':').map(Number);
@@ -2879,7 +2930,8 @@ function buildRes(){
         ...(j.repas.sou?[{prime:'RPSOU',desc:'Repas souper — 40 $'}]:[]),
       ];
       if(j.repas.peloi)items.push({prime:'PELOI',desc:"Prime d'éloignement — 1 par nuit couchée"});
-      items.forEach(ri=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${j.key}</td><td>${ri.prime}</td><td>${proj}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>${ri.desc}</td>`;tb.appendChild(tr);});
+      // Même projet que dans le Excel (avant, la Révision montrait le projet de la 1re ligne)
+      items.forEach(ri=>{const {proj,surAdmin}=projetPrime(j,ri.prime);const tr=document.createElement('tr');tr.innerHTML=`<td>${j.key}</td><td>${ri.prime}</td><td>${proj}</td><td>${surAdmin?'73150':(PRIME_ACT_REV[ri.prime]||'—')}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>${ri.desc}</td>`;tb.appendChild(tr);});
     }
   });
   if(tl){const tr=document.createElement('tr');tr.innerHTML=`<td>${fmt(lundiSemaine())}</td><td>TELEC</td><td>${telRegion()}</td><td>87000</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>Remboursement cellulaire</td>`;tb.appendChild(tr);}
@@ -3036,12 +3088,8 @@ function construireClasseur(){
       // sinon le projet de la 1re ligne du jour (ex: PAIESHERBR pour formation avec déplacement)
       // Projet de chantier de CETTE journee seulement (sans repli sur le reste de la semaine):
       // une journee de bureau garde ses repas en ADMIN*, meme si le lundi etait sur un chantier.
-      const projG=(entr[j.key]||[]).map(e=>normProj(e.proj)).find(p=>/^G\d/.test(p))||'';
-      const projJour=entr[j.key]&&entr[j.key][0]?normProj(entr[j.key][0].proj):'';
-      const surAdmin=!projG; // pas de projet G → contexte bureau/formation
-      // Regle paie (Karl, 2026-09): les primes repas rattachees a des heures PAIE*/FORMATION*
-      // vont sur le projet ADMIN* correspondant, jamais sur le projet de salaire.
-      const proj=projG||projAdminRepas(projJour);
+      // Projet de chaque prime: projetPrime() (premier chantier du jour, ou celui
+      // choisi par l'employé s'il y a plusieurs chantiers; ADMIN* au bureau)
       const items=j.repas.jou?[{prime:'RPJOU',desc:'Prime repas journée complète'}]:[
         ...(j.repas.dej?[{prime:'RPDEJ',desc:'Prime déjeuner — 20 $'}]:[]),
         ...(j.repas.din?[{prime:'RPDIN',desc:'Prime dîner — 23 $'}]:[]),
@@ -3050,6 +3098,7 @@ function construireClasseur(){
       if(j.repas.peloi)items.push({prime:'PELOI',desc:'Prime d’éloignement — 1 par nuit couchée (non applicable HQ)'});
       items.forEach(ri=>{
         const cfg=PRIME_CFG[ri.prime]||{act:'',grp:'L'};
+        const {proj,surAdmin}=projetPrime(j,ri.prime); // surAdmin: pas de projet G → bureau/formation
         const r=new Array(26).fill('');
         r[0]=toDate(j.key); r[1]=ci; r[2]=nu; r[3]=nc;
         r[4]=ri.prime;
@@ -3273,6 +3322,7 @@ function initTS(){
     const oc=sel.getAttribute('onchange')||'';
     // Exclure: Taux (Simple/Demi/Double), select date factures
     if(oc.includes("'taux'"))return;
+    if(oc.includes('setRepasProj'))return; // 2 ou 3 chantiers: un menu simple suffit
     if(oc.includes("'date'"))return;
     try{new TomSelect(sel,{maxOptions:400,allowEmptyOption:true,render:{no_results:()=>'<div class="no-results">Aucun r\u00e9sultat</div>'}});}catch(e){}
   });
