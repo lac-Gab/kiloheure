@@ -3882,7 +3882,11 @@ window.addEventListener('load',async()=>{
     document.body.classList.remove('depot-version');
     installerVersionGlissee(ev.dataTransfer&&ev.dataTransfer.files);
   });
-  verifierMAJ();
+  // Bannière « Nouvelle version » : ordinateur seulement. version.json (à la
+  // racine du site) annonce la version ORDINATEUR stable aux postes installés;
+  // le téléphone, lui, se met à jour seul par son service worker. Ne jamais y
+  // mettre une bêta: les collègues verraient une fausse mise à jour.
+  if(IS_ELECTRON)verifierMAJ();
   // Restaurer le mode sombre
   if(stGet('gemitech_dark')==='1'){
     document.body.classList.add('dark');
