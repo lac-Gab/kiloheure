@@ -118,6 +118,17 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
 .sauv-btns{display:flex;gap:10px;flex-wrap:wrap;}
 .sauv-btn{flex:1 1 200px;padding:14px 16px;font-size:14px;}
 .sauv-derniere{font-size:12px;color:var(--gris-mid);margin-top:10px;}
+/* Fenêtre de choix (restauration: fusionner ou remplacer) */
+.kdlg-fond{position:fixed;inset:0;z-index:4000;background:rgba(10,16,30,.55);display:flex;align-items:center;justify-content:center;padding:14px;}
+.kdlg{background:var(--card-bg);color:var(--texte);border-radius:8px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 12px 48px rgba(0,0,0,.35);padding:18px 20px;}
+.kdlg-titre{font-size:16px;font-weight:800;color:var(--marine);margin-bottom:10px;}
+.kdlg-corps{font-size:13px;line-height:1.55;}
+.kdlg-corps p{margin:0 0 10px;}
+.kdlg-conflit{border:1px solid var(--gris-brd);border-radius:5px;padding:10px 12px;margin-bottom:8px;}
+.kdlg-sem{font-weight:800;margin-bottom:6px;}
+.kdlg-conflit label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;cursor:pointer;}
+.kdlg-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px;}
+.kdlg-btns .btn{flex:1 1 140px;}
 /* Après un envoi (téléphone): proposer la sauvegarde */
 .apres-envoi{display:flex;flex-direction:column;gap:12px;background:var(--succes-lt);border-left:3px solid var(--succes);border-radius:3px;padding:14px 16px;margin-top:14px;font-size:13px;color:var(--texte);}
 /* Rappel de sauvegarde (étape Heures & Factures) */
@@ -3487,18 +3498,139 @@ async function exporterDonnees(){
     alert('La sauvegarde n\'a pas pu être créée.');
   }
 }
+// ── Fusion: ajouter les semaines d'un autre appareil sans perdre les siennes ──
+// Règles, semaine par semaine (clé = date du dimanche):
+//  - présente d'un seul côté, ou vide d'un côté → on garde celle qui a du contenu;
+//  - identique des deux côtés → rien à faire;
+//  - différente des deux côtés → l'employé choisit (choix[wk] = 'local'|'fichier').
+// Profil, listes, registre KM, réglages: ceux de cet appareil sont gardés; ce
+// qui manque est pris dans le fichier (projets ajoutés et trajets: réunis).
+const semVide=s=>!s||(!Object.values(s.entr||{}).some(r=>(r||[]).length)&&!(s.facts||[]).length&&!(s.envois||[]).length&&!(s.kmTrips||[]).length);
+const contenuSem=s=>JSON.stringify({entr:s.entr||{},facts:s.facts||[],envois:s.envois||[],kmTrips:s.kmTrips||[],
+  repas:(s.jours||[]).map(j=>[j.key,j.repas||{}])});
+function resumeSem(s){
+  let h=0;Object.values(s.entr||{}).forEach(r=>(r||[]).forEach(e=>{h+=hCalc(e.deb,e.fin)||0;}));
+  const env=(s.envois||[]);const de=env[env.length-1];
+  return `${h.toFixed(2)} h, ${(s.facts||[]).length} facture(s)`+(de?`, envoyée le ${libEnvoi(de.ts)}`:', non envoyée');
+}
+const brouillonDe=store=>{try{return JSON.parse(store.gemitech_brouillon||'{}')||{};}catch(e){return {};}};
+function conflitsSauvegarde(localStore,doc){
+  const sl=brouillonDe(localStore).sems||{}, sf=brouillonDe(doc.store).sems||{};
+  return Object.keys(sf).filter(wk=>!semVide(sl[wk])&&!semVide(sf[wk])&&contenuSem(sl[wk])!==contenuSem(sf[wk]))
+    .sort().map(wk=>({wk,local:resumeSem(sl[wk]),fichier:resumeSem(sf[wk]),
+      // Proposé par défaut: celle qui a été envoyée le plus récemment, sinon la plus remplie
+      defaut:(()=>{const el=(sl[wk].envois||[]).slice(-1)[0],ef=(sf[wk].envois||[]).slice(-1)[0];
+        if(el||ef)return (ef&&(!el||ef.ts>el.ts))?'fichier':'local';
+        return resumeSem(sf[wk]).length>0&&parseFloat(resumeSem(sf[wk]))>parseFloat(resumeSem(sl[wk]))?'fichier':'local';})()}));
+}
+function fusionnerSauvegarde(localStore,doc,choix){
+  choix=choix||{};
+  const store={...localStore};
+  const bl=brouillonDe(localStore), bf=brouillonDe(doc.store);
+  const sems_=bl.sems||{}, sf=bf.sems||{};
+  let ajoutees=0,remplacees=0;
+  Object.keys(sf).forEach(wk=>{
+    const l=sems_[wk],f=sf[wk];
+    if(semVide(f))return;
+    const prendre=semVide(l)||(contenuSem(l)!==contenuSem(f)&&choix[wk]==='fichier');
+    if(!prendre)return;
+    // Les photos de la semaine prise dans le fichier y sont remises (fi.data),
+    // puis rangées au redémarrage par migrerPieces()
+    const copie=JSON.parse(JSON.stringify(f));
+    (copie.facts||[]).forEach(fa=>(fa.fichiers||[]).forEach(fi=>{
+      if(fi.fichier&&doc.pieces&&doc.pieces[fi.fichier]){fi.data=doc.pieces[fi.fichier];delete fi.fichier;}
+    }));
+    if(semVide(l))ajoutees++;else remplacees++;
+    sems_[wk]=copie;
+  });
+  bl.sems=sems_;
+  // Champs du profil vides ici: repris du fichier
+  ['empNum','empCie','empPrenom','empNom','empGrp','empBon','empGV'].forEach(c=>{if(!bl[c]&&bf[c])bl[c]=bf[c];});
+  if(!bl.ts)bl.ts=Date.now();
+  store.gemitech_brouillon=JSON.stringify(bl);
+  // Réglages et clés absents ici: repris du fichier (jamais les copies internes)
+  Object.keys(doc.store).forEach(k=>{
+    if(k===SAUV_KEY||/^store_|_secours_/.test(k))return;
+    if(store[k]===undefined||store[k]===null||store[k]==='')store[k]=doc.store[k];
+  });
+  // Projets ajoutés à la main (Options > Listes): réunis
+  try{
+    const ll=JSON.parse(localStore[LISTES_KEY]||'{}'),lf=JSON.parse(doc.store[LISTES_KEY]||'{}');
+    const perso=[...(ll.perso||[])];(lf.perso||[]).forEach(p=>{if(!perso.some(x=>x.code===p.code))perso.push(p);});
+    if(perso.length){ll.perso=perso;store[LISTES_KEY]=JSON.stringify(ll);}
+  }catch(e){}
+  // Registre KM manuel: trajets réunis, véhicule de cet appareil gardé
+  try{
+    if(localStore[RK_KEY]&&doc.store[RK_KEY]){
+      const rl=JSON.parse(localStore[RK_KEY]),rf=JSON.parse(doc.store[RK_KEY]);
+      const vus=new Set((rl.entrees||[]).map(e=>JSON.stringify(e)));
+      (rf.entrees||[]).forEach(e=>{if(!vus.has(JSON.stringify(e)))(rl.entrees=rl.entrees||[]).push(e);});
+      rl.annees={...(rf.annees||{}),...(rl.annees||{})};
+      store[RK_KEY]=JSON.stringify(rl);
+    }
+  }catch(e){}
+  store[SAUV_KEY]=String(Date.now());
+  return {store,ajoutees,remplacees};
+}
+
+// Petite fenêtre de choix dans la page (pas de boîte native: plus lisible, et
+// elle ne bloque pas la fenêtre comme alert/confirm sous Windows)
+function dialogue(titre,html,boutons){
+  return new Promise(res=>{
+    const fond=document.createElement('div');fond.className='kdlg-fond';
+    fond.innerHTML=`<div class="kdlg" role="dialog" aria-modal="true"><div class="kdlg-titre">${titre}</div><div class="kdlg-corps">${html}</div>
+      <div class="kdlg-btns">${boutons.map((b,i)=>`<button class="btn ${b.principal?'bpr':'bgh'}" data-i="${i}">${b.texte}</button>`).join('')}</div></div>`;
+    fond.addEventListener('click',ev=>{
+      const b=ev.target.closest('[data-i]');if(!b)return;
+      const choix={};fond.querySelectorAll('input[type=radio]:checked').forEach(r=>{choix[r.name]=r.value;});
+      fond.remove();res({valeur:boutons[+b.dataset.i].valeur,choix});
+    });
+    document.body.appendChild(fond);
+  });
+}
+
 async function importerDonnees(fichier){
   if(!fichier)return;
   let doc;
   try{doc=JSON.parse(await fichier.text());}catch(e){alert('Ce fichier n\'est pas une sauvegarde KiloHeure lisible.');return;}
   if(!doc||doc.format!==FORMAT_SAUV||!doc.store){alert('Ce fichier n\'est pas une sauvegarde KiloHeure.');return;}
-  let nbSem=0;try{nbSem=Object.keys(JSON.parse(doc.store.gemitech_brouillon||'{}').sems||{}).length;}catch(e){}
+  let nbSem=0;try{nbSem=Object.keys(brouillonDe(doc.store).sems||{}).filter(wk=>!semVide(brouillonDe(doc.store).sems[wk])).length;}catch(e){}
   const d=new Date(doc.cree);
-  if(!confirm(`Restaurer cette sauvegarde?\n\nCréée le ${d.getDate()} ${MO[d.getMonth()]} ${d.getFullYear()} sur ${doc.plateforme==='telephone'?'un téléphone':'un ordinateur'}`
-    +` — ${nbSem} semaine(s), ${Object.keys(doc.pieces||{}).length} photo(s).\n\nElle REMPLACE ce qui est dans cet appareil. L'état actuel est d'abord mis de côté.`))return;
-  try{
+  const bf=brouillonDe(doc.store);
+  const qui=(bf.empPrenom||bf.empNom)?`${bf.empPrenom||''} ${bf.empNom||''}${bf.empNum?' (no '+bf.empNum+')':''}`:'—';
+  // 1. Fusionner (recommandé) ou tout remplacer
+  const r1=await dialogue('Restaurer une sauvegarde',
+    `<p>Fichier créé le <strong>${d.getDate()} ${MO[d.getMonth()]} ${d.getFullYear()}</strong> sur ${doc.plateforme==='telephone'?'un téléphone':'un ordinateur'} — ${echapHtml(qui)}.<br>
+     ${nbSem} semaine(s) remplie(s), ${Object.keys(doc.pieces||{}).length} photo(s).</p>
+     <p><strong>Fusionner</strong> ajoute les semaines du fichier à celles de cet appareil; si une même semaine est différente des deux côtés, vous choisissez laquelle garder.</p>
+     <p><strong>Tout remplacer</strong> efface ce qui est sur cet appareil et met le fichier à la place.</p>`,
+    [{texte:'Fusionner',valeur:'fusion',principal:true},{texte:'Tout remplacer',valeur:'remplacer'},{texte:'Annuler',valeur:null}]);
+  if(!r1.valeur)return;
+  sauverAvantFermeture();
+  let store;
+  if(r1.valeur==='remplacer'){
+    if(!confirm('Tout remplacer? Les semaines de cet appareil seront remplacées par celles du fichier.\n\nL\'état actuel est d\'abord mis de côté.'))return;
     // Remettre chaque photo dans sa facture: elle sera rangée au redémarrage
-    const store=storeDepuisSauvegarde(doc);
+    store=storeDepuisSauvegarde(doc);
+  } else {
+    // 2. Semaines différentes des deux côtés: l'employé choisit
+    const conflits=conflitsSauvegarde(__store,doc);
+    let choix={};
+    if(conflits.length){
+      const lib=wk=>{const[y,m,j]=wk.split('-').map(Number);const x=new Date(y,m-1,j);return 'Semaine du '+x.getDate()+' '+MO[x.getMonth()]+' '+y;};
+      const r2=await dialogue(`${conflits.length} semaine(s) différente(s) des deux côtés`,
+        `<p>Pour chacune, laquelle garder?</p>`+conflits.map(c=>`<div class="kdlg-conflit"><div class="kdlg-sem">${lib(c.wk)}</div>
+          <label><input type="radio" name="${c.wk}" value="local"${c.defaut==='local'?' checked':''}> Celle de cet appareil — ${c.local}</label>
+          <label><input type="radio" name="${c.wk}" value="fichier"${c.defaut==='fichier'?' checked':''}> Celle du fichier — ${c.fichier}</label></div>`).join(''),
+        [{texte:'Fusionner',valeur:'ok',principal:true},{texte:'Annuler',valeur:null}]);
+      if(!r2.valeur)return;
+      choix=r2.choix;
+    }
+    const res=fusionnerSauvegarde(__store,doc,choix);
+    store=res.store;
+    if(!res.ajoutees&&!res.remplacees){alert('Rien à ajouter : cet appareil contient déjà toutes les semaines de ce fichier.');return;}
+  }
+  try{
     // Plus aucune écriture de la page d'ici le redémarrage (sinon l'ancienne
     // saisie, encore à l'écran, écraserait ce qu'on vient de restaurer)
     __restaurationFaite=false; clearTimeout(__saveTimer);
