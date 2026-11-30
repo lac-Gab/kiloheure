@@ -1,50 +1,35 @@
-// KiloHeure Service Worker — v1.0.1
-const CACHE = 'kiloheure-v1.0.1';
-
-const PRECACHE = [
+// KiloHeure — service worker (généré par scripts/construire-mobile.ps1, ne pas modifier à la main)
+// Version 2.13.0-beta : changer de version renouvelle toute la copie hors ligne.
+const CACHE = 'kiloheure-2.13.0-beta';
+const FICHIERS = [
+  './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
+  './icon-maskable.png',
+  './apple-touch-icon.png',
+  './vendor/jspdf.umd.min.js',
+  './vendor/pdf.min.js',
+  './vendor/pdf.worker.min.js',
+  './vendor/tom-select.complete.min.js',
+  './vendor/tom-select.min.css',
+  './vendor/xlsx.full.min.js'
 ];
-
-const CDN_HOSTS = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net'];
-
 self.addEventListener('install', e => {
-  e.waitUntil(
-    caches.open(CACHE).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting())
-  );
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
 });
-
 self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
-    ).then(() => self.clients.claim())
-  );
+  e.waitUntil(caches.keys()
+    .then(ks => Promise.all(ks.filter(k => k.startsWith('kiloheure-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
 });
-
+// Réseau d'abord (toujours la dernière version quand il y a Internet),
+// copie hors ligne en secours (chantier sans réseau).
 self.addEventListener('fetch', e => {
-  const url = new URL(e.request.url);
-
-  // CDN (librairies versionnées): cache-first
-  if (CDN_HOSTS.includes(url.hostname)) {
-    e.respondWith(
-      caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy));
-        return res;
-      }))
-    );
-    return;
-  }
-
-  // App (index.html etc.): network-first avec fallback cache (hors ligne)
-  e.respondWith(
-    fetch(e.request).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copy));
-      return res;
-    }).catch(() => caches.match(e.request).then(hit => hit || caches.match('./index.html')))
-  );
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(fetch(e.request).then(r => {
+    if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); }
+    return r;
+  }).catch(() => caches.match(e.request).then(hit => hit || caches.match('./index.html'))));
 });

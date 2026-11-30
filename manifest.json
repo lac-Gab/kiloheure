@@ -1,7 +1,7 @@
 {
   "name": "KiloHeure — Feuille de temps",
   "short_name": "KiloHeure",
-  "description": "Feuille de temps avec export Maestro — Gémitech Électrotechnique",
+  "description": "Feuille de temps avec export Maestro — Groupe SGE",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

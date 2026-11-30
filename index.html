@@ -2,21 +2,26 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Application interne: ne pas indexer quand elle est publiée sur le Web -->
+<meta name="robots" content="noindex, nofollow, noarchive">
 <title>KiloHeure — Feuille de temps</title>
+<link rel="icon" type="image/png" href="./icon-192.png">
+<!-- Installation sur l'écran d'accueil (Android et iPhone) -->
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#1B2A4A">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KiloHeure">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script>pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
+<!-- Librairies embarquees: aucun acces Internet requis -->
+<script src="./vendor/jspdf.umd.min.js"></script>
+<script src="./vendor/xlsx.full.min.js"></script>
+<link href="./vendor/tom-select.min.css" rel="stylesheet">
+<script src="./vendor/tom-select.complete.min.js"></script>
+<script src="./vendor/pdf.min.js"></script>
+<script>if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='./vendor/pdf.worker.min.js';</script>
 <style>
 :root{
   --marine:#1B2A4A;--marine-mid:#243860;--marine-lt:#E8EDF5;
@@ -109,8 +114,80 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
 .wnav .wlbl{font-size:14px;font-weight:700;color:var(--marine);}
 .wnbtn{background:none;border:1.5px solid var(--gris-brd);border-radius:3px;padding:6px 14px;cursor:pointer;font-size:12px;color:var(--marine-mid);font-weight:700;transition:all .15s;text-transform:uppercase;letter-spacing:.3px;}
 .wnbtn:hover{background:var(--marine-lt);border-color:var(--marine-mid);}
+/* Options > Sauvegarde */
+.sauv-btns{display:flex;gap:10px;flex-wrap:wrap;}
+.sauv-btn{flex:1 1 200px;padding:14px 16px;font-size:14px;}
+.sauv-derniere{font-size:12px;color:var(--gris-mid);margin-top:10px;}
+/* Rappel de sauvegarde (étape Heures & Factures) */
+.rappel-sauv{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#FFF8E7;border-left:3px solid var(--accent);border-radius:3px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:#1B2A4A;}
+.rappel-sauv .btn{padding:8px 14px;}
+body.dark .rappel-sauv{background:#2E2614;color:var(--texte);}
+/* Options > Listes */
+.lst-vues{display:flex;gap:0;margin-bottom:16px;border:1.5px solid var(--gris-brd);border-radius:4px;overflow:hidden;width:fit-content;}
+.lst-vue-btn{background:none;border:none;padding:7px 14px;font-size:12px;font-weight:700;color:var(--marine);cursor:pointer;font-family:inherit;}
+.lst-vue-btn+.lst-vue-btn{border-left:1.5px solid var(--gris-brd);}
+.lst-vue-btn.active{background:var(--marine);color:#fff;}
+.lst-entete{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
+.lst-nb{font-weight:600;text-transform:none;letter-spacing:0;color:var(--gris-mid);}
+.lst-actions{display:flex;gap:6px;}
+.lst-actions button{background:none;border:1px solid var(--gris-brd);border-radius:3px;padding:4px 10px;font-size:11px;font-weight:700;color:var(--marine);cursor:pointer;font-family:inherit;}
+.lst-actions button:hover{background:var(--marine-lt);}
+.lst-filtre{width:100%;padding:8px 10px;font-size:13px;border:1.5px solid var(--gris-brd);border-radius:3px;background:var(--input-bg);color:var(--texte);font-family:inherit;margin-bottom:6px;}
+.lst-liste{max-height:220px;overflow-y:auto;border:1px solid var(--gris-brd);border-radius:4px;background:var(--input-bg);}
+.lst-o{display:flex;align-items:center;gap:10px;padding:6px 10px;font-size:13px;border-bottom:1px solid var(--gris-bg);cursor:pointer;color:var(--texte);}
+.lst-o:last-child{border-bottom:none;}
+.lst-o:hover{background:var(--marine-lt);}
+.lst-o input{margin:0;flex-shrink:0;}
+.lst-o .lst-t{flex:1;}
+.lst-o .lst-tag{font-size:10px;font-weight:800;color:var(--gris-mid);text-transform:uppercase;letter-spacing:.4px;}
+.lst-o .lst-sup{border:none;background:none;color:var(--rouge);font-size:15px;cursor:pointer;padding:0 4px;}
+.lst-ajout{display:flex;gap:6px;margin-top:8px;}
+.lst-ajout input{flex:1;min-width:0;padding:8px 10px;font-size:13px;border:1.5px solid var(--gris-brd);border-radius:3px;background:var(--input-bg);color:var(--texte);font-family:inherit;}
+.lst-ajout input:first-child{flex:0 0 150px;}
+/* Options > Version: zone de dépôt d'un .asar */
+.ver-depot{border:2px dashed var(--gris-brd);border-radius:4px;padding:16px;text-align:center;font-size:12px;color:var(--gris-mid);margin-bottom:12px;}
+body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine-lt);color:var(--marine);}
+/* Semaine envoyée à la paie */
+.envoi-bandeau{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--succes-lt);border-left:3px solid var(--succes);border-radius:3px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--texte);}
+.envoi-bandeau.modif{background:var(--rouge-lt);border-left-color:var(--rouge);}
+#step3.verrou #hcont,#step3.verrou #pnf,#step3.verrou #pnk,#step3.verrou .telbloc{opacity:.55;}
+.mi-envoi{display:inline-block;font-size:10px;font-weight:800;color:var(--succes);text-transform:uppercase;letter-spacing:.4px;margin-left:6px;}
+.kcal-j.envoyee{background:var(--succes-lt);}
+.kcal-j.envoyee.choisie{background:var(--marine);}
+.kcal-pied .env{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--succes-lt);border:1px solid var(--succes);margin:0 4px 0 10px;vertical-align:middle;}
+/* Onglet Factures survolé par des fichiers glissés */
+#pnf.survol-depot{outline:2px dashed var(--marine);outline-offset:6px;border-radius:4px;background:var(--marine-lt);}
+/* Carte de dépense survolée: les fichiers lâchés y seront joints */
+.fcrd.survol-carte{outline:2px dashed var(--succes);outline-offset:3px;background:var(--succes-lt);}
+/* Libellé de semaine cliquable: ouvre le calendrier */
+.sem-btn{background:var(--marine-lt);border:1.5px solid var(--gris-brd);border-radius:3px;padding:7px 14px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:800;color:var(--marine);display:inline-flex;align-items:center;gap:8px;}
+.sem-btn:hover{border-color:var(--marine-mid);}
+.sem-btn .cal-ico{flex-shrink:0;}
+
+/* ── Calendrier (choix de la semaine) ── */
+.kcal{position:absolute;z-index:3000;background:var(--card-bg);border:1.5px solid var(--gris-brd);border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px;width:300px;color:var(--texte);}
+.kcal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.kcal-mois{font-weight:800;font-size:14px;color:var(--marine);text-transform:capitalize;}
+.kcal-nav{background:none;border:1px solid var(--gris-brd);border-radius:3px;width:30px;height:28px;cursor:pointer;color:var(--marine);font-weight:800;}
+.kcal-nav:hover{background:var(--marine-lt);}
+.kcal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.kcal-jc{font-size:10px;font-weight:800;color:var(--gris-mid);text-align:center;padding:4px 0;text-transform:uppercase;}
+.kcal-sem{display:contents;}
+.kcal-j{position:relative;text-align:center;padding:7px 0;font-size:13px;border-radius:3px;cursor:pointer;border:1px solid transparent;}
+.kcal-j.hors{color:var(--gris-mid);opacity:.55;}
+.kcal-j.dim{color:var(--double);}
+.kcal-j.survol{background:var(--marine-lt);}
+.kcal-j.choisie{background:var(--marine);color:#fff;opacity:1;}
+.kcal-j.auj{border-color:var(--rouge);font-weight:800;}
+.kcal-j.donnees::after{content:'';position:absolute;left:50%;bottom:2px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--succes);}
+.kcal-j.choisie.donnees::after{background:#fff;}
+.kcal-pied{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:11px;color:var(--gris-mid);}
+.kcal-pied button{background:none;border:1px solid var(--gris-brd);border-radius:3px;padding:4px 10px;cursor:pointer;font-family:inherit;font-size:11px;font-weight:700;color:var(--marine);}
+.kcal-pied .pt{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--succes);margin-right:4px;vertical-align:middle;}
 
 .wgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.btn-selsem{margin-top:10px;width:100%;background:var(--marine-lt);color:var(--marine);border:1.5px dashed var(--marine);border-radius:3px;padding:10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.2px;}
+.btn-selsem:hover{background:var(--marine);color:#fff;border-style:solid;}
 .dbtn{border:1.5px solid var(--gris-brd);background:#fff;border-radius:3px;padding:10px 3px;cursor:pointer;text-align:center;transition:all .15s;user-select:none;}
 .dbtn:hover{border-color:var(--rouge);background:var(--rouge-lt);}
 .dbtn.wknd{background:#FAFAFA;}
@@ -149,12 +226,22 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
 .erow input,.erow select{padding:9px 10px;font-size:13px;}
 .hcalc{font-size:12px;font-weight:700;color:var(--succes);text-align:center;padding:4px 0;grid-column:3/5;}
 
-/* Sélecteurs heure/min — sans label pour aligner avec le reste */
+/* Heure de début / fin: un seul champ texte. Les anciens menus heure + minute
+   + petit champ clavier ne tenaient pas dans la colonne: la règle générale des
+   input (largeur 100 %) écrasait les menus jusqu'à les rendre illisibles. */
 .hsel{display:flex;flex-direction:column;gap:0;}
 .hsel label{display:none;}
-.hpair{display:flex;align-items:center;gap:4px;height:100%;}
-.hpair select{padding:9px 6px;font-size:13px;flex:1;min-width:0;}
-.hcolon{font-size:16px;font-weight:700;color:var(--marine);flex-shrink:0;}
+.hcombo{display:flex;align-items:stretch;width:100%;}
+.hcombo .htime{flex:1;min-width:0;border-top-right-radius:0!important;border-bottom-right-radius:0!important;}
+.hdrop{flex:0 0 26px;border:1.5px solid var(--gris-brd);border-left:none;border-radius:0 3px 3px 0;background:var(--gris-bg);color:var(--marine);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
+.hdrop:hover{background:var(--marine-lt);}
+.klist{position:absolute;z-index:3000;max-height:260px;overflow-y:auto;background:var(--card-bg);border:1.5px solid var(--gris-brd);border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.16);}
+.klist-o{padding:6px 12px;font-size:13px;text-align:center;cursor:pointer;font-variant-numeric:tabular-nums;color:var(--texte);}
+.klist-o.plein{font-weight:700;}
+.klist-o:hover{background:var(--marine-lt);}
+.klist-o.sel{background:var(--marine);color:#fff;}
+.erow input.htime{width:100%;text-align:center;font-size:15px;font-weight:700;letter-spacing:.5px;font-variant-numeric:tabular-nums;}
+.erow input.htime.hinvalide{border-color:var(--rouge);background:rgba(200,16,46,.08);}
 
 /* Total journée */
 .jtot{background:var(--marine);color:#fff;font-size:13px;font-weight:500;padding:9px 16px;border-radius:3px;margin:6px 0 14px;letter-spacing:.2px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
@@ -165,6 +252,7 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
 .jtot-dbl strong{color:#D8A9FF;}
 .jtot-bq strong{color:#9FC4FF;}
 .jtot-right{font-size:13px;font-weight:700;white-space:nowrap;margin-left:auto;}
+.jtot-per{background:var(--marine-mid);margin-top:-8px;}
 
 .bqcell{display:flex;flex-direction:column;align-items:center;gap:2px;}
 .bqcell input[type=checkbox]{width:18px;height:18px;cursor:pointer;accent-color:var(--marine);}
@@ -206,6 +294,9 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
 .jshd{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:3px;margin-bottom:12px;background:var(--marine-lt);border-left:3px solid var(--marine);}
 .jshd.idim{background:var(--double-lt);border-left-color:var(--double);}
 .jshd .jsdate{font-size:14px;font-weight:700;color:var(--marine);}
+.btnbal{margin-left:auto;background:var(--marine);color:#fff;border:none;border-radius:3px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.2px;}
+.btnbal:hover{background:var(--marine-mid);}
+body.dark .btnbal{background:var(--marine);}
 .jshd.idim .jsdate{color:var(--double);}
 .bpill{font-size:10px;font-weight:800;letter-spacing:.4px;padding:2px 8px;border-radius:2px;color:#fff;text-transform:uppercase;display:inline-block;}
 .pdbl{background:var(--double);}
@@ -237,6 +328,7 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
 /* ── Upload factures ── */
 .fact-upload-zone{margin-top:10px;border:1.5px dashed var(--gris-brd);border-radius:3px;padding:10px 14px;background:#FAFBFD;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .15s;}
 .fact-upload-zone:hover{border-color:var(--marine);background:var(--marine-lt);}
+.fact-upload-zone.survol{border-color:var(--succes);background:var(--succes-lt);border-style:solid;}
 .fact-upload-zone input[type=file]{display:none;}
 .fact-upload-lbl{font-size:12px;color:var(--gris-mid);font-weight:600;}
 .fact-upload-lbl span{color:var(--marine);text-decoration:underline;}
@@ -305,6 +397,53 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
 .paie-email a{font-size:13px;font-weight:700;color:var(--marine);text-decoration:none;}
 .paie-email a:hover{text-decoration:underline;}
 
+/* ══ Menu Options ══ */
+.mnu-overlay{display:none;position:fixed;inset:0;background:rgba(10,15,25,.55);z-index:2000;align-items:flex-start;justify-content:center;padding:60px 16px 16px;}
+.mnu-overlay.open{display:flex;}
+.mnu-panel{background:var(--card-bg);border-radius:8px;width:100%;max-width:620px;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 12px 48px rgba(0,0,0,.35);overflow:hidden;}
+.mnu-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--gris-brd);}
+.mnu-titre{font-size:16px;font-weight:800;color:var(--marine);letter-spacing:.3px;}
+.mnu-close{background:none;border:none;font-size:16px;cursor:pointer;color:var(--gris-mid);padding:4px 8px;}
+.mnu-close:hover{color:var(--rouge);}
+.mnu-tabs{display:flex;gap:2px;padding:10px 16px 0;border-bottom:1px solid var(--gris-brd);flex-wrap:wrap;}
+.mnu-tab{background:none;border:none;padding:9px 14px;font-size:12px;font-weight:700;color:var(--gris-mid);cursor:pointer;font-family:inherit;border-bottom:2px solid transparent;letter-spacing:.2px;}
+.mnu-tab.active{color:var(--marine);border-bottom-color:var(--rouge);}
+.mnu-body{padding:18px 20px;overflow-y:auto;}
+.mnu-sec{display:none;}
+.mnu-sec.active{display:block;}
+.mnu-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--gris-mid);margin-bottom:12px;}
+.mnu-theme-btns{display:flex;gap:10px;}
+.mnu-theme-opt{flex:1;padding:16px;border:2px solid var(--gris-brd);border-radius:6px;background:var(--input-bg);color:var(--texte);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;}
+.mnu-theme-opt.sel{border-color:var(--rouge);background:var(--rouge-lt);color:var(--rouge);}
+.mnu-user-card{background:var(--marine-lt);border-radius:5px;padding:14px 16px;font-size:13px;line-height:1.8;color:var(--texte);margin-bottom:14px;}
+.mnu-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.bdanger{background:var(--rouge-lt);color:var(--rouge);border:1.5px solid var(--rouge);}
+.bdanger:hover{background:var(--rouge);color:#fff;}
+.mnu-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--gris-brd);border-radius:5px;margin-bottom:8px;font-size:13px;background:var(--input-bg);}
+.mnu-item .mi-main{flex:1;font-weight:600;color:var(--texte);}
+.mnu-item .mi-sub{font-size:11px;color:var(--gris-mid);}
+.mnu-item .mi-val{font-weight:800;color:var(--marine);white-space:nowrap;}
+.mnu-item button{background:var(--marine);color:#fff;border:none;border-radius:3px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;}
+.mnu-vide{font-size:13px;color:var(--gris-mid);font-style:italic;padding:8px 0;}
+
+/* Registre kilometrage */
+.rk-veh{background:var(--marine-lt);border-radius:5px;padding:14px 16px;margin-bottom:6px;}
+.rk-vtit{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--marine);margin-bottom:10px;}
+.rk-vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;}
+.rk-row{display:grid;grid-template-columns:150px 90px 150px minmax(180px,1fr) minmax(150px,1fr) 34px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--gris-brd);}
+.rk-row input[type=text],.rk-row input[type=number],.rk-row input[type=date]{padding:9px 10px;font-size:13px;border:1.5px solid var(--gris-brd);border-radius:3px;background:var(--input-bg);color:var(--texte);font-family:inherit;width:100%;}
+.rk-type{display:flex;gap:10px;font-size:12px;font-weight:700;color:var(--texte);}
+.rk-type label{display:flex;align-items:center;gap:4px;cursor:pointer;}
+.rk-vide{font-size:13px;color:var(--gris-mid);font-style:italic;padding:12px 0;}
+@media(max-width:900px){
+  .rk-row{grid-template-columns:1fr 1fr;gap:8px;background:var(--card-bg);border:1px solid var(--gris-brd);border-radius:6px;padding:12px;margin-bottom:10px;}
+  .rk-row>input[type=text]{grid-column:1/3;}
+  .rk-row>.rk-type{grid-column:1/3;}
+  .rk-row>.btndel{grid-column:1/3;justify-self:end;width:auto;padding:7px 20px;}
+}
+
+.rev-sem{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--gris-brd);}
+.rev-sem-lbl{font-size:14px;font-weight:800;color:var(--marine);}
 .astrip{padding:10px 14px;border-radius:3px;font-size:13px;margin-bottom:14px;border-left:3px solid;}
 .ai{background:var(--marine-lt);color:var(--marine);border-color:var(--marine);}
 .adbl{background:var(--double-lt);color:var(--double);border-color:var(--double);margin-bottom:9px;}
@@ -421,6 +560,29 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
 
   /* Toggle sombre plus petit */
   .dark-toggle{padding:6px 10px;font-size:13px;}
+
+  /* ── Téléphone (2.13): ajustements de la page commune ── */
+  /* rRows remet display:grid sur la rangée de titres: la forcer cachée,
+     sinon la page déborde en largeur (1186 px sur un écran de 390). */
+  .rhdr{display:none!important;}
+  /* Semaine: le libellé (calendrier) en haut, ◀ ▶ côte à côte dessous */
+  .wnav{flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:8px;}
+  .wnav .sem-btn{order:-1;width:100%;justify-content:center;padding:11px 12px;}
+  .wnav .wnbtn{flex:1;padding:10px 8px;}
+  .rev-sem .btn{flex:1;}
+  .rev-sem .sem-btn{width:100%;justify-content:center;order:-1;}
+  /* Cibles assez grandes pour un doigt */
+  .hdrop{flex-basis:42px;}
+  .repas-check{min-height:42px;}
+  .btndel{min-width:44px;min-height:40px;}
+  .envoi-bandeau .btn{width:100%;}
+  /* Options: onglets qui défilent sur une ligne, panneau presque plein écran */
+  .mnu-panel{max-height:92vh;}
+  .mnu-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .mnu-tab{white-space:nowrap;flex-shrink:0;}
+  .lst-ajout{flex-wrap:wrap;}
+  .lst-ajout input:first-child{flex:1 1 100%;}
+  .lst-entete{flex-wrap:wrap;}
 }
 
 /* ════════════════════════════════════════
@@ -477,7 +639,6 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
   .jtot-item{font-size:11px;}
 
   /* Sélecteurs heure/min côte à côte serrés */
-  .hpair select{padding:10px 4px!important;font-size:13px!important;}
 }
 </style>
 </head>
@@ -488,6 +649,7 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
     <div class="hdr-div"></div>
     <div class="hdr-ttl"><div class="ht1">KiloHeure</div><div class="ht2">Feuille de temps — Export Maestro</div></div>
     <div class="hdr-sep"></div>
+    <button class="dark-toggle" id="menu-btn" onclick="ouvrirMenu()" title="Options">⚙</button>
     <button class="dark-toggle" id="dark-btn" onclick="togDark()" title="Mode sombre / clair">🌙</button>
     <div class="hdr-usr" id="badge-emp">Non identifié</div>
   </div>
@@ -498,11 +660,9 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
   <div class="stepper">
     <div class="si"><div class="sc active" id="sn1">1</div><div class="sl active" id="sl1">Identification</div></div>
     <div class="sln" id="ln1"></div>
-    <div class="si"><div class="sc" id="sn2">2</div><div class="sl" id="sl2">Journées</div></div>
-    <div class="sln" id="ln2"></div>
-    <div class="si"><div class="sc" id="sn3">3</div><div class="sl" id="sl3">Heures & Factures</div></div>
+    <div class="si"><div class="sc" id="sn3">2</div><div class="sl" id="sl3">Heures & Factures</div></div>
     <div class="sln" id="ln3"></div>
-    <div class="si"><div class="sc" id="sn4">4</div><div class="sl" id="sl4">Révision & Export</div></div>
+    <div class="si"><div class="sc" id="sn4">3</div><div class="sl" id="sl4">Révision & Export</div></div>
   </div>
 
   <!-- ÉTAPE 1 -->
@@ -530,46 +690,36 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
           <select id="emp-grp"><option value="L">— Sélectionner un métier —</option></select>
         </div>
         <div class="fld"><label>Bon de travail</label><input type="text" id="emp-bon" placeholder="Optionnel"></div>
+        <div class="fld"><label>Véhicule (no GV)</label><input type="text" id="emp-gv" placeholder="GV-1234" maxlength="12"
+          onblur="this.value=normGV(this.value);majVehiculeRegistre();" style="text-transform:uppercase;"></div>
 
       </div>
       <div class="navbtns">
         <button class="btn bgh" onclick="sauvegarderProfil()" title="Mémoriser ces informations pour les prochaines fois">
           💾 Sauvegarder mon profil
         </button>
-        <button class="btn bpr" onclick="go(2)">Continuer</button>
+        <button class="btn bpr" onclick="go(3)">Continuer</button>
       </div>
       <div id="profil-ok" style="display:none;margin-top:10px;" class="astrip aok">Profil sauvegardé — ces informations seront pré-remplies à la prochaine ouverture.</div>
     </div>
   </div>
 
-  <!-- ÉTAPE 2 -->
-  <div class="sstep" id="step2">
-    <div class="card">
-      <div class="chd"><div><div class="ct">Sélection des journées</div><div class="cs">La semaine débute le dimanche. Les dimanches sont automatiquement en taux Double.</div></div></div>
-      <div class="wnav">
-        <button class="wnbtn" onclick="chgSem(-1)">Semaine précédente</button>
-        <span class="wlbl" id="wlbl"></span>
-        <button class="wnbtn" onclick="chgSem(1)">Semaine suivante</button>
-      </div>
-      <div class="wgrid" id="wgrid"></div>
-      <div id="twrap" style="display:none;margin-top:12px;">
-        <div style="font-size:11px;font-weight:800;color:var(--gris-mid);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px;">Jours sélectionnés</div>
-        <div class="tags-row" id="jtags"></div>
-      </div>
-      <div class="navbtns">
-        <button class="btn bgh" onclick="go(1)">Retour</button>
-        <button class="btn bpr" onclick="go(3)">Continuer</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ÉTAPE 3 -->
+  <!-- ÉTAPE 2 (id step3) — l'ancienne page « Journées » a été retirée en 2.12:
+       la semaine se choisit ici, avec le calendrier, et ses 7 jours s'affichent. -->
   <div class="sstep" id="step3">
     <div class="card">
-      <div class="chd"><div><div class="ct">Heures & Factures</div><div class="cs">Saisie des heures travaillées et des dépenses à rembourser séparément.</div></div></div>
+      <div class="chd"><div><div class="ct">Heures & Factures</div><div class="cs">Cliquez sur la semaine pour ouvrir le calendrier. Les dimanches sont automatiquement en taux Double; une journée sans heures n'est pas envoyée à la paie.</div></div></div>
+      <div class="wnav">
+        <button class="wnbtn" onclick="naviguerSemaine(-1)">◀ Précédente</button>
+        <button class="sem-btn" id="wlbl" onclick="ouvrirCalendrier(this)" title="Choisir une semaine dans le calendrier"></button>
+        <button class="wnbtn" onclick="naviguerSemaine(1)">Suivante ▶</button>
+      </div>
+      <div id="bandeau-envoi"></div>
+      <div id="rappel-sauv"></div>
       <div class="tabs">
         <button class="tabbtn active" id="tbh" onclick="swTab('h')">Heures travaillées <span class="tcnt" id="cnh">0</span></button>
         <button class="tabbtn" id="tbf" onclick="swTab('f')">Factures &amp; Remboursements <span class="tcnt" id="cnf">0</span></button>
+        <button class="tabbtn" id="tbk" onclick="swTab('k')" style="display:none;">Registre kilométrage <span class="tcnt" id="cnk">0</span></button>
       </div>
       <div class="tpanel active" id="pnh">
         <div id="hcont"></div>
@@ -580,26 +730,56 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
             <label class="tgsw"><input type="checkbox" id="ttog" onchange="togTel()"><span class="tgsl"></span></label>
             <span class="tellbl">Inclure le remboursement cellulaire cette semaine</span>
           </div>
+          <div id="telreg-wrap" style="display:none;margin-top:12px;max-width:300px;">
+            <label style="font-size:11px;font-weight:800;color:var(--marine);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px;">Région / projet administratif</label>
+            <select id="tregion" onchange="setTelRegion(this.value)"
+              style="width:100%;padding:10px 12px;font-size:14px;font-weight:700;border:1.5px solid var(--marine);border-radius:3px;background:var(--input-bg);color:var(--texte);font-family:inherit;">
+              <option value="ADMIN">Québec — ADMIN</option>
+              <option value="ADMINMTL">Montréal — ADMINMTL</option>
+              <option value="ADMINSHERB">Sherbrooke — ADMINSHERB</option>
+            </select>
+          </div>
           <div id="telmont-wrap" style="display:none;margin-top:12px;max-width:240px;">
             <label style="font-size:11px;font-weight:800;color:var(--marine);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px;">Montant hebdomadaire ($)</label>
-            <input type="number" id="tval" min="0" step="0.01" placeholder="Ex: 45.00"
+            <input type="number" id="tval" min="0" step="0.01" value="15" placeholder="Ex: 15.00"
               style="width:100%;padding:10px 12px;font-size:15px;font-weight:700;border:1.5px solid var(--marine);border-radius:3px;">
           </div>
         </div>
       </div>
-      <div class="tpanel" id="pnf">
+      <div class="tpanel" id="pnk">
+        <div class="rk-veh">
+          <div class="rk-vtit">Véhicule</div>
+          <div class="rk-vgrid">
+            <div class="fld"><label>Véhicule</label><input type="text" id="rk-nom" placeholder="Ex: F-150" oninput="rkVeh('nom',this.value)"></div>
+            <div class="fld"><label>No GV</label><input type="text" id="rk-gv" placeholder="Ex: GV-123" oninput="rkVeh('gv',this.value)"></div>
+            <div class="fld"><label>Odomètre initial (km)</label><input type="number" id="rk-odo" min="0" step="1" placeholder="Ex: 14250" oninput="rkVeh('odo',this.value)"></div>
+            <div class="fld"><label>Date de l'odomètre initial</label><input type="date" id="rk-odod" oninput="rkVeh('odoDate',this.value)"></div>
+          </div>
+        </div>
+        <div class="stit">Trajets de la semaine <span id="rk-sem" style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--gris-mid);"></span></div>
+        <div id="rk-rows"></div>
+        <button class="btnadd" onclick="rkAdd()">+ Ajouter un trajet</button>
+        <div id="rk-tot"></div>
+        <div class="stit">Bilan annuel <span id="rk-an" style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--gris-mid);"></span></div>
+        <div class="rk-vgrid" style="margin-bottom:12px;">
+          <div class="fld"><label>Odomètre du véhicule en fin d'année (km)</label><input type="number" id="rk-odofin" min="0" step="1" placeholder="Relevé au 31 décembre" oninput="rkOdoFin(this.value)"></div>
+        </div>
+        <div id="rk-bilan"></div>
+      </div>
+      <div class="tpanel" id="pnf"
+        ondragover="survolFactures(event)" ondragleave="quitterFactures(event)"
+        ondrop="deposerDansFactures(event)">
         <div style="margin-bottom:14px;">
-          <div style="font-size:12px;color:var(--gris-mid);margin-bottom:10px;">Sélectionnez le type de dépense. Les pièces justificatives doivent être transmises à <strong>paie@gemitech.com</strong>.</div>
+          <div style="font-size:12px;color:var(--gris-mid);margin-bottom:10px;">Sélectionnez le type de dépense, ou <strong>glissez des photos ou des PDF</strong> n'importe où dans cet onglet pour créer une dépense avec ces pièces.</div>
           <div class="ftbtns">
             <button class="ftbtn th" onclick="addFact('prime')">Ajouter une prime / dépense</button>
-            <button class="ftbtn tk" onclick="addFact('kmperso')">KM — Véhicule personnel</button>
-            <button class="ftbtn tkc" onclick="addFact('kmcie')">KM — Véhicule Gémitech</button>
+            <button class="ftbtn" id="btn-dn-import" onclick="importerKmDriversnote()" style="background:var(--succes);color:#fff;border-color:var(--succes);">📍 Importer KM Driversnote</button>
           </div>
         </div>
         <div id="fcont"><div class="fempty">Aucune dépense ajoutée — sélectionnez un type ci-dessus.</div></div>
       </div>
       <div class="navbtns">
-        <button class="btn bgh" onclick="go(2)">Retour</button>
+        <button class="btn bgh" onclick="go(1)">Retour</button>
         <button class="btn bpr" onclick="go(4)">Réviser</button>
       </div>
     </div>
@@ -609,6 +789,12 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
   <div class="sstep" id="step4">
     <div class="card">
       <div class="chd"><div><div class="ct">Révision & Export</div><div class="cs">Vérifiez les informations avant de générer le fichier Excel pour Maestro.</div></div></div>
+      <div class="rev-sem">
+        <button class="btn bgh" onclick="naviguerSemaine(-1)">◀ Semaine précédente</button>
+        <button class="sem-btn" id="rev-sem-lbl" onclick="ouvrirCalendrier(this)" title="Choisir une semaine dans le calendrier"></button>
+        <button class="btn bgh" onclick="naviguerSemaine(1)">Semaine suivante ▶</button>
+      </div>
+      <div id="rev-envoi"></div>
       <div class="astrip ai" id="rinfo"></div>
       <!-- Récap heures par type de taux -->
       <div class="recap-taux" id="recap-taux"></div>
@@ -634,18 +820,11 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
           <span class="exp-icon">💾</span>
           <span class="exp-txt"><span class="exp-lbl">Enregistrer</span><span class="exp-sub">Continuer plus tard</span></span>
         </button>
-        <div class="export-group">
-          <button class="btn bcta" onclick="doExport()">
-            <span class="exp-icon">↓</span>
-            <span class="exp-txt"><span class="exp-lbl">Feuille de temps</span><span class="exp-sub">Export Excel — Maestro</span></span>
-          </button>
-          <button class="btn bcta-pdf" id="btn-gen-pdf" onclick="genererPDF()">
-            <span class="exp-icon">↓</span>
-            <span class="exp-txt"><span class="exp-lbl">Pièces justificatives</span><span class="exp-sub" id="pdf-info">PDF des factures</span></span>
-          </button>
-        </div>
+        <button class="btn bsave" id="btn-courriel" onclick="preparerCourriel()" style="background:var(--succes);">
+          <span class="exp-icon">✉</span>
+          <span class="exp-txt"><span class="exp-lbl">Préparer le courriel pour la paie</span><span class="exp-sub">Excel des heures + PDF des factures + registre KM — archivés automatiquement</span></span>
+        </button>
       </div>
-      <div class="astrip aok" id="expok" style="display:none;margin-top:14px;">Fichier Excel généré avec succès.</div>
       <!-- Note adresses paie -->
       <div class="paie-note">
         <div class="paie-note-titre">Transmission des fichiers</div>
@@ -662,11 +841,297 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
 
 </div>
 
+<!-- ══ MODAL OPTIONS ══ -->
+<div id="menu-overlay" class="mnu-overlay" onclick="if(event.target===this)fermerMenu()">
+  <div class="mnu-panel">
+    <div class="mnu-head">
+      <span class="mnu-titre">Options</span>
+      <button class="mnu-close" onclick="fermerMenu()">✕</button>
+    </div>
+    <div class="mnu-tabs">
+      <button class="mnu-tab active" data-tab="theme" onclick="mnuTab('theme')">Thème</button>
+      <button class="mnu-tab" data-tab="user" onclick="mnuTab('user')">Utilisateur</button>
+      <button class="mnu-tab" data-tab="hheures" onclick="mnuTab('hheures')">Historique heures</button>
+      <button class="mnu-tab" data-tab="hfactures" onclick="mnuTab('hfactures')">Historique factures</button>
+      <button class="mnu-tab" data-tab="registrekm" onclick="mnuTab('registrekm')">Registre KM</button>
+      <button class="mnu-tab" data-tab="driversnote" onclick="mnuTab('driversnote')">Driversnote</button>
+      <button class="mnu-tab" data-tab="listes" onclick="mnuTab('listes')">Listes</button>
+      <button class="mnu-tab" data-tab="version" onclick="mnuTab('version')">Version</button>
+      <button class="mnu-tab" data-tab="copies" onclick="mnuTab('copies')">Sauvegarde</button>
+    </div>
+    <div class="mnu-body">
+      <div class="mnu-sec active" id="mnu-theme">
+        <div class="mnu-lbl">Apparence de l'application</div>
+        <div class="mnu-theme-btns">
+          <button class="mnu-theme-opt" id="th-clair" onclick="setTheme(false)">☀️ Clair</button>
+          <button class="mnu-theme-opt" id="th-sombre" onclick="setTheme(true)">🌙 Sombre</button>
+        </div>
+      </div>
+      <div class="mnu-sec" id="mnu-user">
+        <div class="mnu-lbl">Profil enregistré</div>
+        <div id="mnu-user-info" class="mnu-user-card"></div>
+        <div class="mnu-actions">
+          <button class="btn bgh" onclick="fermerMenu();go(1)">Modifier mon profil</button>
+          <button class="btn bdanger" onclick="effacerProfil()">Effacer le profil</button>
+        </div>
+      </div>
+      <div class="mnu-sec" id="mnu-hheures">
+        <div class="mnu-lbl">Semaines enregistrées</div>
+        <div id="mnu-hh-list"></div>
+      </div>
+      <div class="mnu-sec" id="mnu-registrekm">
+        <div class="mnu-lbl">Registre de kilométrage manuel</div>
+        <div style="font-size:12px;color:var(--gris-mid);margin-bottom:10px;line-height:1.6;">
+          Ajoute un onglet « Registre kilométrage » à l'étape Heures &amp; Factures et joint le registre à votre envoi.
+          Inutile si vous utilisez Driversnote.
+        </div>
+        <div class="telrow" style="margin-bottom:18px;">
+          <label class="tgsw"><input type="checkbox" id="rk-tog" onchange="rkToggle(this.checked)"><span class="tgsl"></span></label>
+          <span class="tellbl">Utiliser le registre de kilométrage manuel</span>
+        </div>
+        <div class="mnu-lbl">Kilomètres importés de Driversnote</div>
+        <div id="mnu-km-list"></div>
+      </div>
+      <div class="mnu-sec" id="mnu-driversnote">
+        <div class="mnu-lbl">Intégration Driversnote — import automatique des KM</div>
+        <div style="font-size:12px;color:var(--gris-mid);margin-bottom:12px;line-height:1.6;">
+          Collez votre clé API Driversnote (générée dans les réglages de votre compte Driversnote).
+          Elle est enregistrée uniquement sur cet ordinateur, dans votre dossier Donnees.
+        </div>
+        <input type="password" id="dn-apikey" placeholder="Clé API Driversnote"
+          style="width:100%;padding:11px 12px;font-size:13px;font-family:monospace;border:1.5px solid var(--gris-brd);border-radius:3px;margin-bottom:10px;background:var(--input-bg);color:var(--texte);">
+        <div class="mnu-actions">
+          <button class="btn bgh" onclick="dnSauverCle()">Enregistrer la clé</button>
+          <button class="btn bcta" onclick="dnTester()">Tester la connexion</button>
+        </div>
+        <div id="dn-result" style="margin-top:12px;font-size:12px;white-space:pre-wrap;word-break:break-all;max-height:220px;overflow-y:auto;background:var(--input-bg);border:1px solid var(--gris-brd);border-radius:4px;padding:10px;display:none;font-family:monospace;"></div>
+      </div>
+      <div class="mnu-sec" id="mnu-listes">
+        <div style="font-size:12px;color:var(--gris-mid);margin-bottom:12px;line-height:1.6;">
+          Choisissez ce qui apparaît dans les menus déroulants. Une valeur déjà utilisée sur une ligne ou une carte
+          y reste toujours visible. « Autre (saisie libre) » reste toujours offert.
+        </div>
+        <div class="lst-vues">
+          <button class="lst-vue-btn active" data-vue="h" onclick="lstVue('h')">Lignes d'heures</button>
+          <button class="lst-vue-btn" data-vue="f" onclick="lstVue('f')">Factures &amp; remboursements</button>
+        </div>
+        <div class="lst-vue" data-vue="h">
+          <div id="lst-sec-proj"></div>
+          <div id="lst-sec-act"></div>
+        </div>
+        <div class="lst-vue" data-vue="f" style="display:none;">
+          <div id="lst-sec-facProj"></div>
+          <div id="lst-sec-facPrime"></div>
+          <div id="lst-sec-facAct"></div>
+        </div>
+      </div>
+      <div class="mnu-sec" id="mnu-copies">
+        <div class="mnu-lbl">Sauvegarder mes données dans un fichier</div>
+        <div style="font-size:12px;color:var(--gris-mid);margin-bottom:12px;line-height:1.6;">
+          Un seul fichier contient tout : profil, semaines, factures et leurs photos.
+          Envoyez-le où vous voulez (OneDrive, courriel, Drive). Il se rouvre sur le téléphone ou sur l'ordinateur :
+          c'est aussi comme ça qu'on change d'appareil.
+        </div>
+        <div class="sauv-btns">
+          <button class="btn bpr sauv-btn" onclick="exporterDonnees()">Sauvegarder mes données</button>
+          <button class="btn bgh sauv-btn" onclick="document.getElementById('sauv-fichier').click()">Restaurer un fichier</button>
+          <input type="file" id="sauv-fichier" accept=".kiloheure,.json,application/json" style="display:none" onchange="importerDonnees(this.files[0]);this.value='';">
+        </div>
+        <div id="sauv-derniere" class="sauv-derniere"></div>
+        <div id="mnu-copies-electron">
+          <div class="mnu-lbl" style="margin-top:22px;">Copies automatiques sur cet ordinateur</div>
+          <div style="font-size:12px;color:var(--gris-mid);margin-bottom:12px;line-height:1.6;">
+            Une copie est faite chaque jour à la première ouverture (14 jours gardés), et avant chaque changement de version.
+            Restaurer une copie remet vos semaines, factures et profil tels qu'ils étaient ce jour-là; l'état actuel est
+            d'abord copié lui aussi. Les photos des factures ne sont jamais effacées.
+          </div>
+          <div id="mnu-copies-list"></div>
+          <div class="mnu-actions" style="margin-top:12px;">
+            <button class="btn bgh" onclick="window.kiloheureAPI.sauvegardesOuvrir()">Ouvrir le dossier Sauvegardes</button>
+          </div>
+        </div>
+      </div>
+      <div class="mnu-sec" id="mnu-version">
+        <div class="mnu-lbl">Version utilisée</div>
+        <div style="font-size:12px;color:var(--gris-mid);margin-bottom:12px;line-height:1.6;">
+          Pour ajouter une version, glissez son fichier <strong>.asar</strong> dans la fenêtre de KiloHeure.
+          L'application redémarre sur la version choisie. Toutes les versions utilisent les mêmes données.
+          Dans une version qui n'a pas cet onglet (2.11 et avant), <strong>Ctrl+Maj+V</strong> ouvre ce même choix.
+        </div>
+        <div class="ver-depot" id="ver-depot">Glissez un fichier <strong>.asar</strong> ici</div>
+        <div id="mnu-ver-list"></div>
+        <div class="mnu-actions" style="margin-top:12px;">
+          <button class="btn bgh" onclick="window.kiloheureAPI.versionsOuvrirDossier()">Ouvrir le dossier Versions</button>
+        </div>
+      </div>
+      <div class="mnu-sec" id="mnu-hfactures">
+        <div class="mnu-lbl">Toutes les factures &amp; remboursements</div>
+        <div id="mnu-hf-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <footer style="text-align:center;padding:28px 20px 24px;font-size:12px;color:var(--gris-mid);letter-spacing:.3px;">
-  <strong style="color:var(--marine);">KiloHeure</strong> v1.0.1 — Application créée et propulsée par <strong style="color:var(--marine);">Gabriel Lacroix</strong>
+  <strong style="color:var(--marine);">KiloHeure</strong> v2.13.0-bêta <span id="ftr-plateforme">Ordinateur</span> — Application créée et propulsée par <strong style="color:var(--marine);">Gabriel Lacroix</strong>
+  <span id="ftr-datadir" style="display:none;"> — <a href="#" onclick="window.kiloheureAPI.openDataDir();return false;" style="color:var(--marine);font-weight:700;">Ouvrir le dossier de données</a></span>
 </footer>
 
 <script>
+// ══ STOCKAGE ═════════════════════════════════════════════════════════════════
+// Une seule page pour l'ordinateur ET le téléphone (2.13). Cache mémoire
+// synchrone __store, persisté selon la plateforme:
+//  - ordinateur (Electron): Donnees/kiloheure_donnees.json, par main.js;
+//  - téléphone / navigateur: IndexedDB (base « kiloheure »), sans limite de
+//    5 Mo comme le localStorage, et demandé « persistant » pour que le
+//    téléphone ne l'efface pas quand il manque de place.
+const IS_ELECTRON = !!(window.kiloheureAPI);
+let __store = {};
+let __saveTimer = null;
+const IDB_NOM='kiloheure', IDB_MAG='donnees', IDB_CLE='store', IDB_PIECES='pieces';
+function idbOuvrir(){
+  return new Promise((res,rej)=>{
+    // Version 2: ajoute le magasin des pièces justificatives (photos, PDF)
+    const rq=indexedDB.open(IDB_NOM,2);
+    rq.onupgradeneeded=()=>{
+      const db=rq.result;
+      if(!db.objectStoreNames.contains(IDB_MAG))db.createObjectStore(IDB_MAG);
+      if(!db.objectStoreNames.contains(IDB_PIECES))db.createObjectStore(IDB_PIECES);
+    };
+    rq.onsuccess=()=>res(rq.result); rq.onerror=()=>rej(rq.error);
+  });
+}
+async function idbFaire(mag,mode,action){
+  const db=await idbOuvrir();
+  return new Promise((res,rej)=>{
+    const tx=db.transaction(mag,mode);
+    const rq=action(tx.objectStore(mag));
+    tx.oncomplete=()=>res(rq&&rq.result);
+    tx.onerror=()=>rej(tx.error); tx.onabort=()=>rej(tx.error);
+  });
+}
+const idbLire=()=>idbFaire(IDB_MAG,'readonly',m=>m.get(IDB_CLE)).catch(()=>null);
+const idbEcrire=obj=>idbFaire(IDB_MAG,'readwrite',m=>m.put(obj,IDB_CLE)).then(()=>true,()=>false);
+function persister(){
+  clearTimeout(__saveTimer);
+  __saveTimer=setTimeout(()=>{
+    if(IS_ELECTRON)window.kiloheureAPI.saveAll(JSON.stringify(__store)).catch(()=>{});
+    else idbEcrire({...__store});
+  },400);
+}
+
+// Sous Windows, après une boîte alert()/confirm() native, la page reste parfois
+// sans clavier (bogue connu d'Electron): on redonne le focus après chacune.
+if(IS_ELECTRON&&window.kiloheureAPI.activerFenetre){
+  const _alert=window.alert.bind(window),_confirm=window.confirm.bind(window);
+  const reactiver=()=>{window.kiloheureAPI.activerFenetre().catch(()=>{});};
+  window.alert=m=>{_alert(m);reactiver();};
+  window.confirm=m=>{const r=_confirm(m);reactiver();return r;};
+}
+
+function stGet(k){ return __store[k] !== undefined ? __store[k] : null; }
+function stSet(k,v){ __store[k]=String(v); persister(); }
+function stRemove(k){ delete __store[k]; persister(); }
+async function stInit(){
+  if(IS_ELECTRON){
+    try{ __store = JSON.parse(await window.kiloheureAPI.loadAll()) || {}; }catch(e){ __store = {}; }
+    try{ if(window.kiloheureAPI.piecesBase)PIECES_BASE=await window.kiloheureAPI.piecesBase(); }catch(e){}
+  } else {
+    const d=await idbLire();
+    if(d){ __store=d; }
+    else {
+      // Première ouverture sur ce téléphone: reprendre les données d'une ancienne
+      // version mobile (localStorage, même adresse) si elles existent.
+      __store={};
+      try{
+        for(let i=0;i<localStorage.length;i++){
+          const k=localStorage.key(i);
+          if(/^(gemitech_|kiloheure_|driversnote_)/.test(k))__store[k]=localStorage.getItem(k);
+        }
+      }catch(e){}
+      if(Object.keys(__store).length)await idbEcrire({...__store});
+    }
+    // Demander au navigateur de ne jamais effacer ces données d'office
+    try{ if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist(); }catch(e){}
+  }
+  __listes=null; // relire les listes configurées depuis les données chargées
+}
+
+// ── Pièces justificatives ─────────────────────────────────────────────────────
+// Chaque pièce (photo, page de PDF) est rangée À PART des données, et la
+// facture ne garde que son nom (fi.fichier):
+//  - ordinateur: un fichier dans Donnees\pieces\ (ecrirePiece, main.js);
+//  - téléphone: une entrée du magasin IndexedDB « pieces » (un Blob).
+// Si l'enregistrement échoue, l'image reste dans les données (fi.data).
+let PIECES_BASE='';
+const PIECES_URLS=new Map(); // téléphone: nom de pièce -> URL blob: pour l'affichage
+const srcPiece=fi=>fi.data||(!fi.fichier?'':IS_ELECTRON
+  ?(PIECES_BASE?PIECES_BASE+encodeURIComponent(fi.fichier):'')
+  :(PIECES_URLS.get(fi.fichier)||''));
+function nomPiece(nomOrigine,type){
+  const d=new Date();
+  const base=String(nomOrigine||'piece').replace(/\.[^.]+$/,'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,40)||'piece';
+  const ext=/png/.test(type)?'.png':/pdf/.test(type)?'.pdf':'.jpg';
+  return `${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}_${Math.random().toString(36).slice(2,6)}_${base}${ext}`;
+}
+async function enregistrerPiece(fi){
+  if(!fi.data)return fi;
+  try{
+    if(IS_ELECTRON){
+      if(!window.kiloheureAPI.ecrirePiece||!PIECES_BASE)return fi;
+      const r=await window.kiloheureAPI.ecrirePiece({data:fi.data,nom:fi.pdfName||fi.name});
+      if(r&&r.ok){fi.fichier=r.fichier;delete fi.data;}
+    } else {
+      const blob=await (await fetch(fi.data)).blob();
+      const nom=nomPiece(fi.pdfName||fi.name,blob.type);
+      await idbFaire(IDB_PIECES,'readwrite',m=>m.put(blob,nom));
+      PIECES_URLS.set(nom,URL.createObjectURL(blob));
+      fi.fichier=nom; delete fi.data;
+    }
+  }catch(e){}
+  return fi;
+}
+// Téléphone: préparer l'affichage des pièces enregistrées (URL blob: par pièce)
+async function chargerUrlsPieces(){
+  if(IS_ELECTRON)return;
+  try{
+    const db=await idbOuvrir();
+    await new Promise((res,rej)=>{
+      const tx=db.transaction(IDB_PIECES,'readonly');
+      const rq=tx.objectStore(IDB_PIECES).openCursor();
+      rq.onsuccess=()=>{const c=rq.result;if(!c)return;if(!PIECES_URLS.has(c.key))PIECES_URLS.set(c.key,URL.createObjectURL(c.value));c.continue();};
+      tx.oncomplete=res; tx.onerror=()=>rej(tx.error);
+    });
+  }catch(e){}
+}
+// Contenu d'une pièce en data: URL (PDF du téléphone, copie de secours)
+async function lireDataPiece(fi){
+  if(fi.data)return fi.data;
+  if(!fi.fichier)return null;
+  try{
+    // Ordinateur: la page n'a pas accès au disque, main.js lit le fichier
+    if(IS_ELECTRON)return window.kiloheureAPI.lirePiece?await window.kiloheureAPI.lirePiece(fi.fichier):null;
+    const blob=await idbFaire(IDB_PIECES,'readonly',m=>m.get(fi.fichier));
+    if(!blob)return null;
+    return await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob);});
+  }catch(e){return null;}
+}
+// Au démarrage: sortir des données les images des versions précédentes.
+// Une image n'est retirée qu'une fois sa pièce bien enregistrée.
+async function migrerPieces(){
+  if(IS_ELECTRON&&!PIECES_BASE)return 0;
+  let n=0;
+  for(const s of Object.values(sems)){
+    for(const f of (s.facts||[])){
+      for(const fi of (f.fichiers||[])){
+        if(fi.data&&String(fi.data).startsWith('data:')){await enregistrerPiece(fi);if(fi.fichier)n++;}
+      }
+    }
+  }
+  if(n){autoSave();if(stp===3)rFacts();}
+  return n;
+}
+
 // ── Activités de temps (liste réelle Maestro) ─────────────────────────────────
 const CODES=[
   {label:'G1101 — Temps de transport',      act:'G1101',grp:'L',prime:''},
@@ -692,7 +1157,7 @@ const CODES=[
   {label:'73150 — Frais de repas',          act:'73150', grp:'L',prime:''},
 ];
 
-// ── Projets Maestro (137 projets actifs + fixes) ──────────────────────────────
+// ── Projets Maestro (projets administratifs seulement) ──────────────────────────────
 const PROJETS_MAESTRO=[
   // Projets fixes admin
   {code:'ADMAG',      lbl:'ADMAG — Dépenses admin. Ste-Agathe'},
@@ -715,13 +1180,79 @@ const PROJETS_MAESTRO=[
   {code:'TEMP',       lbl:'TEMP — Temporaire pour transfert'},
   {code:'70004',      lbl:'70004 — Heures de bureau'},
   {code:'70005',      lbl:'70005 — Formation non refacturable'},
-  // Projets de clients retires : on saisit le numero de projet a la main.
+  // Les projets de clients (G####) ne sont plus inclus : ils exposaient des noms de clients dans une application publiee sur le Web, et on saisit toujours le numero a la main. Chacun peut ajouter les siens dans Options > Listes.
 ];
 
-// Projets pour les HEURES: exclure les G#### et les codes numériques
-function projetsHeures(){
-  return PROJETS_MAESTRO.filter(p=>!/^G\d/.test(p.code)&&!/^\d/.test(p.code));
+// Projet de rattachement des primes repas en contexte bureau/formation.
+// La paie exige le projet ADMIN de la region, pas le projet de salaire (PAIE*/FORMATION*).
+function projAdminRepas(p){
+  const s=String(p||'').toUpperCase();
+  if(s.startsWith('ADMIN'))return s;          // deja un projet admin
+  if(s.includes('SHERB'))return 'ADMINSHERB';
+  if(s.includes('MTL'))return 'ADMINMTL';
+  return 'ADMIN';
 }
+// Decoupe une plage horaire qui traverse minuit.
+// Retourne null si la plage reste dans la meme journee.
+function partsMinuit(dateKey,deb,fin){
+  if(!deb||!fin)return null;
+  const[dh,dm]=deb.split(':').map(Number),[fh,fm]=fin.split(':').map(Number);
+  const d=dh*60+dm, f=fh*60+fm;
+  if(f>d)return null;                      // journee normale
+  const[Y,M,D]=dateKey.split('-').map(Number);
+  const lendemain=new Date(Y,M-1,D+1);
+  return {
+    jour1:dateKey,           h1:+((1440-d)/60).toFixed(4),
+    jour2:fmt(lendemain),    h2:+(f/60).toFixed(4),
+  };
+}
+// Texte affiche sous une ligne d'heures (signale la coupure a minuit)
+function texteCalc(dateKey,deb,fin){
+  const h=hCalc(deb,fin);
+  if(!h)return '';
+  const p=partsMinuit(dateKey,deb,fin);
+  if(!p)return '= '+h.toFixed(2)+' h';
+  const[Y,M,D]=p.jour2.split('-').map(Number);
+  const lend=new Date(Y,M-1,D);
+  return '= '+h.toFixed(2)+' h  \u2192 '+p.h1.toFixed(2)+' h aujourd\u2019hui + '+
+         p.h2.toFixed(2)+' h le '+JF[lend.getDay()].toLowerCase()+' '+lend.getDate();
+}
+// Normalise un code projet saisi librement: 7196 -> G7196 (Maestro exige le prefixe G)
+function normProj(v){
+  const s=String(v||'').trim().toUpperCase();
+  return /^\d{3,5}$/.test(s) ? 'G'+s : s;
+}
+// Projets pour les HEURES: exclure les G#### et les codes numériques
+// ── Listes configurables (Options > Listes) ──────────────────────────────────
+// Chaque employé choisit les projets et types d'activité offerts dans ses
+// listes d'heures. Stocké dans kiloheure_listes:
+//   proj: codes de projets affichés (null = choix par défaut: projets admin)
+//   act:  codes d'activité affichés (null = toutes)
+//   perso: projets ajoutés à la main [{code,lbl}]
+// Une valeur déjà choisie sur une ligne reste toujours visible sur cette ligne.
+const LISTES_KEY='kiloheure_listes';
+// 70004/70005 restent toujours offerts: la bascule automatique des projets
+// PAIE*/FORMATION* (PROJ_ACT_UI) doit pouvoir les afficher.
+const ACT_TOUJOURS=['70004','70005'];
+let __listes=null;
+function listes(){
+  if(!__listes){try{__listes=JSON.parse(stGet(LISTES_KEY)||'{}')||{};}catch(e){__listes={};}}
+  return __listes;
+}
+function sauverListes(){stSet(LISTES_KEY,JSON.stringify(listes()));}
+const projParDefaut=()=>PROJETS_MAESTRO.filter(p=>!/^G\d/.test(p.code)&&!/^\d/.test(p.code)).map(p=>p.code);
+// Tout ce qu'on peut choisir d'afficher: projets Maestro + projets ajoutés
+function projetsCatalogue(){
+  const vus=new Set();
+  return [...(listes().perso||[]),...PROJETS_MAESTRO].filter(p=>!vus.has(p.code)&&vus.add(p.code));
+}
+// Projets offerts dans la liste des lignes d'heures
+function projetsHeures(){
+  const choix=new Set(listes().proj||projParDefaut());
+  return projetsCatalogue().filter(p=>choix.has(p.code));
+}
+const actAffichee=(c,ci,i)=>{const a=listes().act;return !a||a.includes(c.act)||ACT_TOUJOURS.includes(c.act)||i===ci;};
+function premierCiAffiche(){const i=CODES.findIndex((c,i)=>actAffichee(c,-1,i));return i<0?0:i;}
 function optsProjetsMaestro(val,libre){
   const liste=projetsHeures();
   const opts=liste.map(p=>`<option value="${p.code}"${p.code===val?' selected':''}>${p.lbl}</option>`).join('');
@@ -845,20 +1376,58 @@ const ACT_PAR_PRIME={
 
 // ── État global ───────────────────────────────────────────────────────────────
 let stp=1,offS=0,jours=[],entr={},facts=[],fid=0;
-let sems={}; // Données isolées par semaine {weekKey: {jours,entr,facts,fid}}
+let sems={}; // Données isolées par semaine {weekKey: {jours,entr,facts,fid,kmTrips,envois}}
+let kmTrips=[]; // Trajets Driversnote de la semaine courante
+// Envois à la paie de la semaine courante: [{ts, dossier, heures, depenses}].
+// Une semaine envoyée est verrouillée à l'écran; « Modifier quand même »
+// la déverrouille pour la séance (deverrouillees), jusqu'au prochain envoi.
+let envois=[];
+const deverrouillees=new Set();
 
 function weekKey(off){return fmt(getDim(off===undefined?offS:off));}
-function stockerSemCourante(){sems[weekKey()]={jours,entr,facts,fid};}
+function stockerSemCourante(){sems[weekKey()]={jours,entr,facts,fid,kmTrips,envois};}
 function chargerSemCourante(){
-  const s=sems[weekKey()]||{jours:[],entr:{},facts:[],fid:0};
-  jours=s.jours;entr=s.entr;facts=s.facts;fid=s.fid;
+  const s=sems[weekKey()]||{jours:[],entr:{},facts:[],fid:0,kmTrips:[],envois:[]};
+  jours=s.jours;entr=s.entr;facts=s.facts;fid=s.fid;kmTrips=s.kmTrips||[];envois=s.envois||[];
+}
+const dernierEnvoi=()=>envois.length?envois[envois.length-1]:null;
+const estVerrouillee=()=>!!dernierEnvoi()&&!deverrouillees.has(weekKey());
+// « 19 nov 2026 à 20 h 43 »
+function libEnvoi(ts){
+  const d=new Date(ts);
+  return d.getDate()+' '+MO[d.getMonth()]+' '+d.getFullYear()+' à '+d.getHours()+' h '+p2(d.getMinutes());
 }
 const JC=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
 const JF=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 const MO=['jan','fév','mar','avr','mai','jun','jul','aoû','sep','oct','nov','déc'];
 const fmt=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const p2=n=>String(n).padStart(2,'0');
-const getDim=off=>{const t=new Date(),d=new Date(t);d.setDate(t.getDate()-t.getDay()+off*7);d.setHours(0,0,0,0);return d;};
+// Nom de période: dimanche → samedi, ex: 08_16_au_08_22_2026
+// Lundi de la semaine selectionnee (la prime cellulaire s'y rattache,
+// peu importe le jour ou l'employe remplit sa feuille)
+function lundiSemaine(){
+  const d=getDim(offS);
+  d.setDate(d.getDate()+1);
+  return d;
+}
+function nomSemaine(){
+  const dim=getDim(offS);
+  const sam=new Date(dim);sam.setDate(dim.getDate()+6);
+  const md=d=>p2(d.getMonth()+1)+'_'+p2(d.getDate());
+  return md(dim)+'_au_'+md(sam)+'_'+sam.getFullYear();
+}
+function libSemaine(){
+  const dim=getDim(offS);
+  const sam=new Date(dim);sam.setDate(dim.getDate()+6);
+  return fmt(dim)+' au '+fmt(sam);
+}
+// offS se compte en semaines à partir d'un jour de référence FIXÉ à l'ouverture.
+// Avant la 2.12, la référence était « aujourd'hui », recalculé à chaque appel:
+// si l'application restait ouverte du samedi au dimanche, la semaine affichée
+// changeait de date sous les pieds de l'employé, et la sauvegarde automatique
+// rangeait la semaine précédente sous la date de la nouvelle (semaine copiée).
+const __JOUR_REF=new Date();
+const getDim=off=>{const t=__JOUR_REF,d=new Date(t);d.setDate(t.getDate()-t.getDay()+off*7);d.setHours(0,0,0,0);return d;};
 // hCalc: retourne les heures décimales (ex: 4h15 → 4.25)
 const hCalc=(a,b)=>{
   if(!a||!b)return null;
@@ -877,23 +1446,28 @@ const gv=id=>document.getElementById(id).value.trim();
 const getPD=()=>'';
 
 // ── Navigation ────────────────────────────────────────────────────────────────
+// Étapes affichées: 1 Identification, 3 Heures & Factures, 4 Révision.
+// L'étape 2 (Journées) n'existe plus; ses numéros internes sont gardés pour
+// rester compatibles avec les brouillons enregistrés (stp) et le harnais de test.
+const ETAPES=[1,3,4];
 function go(n){
-  if(n===2&&!val1())return;
-  if(n===3&&!jours.length){alert('Sélectionnez au moins une journée.');return;}
-  if(n===3)buildH();
-  if(n===4)buildRes();
+  if(n===2)n=3;
+  if(n>=3&&stp===1&&!val1())return;
+  if(n===3){assurerSemaine();rSem();buildH();rFacts();}
+  if(n===4){assurerSemaine();rSem();buildRes();}
   document.getElementById('step'+stp).classList.remove('active');
   stp=n;document.getElementById('step'+n).classList.add('active');
   updS();window.scrollTo(0,0);
 }
 function updS(){
-  for(let i=1;i<=4;i++){
+  ETAPES.forEach((i,idx)=>{
     const c=document.getElementById('sn'+i),l=document.getElementById('sl'+i);
     c.className='sc'+(i<stp?' done':i===stp?' active':'');
     l.className='sl'+(i===stp?' active':'');
-    if(i<4)document.getElementById('ln'+i).className='sln'+(i<stp?' done':'');
-    c.textContent=i<stp?'✓':i;
-  }
+    const ln=document.getElementById('ln'+i);
+    if(ln)ln.className='sln'+(i<stp?' done':'');
+    c.textContent=i<stp?'✓':idx+1;
+  });
 }
 
 // ── Step 1 ────────────────────────────────────────────────────────────────────
@@ -904,46 +1478,154 @@ function val1(){
   return true;
 }
 
-// ── Step 2 — Calendrier ───────────────────────────────────────────────────────
-function rSem(){
-  const dim=getDim(offS),sam=new Date(dim);sam.setDate(dim.getDate()+6);
-  document.getElementById('wlbl').textContent='Semaine du '+dim.getDate()+' '+MO[dim.getMonth()]+' au '+sam.getDate()+' '+MO[sam.getMonth()]+' '+sam.getFullYear();
-  const g=document.getElementById('wgrid');g.innerHTML='';
+// ── Semaine affichée ──────────────────────────────────────────────────────────
+// La semaine montre toujours ses 7 jours, du dimanche au samedi. Une journée
+// sans heures reste à l'écran mais n'est pas envoyée à la paie (voir aDesHeures).
+function assurerSemaine(){
+  const dim=getDim(offS);
   for(let i=0;i<7;i++){
     const d=new Date(dim);d.setDate(dim.getDate()+i);
-    const key=fmt(d),dw=d.getDay(),isDim=dw===0,isSam=dw===6;
-    const sel=jours.find(j=>j.key===key);
-    const btn=document.createElement('div');
-    let cls='dbtn'+(isDim||isSam?' wknd':'');
-    if(sel)cls+=isDim?' sdim':isSam?' ssam':' snrm';
-    btn.className=cls;
-    btn.innerHTML=`<div class="dj">${JC[dw]}</div><div class="dn">${d.getDate()}</div><div class="dm">${MO[d.getMonth()]}</div>${isDim?'<div class="dtx">Double ×2</div>':isSam?'<div class="dtx">Samedi</div>':''}`;
-    btn.onclick=()=>togJ(d,key,isDim,isSam);
-    g.appendChild(btn);
+    const key=fmt(d),dw=d.getDay();
+    if(!jours.find(j=>j.key===key)){
+      jours.push({key,date:new Date(d),lbl:JF[dw]+' '+d.getDate()+' '+MO[d.getMonth()],isDim:dw===0,isSam:dw===6,repas:{dej:false,din:false,sou:false,jou:false}});
+    }
   }
-  rTags();
+  jours.sort((a,b)=>a.date-b.date);
 }
-function togJ(d,key,isDim,isSam){
-  const i=jours.findIndex(j=>j.key===key);
-  if(i>=0)jours.splice(i,1);
-  else{jours.push({key,date:new Date(d),lbl:JF[d.getDay()]+' '+d.getDate()+' '+MO[d.getMonth()],isDim,isSam,repas:{dej:false,din:false,sou:false,jou:false}});jours.sort((a,b)=>a.date-b.date);}
-  rSem();
+// Ancien nom, gardé pour le harnais de test
+function selSemaineComplete(){assurerSemaine();rSem();}
+const aDesHeures=key=>(entr[key]||[]).some(e=>hCalc(e.deb,e.fin));
+function rSem(){
+  const dim=getDim(offS),sam=new Date(dim);sam.setDate(dim.getDate()+6);
+  const lib='Semaine du '+dim.getDate()+' '+MO[dim.getMonth()]+' au '+sam.getDate()+' '+MO[sam.getMonth()]+' '+sam.getFullYear();
+  majVerrou();
+  majRappelSauvegarde();
+  ['wlbl','rev-sem-lbl'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.innerHTML=`<svg class="cal-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>${lib}`;
+  });
 }
-function rTags(){
-  const w=document.getElementById('twrap'),t=document.getElementById('jtags');
-  w.style.display=jours.length?'block':'none';
-  t.innerHTML=jours.map(j=>`<div class="jtag ${j.isDim?'jtag-d':j.isSam?'jtag-s':'jtag-n'}" onclick="retJ('${j.key}')">${j.lbl}${j.isDim?' — Double':''} <span class="tr">×</span></div>`).join('');
+// ── Semaine envoyée: verrou et bandeaux ──────────────────────────────────────
+// Une semaine déjà transmise à la paie ne se modifie pas par accident: la
+// saisie est figée (inert: ni souris ni clavier) jusqu'à « Modifier quand même ».
+function majVerrou(){
+  const de=dernierEnvoi(),v=estVerrouillee();
+  ['hcont','pnf','pnk'].forEach(id=>{const el=document.getElementById(id);if(el)el.inert=v;});
+  document.querySelectorAll('#step3 .telbloc').forEach(el=>{el.inert=v;});
+  document.getElementById('step3').classList.toggle('verrou',v);
+  const nb=envois.length>1?` (${envois.length} envois)`:'';
+  const b=document.getElementById('bandeau-envoi');
+  if(b)b.innerHTML=!de?'':v
+    ?`<div class="envoi-bandeau"><span><strong>Semaine envoyée à la paie</strong> le ${libEnvoi(de.ts)}${nb}. Elle est verrouillée pour éviter une modification par erreur.</span>
+       <button class="btn bgh" onclick="deverrouillerSemaine()">Modifier quand même</button></div>`
+    :`<div class="envoi-bandeau modif"><span><strong>Semaine déjà envoyée</strong> le ${libEnvoi(de.ts)}${nb}. Vous la modifiez : la paie n'aura les changements que si vous la renvoyez.</span></div>`;
+  const r=document.getElementById('rev-envoi');
+  if(r)r.innerHTML=!de?'':`<div class="envoi-bandeau${v?'':' modif'}"><span><strong>Envoyée à la paie</strong> le ${libEnvoi(de.ts)}${nb} — ${de.heures} h${de.depenses?', '+de.depenses.toFixed(2)+' $ de dépenses':''}.${v?'':' Modifiée depuis : à renvoyer.'}</span></div>`;
 }
-function retJ(k){jours=jours.filter(j=>j.key!==k);rSem();}
+function deverrouillerSemaine(){
+  if(!confirm('Cette semaine a déjà été envoyée à la paie.\n\nLa modifier quand même? Il faudra la renvoyer pour que la paie ait les changements.'))return;
+  deverrouillees.add(weekKey());
+  majVerrou();
+}
 function chgSem(d){
   stockerSemCourante();  // figer les données de la semaine actuelle
   offS+=d;
   chargerSemCourante();  // charger celles de la nouvelle (ou vide)
+  assurerSemaine();
   rSem();
+  if(rkActif())rkRender(); // le registre suit la semaine affichée
+}
+// Changer de semaine et redessiner l'étape en cours
+function naviguerSemaine(d){
+  if(!d)return;
+  chgSem(d);
+  if(stp===3){buildH();rFacts();}
+  else if(stp===4)buildRes();
+}
+// Décalage (en semaines) entre la semaine d'une date et la semaine actuelle
+function decalageSemaine(date){
+  const dim=new Date(date);dim.setHours(0,0,0,0);dim.setDate(dim.getDate()-dim.getDay());
+  return Math.round((dim-getDim(0))/(7*24*3600*1000));
+}
+
+// ── Calendrier: cliquer un jour ouvre sa semaine (dimanche → samedi) ─────────
+let __cal=null;
+function fermerCalendrier(){
+  if(!__cal)return;
+  __cal.el.remove();
+  document.removeEventListener('mousedown',__cal.dehors,true);
+  document.removeEventListener('keydown',__cal.echap,true);
+  __cal=null;
+}
+function ouvrirCalendrier(ancre){
+  if(__cal){fermerCalendrier();return;}
+  // Jours qui ont des heures, toutes semaines confondues (point vert)
+  stockerSemCourante();
+  const avecHeures=new Set();
+  Object.values(sems).forEach(s=>Object.keys(s.entr||{}).forEach(k=>{
+    if((s.entr[k]||[]).some(e=>hCalc(e.deb,e.fin)))avecHeures.add(k);
+  }));
+  // Semaines déjà envoyées à la paie (fond vert)
+  const envoyees=new Set(Object.keys(sems).filter(k=>(sems[k].envois||[]).length));
+  const choisie=getDim(offS);
+  const mil=new Date(choisie);mil.setDate(mil.getDate()+3); // mois du mercredi
+  let mois=new Date(mil.getFullYear(),mil.getMonth(),1);
+  const el=document.createElement('div');el.className='kcal';
+  const auj=fmt(new Date());
+  const MOIS_LONG=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  function dessiner(){
+    const debut=new Date(mois);debut.setDate(1-mois.getDay()); // dimanche de la 1re ligne
+    let h=`<div class="kcal-hd"><button class="kcal-nav" data-m="-1">◀</button>
+      <span class="kcal-mois">${MOIS_LONG[mois.getMonth()]} ${mois.getFullYear()}</span>
+      <button class="kcal-nav" data-m="1">▶</button></div><div class="kcal-grid">`;
+    h+=['D','L','M','M','J','V','S'].map(x=>`<div class="kcal-jc">${x}</div>`).join('');
+    for(let s=0;s<6;s++){
+      for(let i=0;i<7;i++){
+        const d=new Date(debut);d.setDate(debut.getDate()+s*7+i);
+        const k=fmt(d);
+        const dimD=new Date(d);dimD.setDate(d.getDate()-d.getDay());
+        const cls=['kcal-j'];
+        if(d.getMonth()!==mois.getMonth())cls.push('hors');
+        if(i===0)cls.push('dim');
+        if(fmt(dimD)===fmt(choisie))cls.push('choisie');
+        if(k===auj)cls.push('auj');
+        if(avecHeures.has(k))cls.push('donnees');
+        if(envoyees.has(fmt(dimD)))cls.push('envoyee');
+        h+=`<div class="${cls.join(' ')}" data-d="${k}" data-s="${s}">${d.getDate()}</div>`;
+      }
+    }
+    h+=`</div><div class="kcal-pied"><span><span class="pt"></span>heures saisies<span class="env"></span>envoyée</span><button data-auj="1">Cette semaine</button></div>`;
+    el.innerHTML=h;
+  }
+  el.addEventListener('click',ev=>{
+    const t=ev.target.closest('[data-m],[data-d],[data-auj]');if(!t)return;
+    if(t.dataset.m){mois.setMonth(mois.getMonth()+Number(t.dataset.m));dessiner();return;}
+    const cible=t.dataset.auj?new Date():(()=>{const[y,m,d]=t.dataset.d.split('-').map(Number);return new Date(y,m-1,d);})();
+    fermerCalendrier();
+    naviguerSemaine(decalageSemaine(cible)-offS);
+  });
+  // Survol: toute la semaine s'allume
+  el.addEventListener('mouseover',ev=>{
+    const t=ev.target.closest('[data-s]');
+    el.querySelectorAll('.survol').forEach(x=>x.classList.remove('survol'));
+    if(t)el.querySelectorAll(`[data-s="${t.dataset.s}"]`).forEach(x=>x.classList.add('survol'));
+  });
+  dessiner();
+  document.body.appendChild(el);
+  const r=ancre.getBoundingClientRect();
+  const gauche=Math.max(8,Math.min(window.innerWidth-316,r.left+r.width/2-150));
+  el.style.left=(gauche+window.scrollX)+'px';
+  el.style.top=(r.bottom+window.scrollY+6)+'px';
+  __cal={el,
+    dehors:ev=>{if(!el.contains(ev.target)&&ev.target!==ancre&&!ancre.contains(ev.target))fermerCalendrier();},
+    echap:ev=>{if(ev.key==='Escape')fermerCalendrier();}};
+  document.addEventListener('mousedown',__cal.dehors,true);
+  document.addEventListener('keydown',__cal.echap,true);
 }
 
 // ── Step 3 — Heures ───────────────────────────────────────────────────────────
-function optC(){return CODES.map((c,i)=>`<option value="${i}">${c.label}</option>`).join('');}
+// ci: activité déjà choisie sur la ligne (gardée même si masquée dans Options)
+function optC(ci){return CODES.map((c,i)=>actAffichee(c,ci,i)?`<option value="${i}">${c.label}</option>`:'').join('');}
 
 function getRepasNote(j){
   if(!j.repas)return '';
@@ -966,12 +1648,13 @@ function togRepas(key,repas){
   if(repas==='jou'&&j.repas.jou){j.repas.dej=false;j.repas.din=false;j.repas.sou=false;}
   if(repas!=='jou'&&repas!=='peloi'&&j.repas[repas]){j.repas.jou=false;}
   buildH();
+  updTot(key);
 }
 
 function buildH(){
   const c=document.getElementById('hcont');c.innerHTML='';
   jours.forEach(j=>{
-    if(!entr[j.key])entr[j.key]=[{ci:0,proj:'',act:'G1401',prime:'',grp:'L',taux:j.isDim?'Double':'Simple',deb:'07:00',fin:'17:00',bq:false,com:''}];
+    if(!entr[j.key])entr[j.key]=[]; // journee vide: l'employe ajoute ses lignes lui-meme
     if(!j.repas)j.repas={dej:false,din:false,sou:false,jou:false};
     const repNote=getRepasNote(j);
     const sec=document.createElement('div');sec.className='jsec';
@@ -979,9 +1662,10 @@ function buildH(){
       <div class="jshd${j.isDim?' idim':''}">
         <span class="jsdate">${j.lbl}</span>
         ${j.isDim?'<span class="bpill pdbl">Dimanche — Taux Double</span>':j.isSam?'<span class="bpill psam">Samedi</span>':''}
+        <button class="btnbal" onclick="balanceJour('${j.key}')" title="${j.isDim?'Remettre la journée en ordre, tout en taux Double (dimanche)':'Répartir automatiquement : 8 h en Simple, le surplus en Demi'}">⚖ Balancer</button>
       </div>
       ${j.isDim?'<div class="astrip adbl">Taux Double appliqué automatiquement. Modifiez si nécessaire.</div>':''}
-      <div class="rhdr">
+      <div class="rhdr" id="rhdr-${j.key}" style="display:${(entr[j.key]||[]).length?'grid':'none'}">
         <span style="text-align:left">Type d'activité</span><span>No projet</span>
         <span>Début</span><span>Fin</span><span>Taux</span><span>Banque</span>
         <span style="text-align:left">Commentaire</span><span></span>
@@ -994,43 +1678,146 @@ function buildH(){
           <div class="repas-check${j.repas.dej?' on':''}" onclick="togRepas('${j.key}','dej')" title="Si début de travail avant 6 h 30 — 20 $">Déjeuner</div>
           <div class="repas-check${j.repas.din?' on':''}" onclick="togRepas('${j.key}','din')" title="23 $">Dîner</div>
           <div class="repas-check${j.repas.sou?' on':''}" onclick="togRepas('${j.key}','sou')" title="Si retour après 19 h — 40 $">Souper</div>
-          <div class="repas-check${j.repas.jou?' on-jou':''}" onclick="togRepas('${j.key}','jou')">Journée complète</div>
+          <div class="repas-check${j.repas.jou?' on-jou':''}" onclick="togRepas('${j.key}','jou')" title="Déjeuner + dîner + souper — 83 $">Journée complète</div>
           <div class="repas-check${j.repas.peloi?' on-peloi':''}" onclick="togRepas('${j.key}','peloi')" title="1 par nuit couchée — Non applicable pour les projets HQ">Éloignement (PELOI)</div>
         </div>
-        <div class="repas-info">
-          <span>Déjeuner : début avant 6 h 30 — <strong>20 $</strong></span>
-          <span>Dîner : <strong>23 $</strong></span>
-          <span>Souper : retour après 19 h — <strong>40 $</strong></span>
-          <span>Éloignement : 1 par nuit couchée — <strong>Non applicable projets HQ</strong></span>
-        </div>
         ${repNote?`<span class="repas-note">${repNote}</span>`:''}
-      </div>`;
+      </div>
+      <div id="tot-${j.key}"></div>
+      <div id="per-${j.key}"></div>`;
     c.appendChild(sec);rRows(j.key);
   });updC();setTimeout(initTS,60);
 }
 
-// ── Sélecteurs heure/minute ──────────────────────────────────────────────────
-function optsH(val){
-  let o='';
-  for(let h=0;h<24;h++)o+=`<option value="${String(h).padStart(2,'0')}"${val&&val.split(':')[0]===String(h).padStart(2,'0')?' selected':''}>${String(h).padStart(2,'0')} h</option>`;
-  return o;
+// ── Saisie des heures ─────────────────────────────────────────────────────────
+// Un seul champ par heure: on tape 745, 7:45, 7h45, 0745, 16 ou 1630.
+// Flèches haut/bas: ±15 min. Aucune boîte alert(): sous Windows, une boîte de
+// dialogue native peut laisser la fenêtre Electron sans clavier ensuite.
+const TITRE_HEURE='Taper l\'heure (745, 7:45, 7h45, 1630) ou choisir dans la liste — arrondie au quart d\'heure; flèches haut/bas : ±15 min';
+function champHeure(k,i,champ,val){
+  return `<div class="hcombo"><input class="htime" type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm" value="${val||''}"
+    title="${TITRE_HEURE}" onfocus="this.select()"
+    onkeydown="clavierHeure(event,'${k}',${i},'${champ}',this)"
+    onchange="setHeureManuelle('${k}',${i},'${champ}',this.value,this)"><button type="button" class="hdrop" tabindex="-1" title="Choisir dans la liste"
+    onclick="ouvrirListeHeures(this,'${k}',${i},'${champ}')"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></div>`;
 }
-function optsM(val){
-  const mins=[0,15,30,45];
-  return mins.map(m=>`<option value="${String(m).padStart(2,'0')}"${val&&val.split(':')[1]===String(m).padStart(2,'0')?' selected':''}>${String(m).padStart(2,'0')} min</option>`).join('');
+// Retourne "HH:MM" arrondi au quart d'heure le plus proche (00, 15, 30, 45),
+// ou null si la saisie n'est pas une heure valide. 7:52 → 07:45, 7:53 → 08:00.
+function lireHeure(saisie){
+  const s=String(saisie||'').trim().replace(/[hH\.]/g,':');
+  if(!s)return null;
+  let hh,mm;
+  if(s.includes(':')){ const p=s.split(':'); hh=parseInt(p[0],10); mm=parseInt(p[1]||'0',10); }
+  else if(/^\d{3,4}$/.test(s)){ hh=parseInt(s.slice(0,s.length-2),10); mm=parseInt(s.slice(-2),10); }
+  else if(/^\d{1,2}$/.test(s)){ hh=parseInt(s,10); mm=0; }
+  else return null;
+  if(isNaN(hh)||isNaN(mm)||hh<0||hh>23||mm<0||mm>59)return null;
+  const t=(Math.round((hh*60+mm)/15)*15)%1440;   // 23:53 → 00:00
+  return p2(Math.floor(t/60))+':'+p2(t%60);
 }
-function upHeure(k,i,champ,part,v){
+// Liste déroulante des 96 quarts d'heure, à côté du champ texte
+let __liste=null;
+function fermerListeHeures(){
+  if(!__liste)return;
+  __liste.el.remove();
+  document.removeEventListener('mousedown',__liste.dehors,true);
+  document.removeEventListener('keydown',__liste.echap,true);
+  __liste=null;
+}
+function ouvrirListeHeures(btn,k,i,champ){
+  const deja=__liste&&__liste.btn===btn;
+  fermerListeHeures();
+  if(deja)return;
+  const e=entr[k]&&entr[k][i]; if(!e)return;
+  const el=document.createElement('div');el.className='klist';
+  let h='';
+  for(let t=0;t<1440;t+=15){
+    const v=p2(Math.floor(t/60))+':'+p2(t%60);
+    h+=`<div class="klist-o${v===e[champ]?' sel':''}${t%60===0?' plein':''}" data-v="${v}">${v}</div>`;
+  }
+  el.innerHTML=h;
+  document.body.appendChild(el);
+  const r=btn.parentElement.getBoundingClientRect();
+  el.style.left=(r.left+window.scrollX)+'px';
+  el.style.top=(r.bottom+window.scrollY+3)+'px';
+  el.style.width=r.width+'px';
+  // Ouvrir sur l'heure actuelle (ou 07:00)
+  const cible=el.querySelector('.sel')||el.querySelector('[data-v="07:00"]');
+  if(cible)el.scrollTop=cible.offsetTop-el.clientHeight/2+cible.offsetHeight/2;
+  el.addEventListener('mousedown',ev=>{
+    const o=ev.target.closest('[data-v]');if(!o)return;
+    ev.preventDefault();
+    const champEl=btn.parentElement.querySelector('.htime');
+    setHeureManuelle(k,i,champ,o.dataset.v,champEl);
+    fermerListeHeures();
+    // Le tri se fait quand le curseur quitte la journée: on le déclenche ici
+    if(!estTrie(entr[k]||[]))rRows(k);
+  });
+  __liste={el,btn,
+    dehors:ev=>{if(!el.contains(ev.target)&&!btn.contains(ev.target))fermerListeHeures();},
+    echap:ev=>{if(ev.key==='Escape')fermerListeHeures();}};
+  document.addEventListener('mousedown',__liste.dehors,true);
+  document.addEventListener('keydown',__liste.echap,true);
+}
+// el: le champ à l'écran (absent quand appelé par script, ex. le harnais de test)
+function setHeureManuelle(k,i,champ,saisie,el){
+  const e=entr[k]&&entr[k][i]; if(!e)return;
+  const v=lireHeure(saisie);
+  if(!v){
+    // Saisie invalide: on garde l'ancienne heure, le champ passe en rouge
+    if(el){el.classList.add('hinvalide');el.title='Heure non reconnue : « '+saisie+' » — exemples : 745, 7:45, 7h45, 1630';}
+    return;
+  }
+  e[champ]=v;
+  if(el){
+    el.value=v;el.classList.remove('hinvalide');el.title=TITRE_HEURE;
+    // Pas de reconstruction ici: elle ferait perdre le curseur pendant un Tab
+    // vers le champ suivant. Le tri se fait quand on quitte les lignes du jour.
+    majCalcLigne(k,i);
+  } else rRows(k);
+}
+function clavierHeure(ev,k,i,champ,el){
+  if(ev.key!=='ArrowUp'&&ev.key!=='ArrowDown')return;
+  ev.preventDefault();
+  const e=entr[k]&&entr[k][i]; if(!e)return;
+  const base=lireHeure(el.value)||lireHeure(e[champ])||'07:00'; // déjà arrondie au quart
+  e[champ]=addMin(base,ev.key==='ArrowUp'?15:-15);
+  el.value=e[champ];el.classList.remove('hinvalide');el.title=TITRE_HEURE;
+  majCalcLigne(k,i);
+}
+function majCalcLigne(k,i){
   const e=entr[k][i];
-  const parts=(e[champ]||'00:00').split(':');
-  if(part==='h')parts[0]=v; else parts[1]=v;
-  e[champ]=parts[0]+':'+parts[1];
-  // Recalcul immédiat
-  const h=hCalc(entr[k][i].deb,entr[k][i].fin);
   const calc=document.getElementById('hcalc-'+k+'-'+i);
-  const tot=document.getElementById('tot-'+k);
-  if(calc)calc.textContent=h?'= '+h.toFixed(2)+' h':'';
-  if(tot)updTot(k);
+  if(calc)calc.textContent=texteCalc(k,e.deb,e.fin);
+  updTot(k);
 }
+// Ordre chronologique d'une journée, sur l'heure de début
+function trierLignes(rows){
+  rows.sort((a,b)=>String(a.deb||'').localeCompare(String(b.deb||'')));
+  return rows;
+}
+const estTrie=rows=>rows.every((e,i)=>!i||String(rows[i-1].deb||'').localeCompare(String(e.deb||''))<=0);
+// Montants des primes de repas affiches dans l'app
+const PERDIEM={dej:20,din:23,sou:40,jou:83};
+function updPerdiem(key){
+  const el=document.getElementById('per-'+key); if(!el)return;
+  const j=jours.find(x=>x.key===key); const r=(j&&j.repas)||{};
+  const lignes=[]; let total=0;
+  if(r.jou){ lignes.push('Journée complète 83 $'); total+=PERDIEM.jou; }
+  else{
+    if(r.dej){ lignes.push('Déjeuner 20 $'); total+=PERDIEM.dej; }
+    if(r.din){ lignes.push('Dîner 23 $'); total+=PERDIEM.din; }
+    if(r.sou){ lignes.push('Souper 40 $'); total+=PERDIEM.sou; }
+  }
+  if(!total&&!r.peloi){ el.innerHTML=''; el.className=''; return; }
+  el.className='jtot jtot-per';
+  el.innerHTML=`<div class="jtot-left">
+      ${lignes.map(x=>`<span class="jtot-item">${x}</span>`).join('')}
+      ${r.peloi?'<span class="jtot-item jtot-bq">Éloignement (PELOI) : <strong>1 nuit</strong></span>':''}
+    </div>
+    <div class="jtot-right">Total perdiem : <strong>${total.toFixed(2)} $</strong></div>`;
+}
+
 function updTot(key){
   const rows=entr[key]||[];
   const t={Simple:0,Demi:0,Double:0,Banque:0};
@@ -1043,59 +1830,60 @@ function updTot(key){
   });
   const el=document.getElementById('tot-'+key);
   if(!el)return;
-  if(tot<=0){el.innerHTML='';return;}
+  // Sans heures: aucune barre de total (sinon une barre vide sous chaque jour)
+  if(tot<=0){el.innerHTML='';el.className='';updPerdiem(key);return;}
+  el.className='jtot';
   const parts=[];
   if(t.Simple>0)parts.push(`<span class="jtot-item">Simple : <strong>${t.Simple.toFixed(2)} h</strong></span>`);
   if(t.Demi>0)parts.push(`<span class="jtot-item jtot-demi">Demi : <strong>${t.Demi.toFixed(2)} h</strong></span>`);
   if(t.Double>0)parts.push(`<span class="jtot-item jtot-dbl">Double : <strong>${t.Double.toFixed(2)} h</strong></span>`);
   if(t.Banque>0)parts.push(`<span class="jtot-item jtot-bq">Banque : <strong>${t.Banque.toFixed(2)} h</strong></span>`);
-  el.innerHTML=`<div class="jtot-left">${parts.join('')}</div><div class="jtot-right">Total journée : <strong>${tot.toFixed(2)} h</strong></div>`;
+  el.innerHTML=`<div class="jtot-left">${parts.join('')}</div><div class="jtot-right">Total heures : <strong>${tot.toFixed(2)} h</strong></div>`;
+  updPerdiem(key);
 }
 
 function rRows(key){
   const c=document.getElementById('rows-'+key);if(!c)return;c.innerHTML='';
   const j=jours.find(x=>x.key===key);
+  // Tri automatique croissant sur l'heure de debut
+  trierLignes(entr[key]);
+  // Une heure modifiée au clavier ne reconstruit pas les lignes (voir
+  // setHeureManuelle): on retrie quand le curseur quitte les lignes du jour.
+  c.onfocusout=ev=>{
+    if(ev.relatedTarget&&c.contains(ev.relatedTarget))return;
+    if(!estTrie(entr[key]||[]))rRows(key);
+  };
+  const hd=document.getElementById('rhdr-'+key);
+  if(hd)hd.style.display=entr[key].length?'grid':'none';
   entr[key].forEach((e,i)=>{
     const h=hCalc(e.deb,e.fin);
     const projEstListe=!!projetsHeures().find(p=>p.code===e.proj);
     const projLibre=!projEstListe; // saisie libre par défaut (projet vide inclus)
     const row=document.createElement('div');row.className='erow';
     row.innerHTML=`
-      <select onchange="onCC('${key}',${i},this.value)">${optC()}</select>
+      <select onchange="onCC('${key}',${i},this.value)">${optC(e.ci)}</select>
       <div style="display:flex;flex-direction:column;gap:4px;">
         <select id="proj-sel-${key}-${i}" onchange="onProjH('${key}',${i},this.value)">${optsProjetsMaestro(projEstListe?e.proj:'',projLibre)}</select>
         <input type="text" id="proj-libre-${key}-${i}" placeholder="Saisir le code projet (ex: G7298)" value="${projLibre&&e.proj?e.proj:''}"
-          style="display:${projLibre?'block':'none'};" oninput="upE('${key}',${i},'proj',this.value)">
+          style="display:${projLibre?'block':'none'};" oninput="upE('${key}',${i},'proj',this.value)"
+          onblur="this.value=normProj(this.value);upE('${key}',${i},'proj',this.value);">
       </div>
-      <div class="hsel">
-        <label>Début</label>
-        <div class="hpair">
-          <select onchange="upHeure('${key}',${i},'deb','h',this.value)">${optsH(e.deb)}</select>
-          <span class="hcolon">:</span>
-          <select onchange="upHeure('${key}',${i},'deb','m',this.value)">${optsM(e.deb)}</select>
-        </div>
-      </div>
-      <div class="hsel">
-        <label>Fin</label>
-        <div class="hpair">
-          <select onchange="upHeure('${key}',${i},'fin','h',this.value)">${optsH(e.fin)}</select>
-          <span class="hcolon">:</span>
-          <select onchange="upHeure('${key}',${i},'fin','m',this.value)">${optsM(e.fin)}</select>
-        </div>
-      </div>
+      <div class="hsel"><label>Début</label>${champHeure(key,i,'deb',e.deb)}</div>
+      <div class="hsel"><label>Fin</label>${champHeure(key,i,'fin',e.fin)}</div>
       <select onchange="upE('${key}',${i},'taux',this.value);updTot('${key}')">
         ${['Simple','Demi','Double'].map(t=>`<option${e.taux===t?' selected':''}>${t}</option>`).join('')}
       </select>
       <div class="bqcell"><input type="checkbox" ${e.bq?'checked':''} onchange="upE('${key}',${i},'bq',this.checked);updTot('${key}')"><span class="bql">Banque</span></div>
       <input type="text" placeholder="Commentaire" value="${e.com}" oninput="upE('${key}',${i},'com',this.value)">
       <button class="btndel" onclick="delR('${key}',${i})">✕</button>
-      <div class="hcalc" id="hcalc-${key}-${i}">${h?'= '+h.toFixed(2)+' h':''}</div>`;
+      <div class="hcalc" id="hcalc-${key}-${i}">${texteCalc(key,e.deb,e.fin)}</div>`;
     row.querySelector('select').value=e.ci;
     c.appendChild(row);
   });
   // Ligne total journée
   let totDiv=document.getElementById('tot-'+key);
-  if(!totDiv){totDiv=document.createElement('div');totDiv.id='tot-'+key;totDiv.className='jtot';c.parentNode.insertBefore(totDiv,c.nextSibling);}
+  if(!totDiv)return;
+  totDiv.className='jtot';
   updTot(key);
   updC();setTimeout(initTS,50);
 }
@@ -1135,24 +1923,90 @@ function onProjH(key,i,val){
   if(libre)libre.style.display=val==='__libre__'?'block':'none';
 }
 function upE(k,i,f,v){entr[k][i][f]=v;}
-function addR(key){const j=jours.find(x=>x.key===key);entr[key].push({ci:0,proj:'',act:'G1401',prime:'',grp:'L',taux:j.isDim?'Double':'Simple',deb:'07:00',fin:'17:00',bq:false,com:''});rRows(key);}
-function delR(k,i){if(entr[k].length===1)return;entr[k].splice(i,1);rRows(k);}
+// Ajoute des minutes à une heure HH:MM (reste sur 24h)
+function addMin(hhmm,mins){
+  const[h,m]=hhmm.split(':').map(Number);
+  const tot=((h*60+m+mins)%1440+1440)%1440;
+  return String(Math.floor(tot/60)).padStart(2,'0')+':'+String(tot%60).padStart(2,'0');
+}
+function addR(key){
+  const j=jours.find(x=>x.key===key);
+  const rows=entr[key]||[];
+  const last=rows[rows.length-1];
+  // La fin de la dernière ligne devient le début de la nouvelle (+1h de fin par défaut)
+  const deb=last?last.fin:'07:00';
+  const fin=last?addMin(deb,60):'17:00';
+  // Reprendre l'activité de la ligne précédente (comme le projet)
+  const ci=last&&CODES[last.ci]?last.ci:premierCiAffiche();
+  const cd=CODES[ci];
+  entr[key].push({ci,proj:last?last.proj:'',act:cd.act,prime:cd.prime||'',grp:cd.grp,taux:j.isDim?'Double':'Simple',deb,fin,bq:false,com:''});
+  rRows(key);
+}
+function delR(k,i){entr[k].splice(i,1);rRows(k);updTot(k);}
+
+// ── Balancer une journée : 8 premières heures en Simple, le reste en Demi ──
+function balanceJour(key){
+  const j=jours.find(x=>x.key===key);
+  if(!j)return;
+  // Les 8 h se comptent dans l'ordre de la journée: trier AVANT de cumuler,
+  // sinon la coupure Simple/Demi tombe sur la mauvaise ligne.
+  const rows=trierLignes(entr[key]||[]);
+  // Dimanche: tout est payé en Double, il n'y a pas de barre des 8 h.
+  // Balancer remet la journée en ordre et en Double (lignes en banque intouchées).
+  if(j.isDim){
+    rows.forEach(e=>{ if(!e.bq)e.taux='Double'; });
+    rRows(key);
+    return;
+  }
+  let cum=0;
+  const out=[];
+  rows.forEach(e=>{
+    const h=hCalc(e.deb,e.fin);
+    if(!h){out.push(e);return;}
+    // Préserver les lignes Double (ex: urgence)
+    if(e.taux==='Double'){out.push(e);cum+=h;return;}
+    if(cum>=8){e.taux='Demi';out.push(e);cum+=h;return;}
+    if(cum+h<=8){e.taux='Simple';out.push(e);cum+=h;return;}
+    // La ligne chevauche la barre des 8h → split en deux
+    const hSimple=8-cum;
+    const pt=addMin(e.deb,Math.round(hSimple*60));
+    out.push({...e,fin:pt,taux:'Simple'});
+    out.push({...e,deb:pt,taux:'Demi',com:e.com});
+    cum+=h;
+  });
+  entr[key]=out;
+  rRows(key);
+}
 const PROFIL_KEY='gemitech_profil';
+
+// Numéro de véhicule de compagnie: toujours « GV-xxxx » en majuscules.
+// 1234 → GV-1234, gv1234 → GV-1234, GV 1234 → GV-1234.
+function normGV(v){
+  const s=String(v||'').trim().toUpperCase().replace(/^GV[\s\-_]*/,'').replace(/\s+/g,'');
+  return s?'GV-'+s:'';
+}
+// Le registre KM manuel reprend le véhicule du profil s'il n'en a pas déjà un
+function majVehiculeRegistre(){
+  const v=gv('emp-gv');
+  if(!v||typeof registre==='undefined'||!registre.vehicule||registre.vehicule.gv)return;
+  registre.vehicule.gv=v; rkSauver();
+  const el=document.getElementById('rk-gv'); if(el)el.value=v;
+}
 
 function sauvegarderProfil(){
   const p={
     empNum:gv('emp-num'),empCie:gv('emp-cie'),
     empPrenom:gv('emp-prenom'),empNom:gv('emp-nom'),
-    empGrp:gv('emp-grp'),empBon:gv('emp-bon'),
+    empGrp:gv('emp-grp'),empBon:gv('emp-bon'),empGV:normGV(gv('emp-gv')),
   };
-  localStorage.setItem(PROFIL_KEY,JSON.stringify(p));
+  stSet(PROFIL_KEY,JSON.stringify(p));
   const ok=document.getElementById('profil-ok');
   if(ok){ok.style.display='block';setTimeout(()=>ok.style.display='none',4000);}
 }
 
 function chargerProfil(){
   try{
-    const raw=localStorage.getItem(PROFIL_KEY);
+    const raw=stGet(PROFIL_KEY);
     if(!raw)return;
     const p=JSON.parse(raw);
     if(p.empNum)document.getElementById('emp-num').value=p.empNum;
@@ -1168,31 +2022,42 @@ function chargerProfil(){
       if(sel){sel.value=p.empGrp;if(sel.tomselect)sel.tomselect.setValue(p.empGrp);}
     }
     if(p.empBon)document.getElementById('emp-bon').value=p.empBon;
+    if(p.empGV)document.getElementById('emp-gv').value=p.empGV;
   }catch(e){}
 }
+
+// Projet administratif de la prime cellulaire, memorise d'une semaine a l'autre
+const TEL_REGION_KEY='kiloheure_telec_region';
+function telRegion(){ return stGet(TEL_REGION_KEY)||'ADMIN'; }
+function setTelRegion(v){ stSet(TEL_REGION_KEY,v); majApercuTel(); }
+function chargerTelRegion(){
+  const el=document.getElementById('tregion');
+  if(el)el.value=telRegion();
+}
+function majApercuTel(){ if(stp===4)buildRes(); }
 
 function togTel(){
   const on=document.getElementById('ttog').checked;
   document.getElementById('telmont-wrap').style.display=on?'block':'none';
-  if(!on)document.getElementById('tval').value='';
+  const rg=document.getElementById('telreg-wrap');
+  if(rg)rg.style.display=on?'block':'none';
+  if(on)chargerTelRegion();
+  if(!on)document.getElementById('tval').value='15';
 }
 
 // ── Dropdowns avec recherche ──────────────────────────────────────────────────
-function optsProjets(val){
-  const opts=PROJETS_FIXES.map(p=>`<option value="${p.code}"${p.code===val?' selected':''}>${p.lbl}</option>`).join('');
-  const isAutre=val&&!PROJETS_FIXES.find(p=>p.code===val);
-  return `<option value="">— Sélectionner —</option>${opts}<option value="__autre__"${isAutre?' selected':''}>Autre (saisie libre)</option>`;
+// Listes des cartes de dépense, filtrées selon Options > Listes (voir LST).
+// La valeur déjà choisie sur une carte reste toujours offerte sur cette carte.
+function optsListe(type,val,vide){
+  const choix=lstChoix(type);
+  const opts=LST[type].catalogue().filter(p=>choix.has(p.code)||p.code===val)
+    .map(p=>`<option value="${echapHtml(p.code)}"${p.code===val?' selected':''}>${echapHtml(p.lbl)}</option>`).join('');
+  const isAutre=val&&!LST[type].catalogue().find(p=>p.code===val);
+  return `<option value="">${vide}</option>${opts}<option value="__autre__"${isAutre?' selected':''}>Autre (saisie libre)</option>`;
 }
-function optsPrimes(val){
-  const opts=PRIMES_MAESTRO.map(p=>`<option value="${p.code}"${p.code===val?' selected':''}>${p.lbl}</option>`).join('');
-  const isAutre=val&&!PRIMES_MAESTRO.find(p=>p.code===val);
-  return `<option value="">— Sélectionner une prime —</option>${opts}<option value="__autre__"${isAutre?' selected':''}>Autre (saisie libre)</option>`;
-}
-function optsActivites(val){
-  const opts=ACTIVITES_DEP.map(a=>`<option value="${a.code}"${a.code===val?' selected':''}>${a.lbl}</option>`).join('');
-  const isAutre=val&&!ACTIVITES_DEP.find(a=>a.code===val);
-  return `<option value="">— Sélectionner une activité —</option>${opts}<option value="__autre__"${isAutre?' selected':''}>Autre (saisie libre)</option>`;
-}
+function optsProjets(val){return optsListe('facProj',val,'— Sélectionner —');}
+function optsPrimes(val){return optsListe('facPrime',val,'— Sélectionner une prime —');}
+function optsActivites(val){return optsListe('facAct',val,'— Sélectionner une activité —');}
 function onProjChange(fid,val){
   const f=facts.find(x=>x.id===fid);if(!f)return;
   f._projAutre=val==='__autre__';f.proj=val==='__autre__'?'':val;
@@ -1203,7 +2068,15 @@ function onPrimeChange(fid,val){
   f._primeAutre=val==='__autre__';f.prime=val==='__autre__'?'':val;
   if(val&&val!=='__autre__'&&ACT_PAR_PRIME[val]){
     f.act=ACT_PAR_PRIME[val];
-    const as=document.getElementById('act-sel-'+fid);if(as){as.value=f.act;if(as.tomselect)as.tomselect.setValue(f.act);}
+    const as=document.getElementById('act-sel-'+fid);
+    // L'activité imposée par la prime peut être masquée dans Options > Listes:
+    // l'ajouter à la liste de cette carte pour qu'elle s'affiche
+    if(as&&![...as.options].some(o=>o.value===f.act)){
+      const a=ACTIVITES_DEP.find(x=>x.code===f.act);
+      if(as.tomselect)as.tomselect.addOption({value:f.act,text:a?a.lbl:f.act});
+      else as.add(new Option(a?a.lbl:f.act,f.act));
+    }
+    if(as){as.value=f.act;if(as.tomselect)as.tomselect.setValue(f.act);}
     const al=document.getElementById('act-libre-'+fid);if(al)al.style.display='none';
   }
   const el=document.getElementById('prime-libre-'+fid);if(el)el.style.display=val==='__autre__'?'block':'none';
@@ -1217,7 +2090,9 @@ function onActChange(fid,val){
 // ── Factures ──────────────────────────────────────────────────────────────────
 function addFact(type){
   const id=++fid;
-  const dd=jours.length>0?jours[0].key:fmt(new Date());
+  // Date par défaut: aujourd'hui si c'est dans la semaine affichée, sinon le lundi
+  const auj=fmt(new Date());
+  const dd=jours.find(j=>j.key===auj)?auj:(jours[1]||jours[0]||{key:auj}).key;
   const isKm=type==='kmperso'||type==='kmcie';
   const projDef=type==='kmperso'?'ADMIN':getPD();
   facts.push({id,type,date:dd,proj:projDef,prime:isKm?'KM':'',act:isKm?'75000':'',noF:'',mont:'',desc:'',fichiers:[],isKm,kmType:type==='kmcie'?'cie':type==='kmperso'?'perso':null,_projAutre:false,_primeAutre:false,_actAutre:false});
@@ -1230,7 +2105,7 @@ function rFacts(){
   const dOpts=jours.map(j=>`<option value="${j.key}">${j.lbl} (${j.key})</option>`).join('');
   facts.forEach((f,i)=>{
     const isKm=f.isKm;
-    const projEstListe=!!PROJETS_FIXES.find(p=>p.code===f.proj);
+    const projEstListe=!!LST.facProj.catalogue().find(p=>p.code===f.proj);
     const projSelVal=projEstListe?f.proj:(f.proj?'__autre__':'');
     const projLibre=f._projAutre||(f.proj&&!projEstListe);
     const primeEstListe=!!PRIMES_MAESTRO.find(p=>p.code===f.prime);
@@ -1242,7 +2117,7 @@ function rFacts(){
     const badgeCls=f.kmType==='cie'?'bm':f.kmType==='perso'?'bk':'bh';
     const badgeLbl=isKm?(f.kmType==='cie'?'KM — Véhicule Gémitech':'KM — Véhicule personnel'):'Dépense / Prime';
 
-    const card=document.createElement('div');card.className='fcrd';
+    const card=document.createElement('div');card.className='fcrd';card.dataset.fid=f.id;
     card.innerHTML=`
       <button class="bfdel" onclick="delFact(${f.id})">Retirer</button>
       <div class="fchd"><span class="ftbadge ${badgeCls}">${badgeLbl}</span><span class="fcnum">No ${i+1}</span></div>
@@ -1275,10 +2150,13 @@ function rFacts(){
       <div class="fdrow"><div class="fld"><label>Description</label>
         <input type="text" value="${f.desc}" placeholder="Ex: Hôtel — Sherbrooke — 23 juin 2026" oninput="upF(${f.id},'desc',this.value)">
       </div></div>
-      <div class="fact-upload-zone" onclick="document.getElementById('file-${f.id}').click()">
+      <div class="fact-upload-zone" onclick="document.getElementById('file-${f.id}').click()"
+        ondragover="event.preventDefault();this.classList.add('survol');"
+        ondragleave="this.classList.remove('survol');"
+        ondrop="event.preventDefault();this.classList.remove('survol');ajouterFichiers(${f.id},event.dataTransfer.files);">
         <input type="file" id="file-${f.id}" multiple accept="image/*,.pdf" onchange="ajouterFichiers(${f.id},this.files)">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--marine);flex-shrink:0"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        <span class="fact-upload-lbl"><span>Cliquez pour joindre</span> une photo ou un PDF (JPG, PNG, PDF)</span>
+        <span class="fact-upload-lbl"><span>Glissez ici ou cliquez</span> pour joindre des photos ou des PDF</span>
       </div>
       <div class="fact-file-preview" id="prev-${f.id}"></div>`:''}
       ${f.kmType==='cie'?'<div class="kmnote"><strong>Frais personnels sur véhicule de compagnie</strong> — Cette section vous permet de déclarer les kilomètres parcourus à des fins personnelles avec le véhicule de Gémitech. Ces kilomètres vous seront chargés à 0,30 $/km sur votre prochaine paie.</div>':''}
@@ -1302,6 +2180,10 @@ function swTab(t){
   document.getElementById('tbf').className='tabbtn'+(t==='f'?' active':'');
   document.getElementById('pnh').className='tpanel'+(t==='h'?' active':'');
   document.getElementById('pnf').className='tpanel'+(t==='f'?' active':'');
+  const tk=document.getElementById('tbk'), pk=document.getElementById('pnk');
+  if(tk)tk.className='tabbtn'+(t==='k'?' active':'');
+  if(pk)pk.className='tpanel'+(t==='k'?' active':'');
+  if(t==='k')rkRender();
 }
 
 function majBtnPDF(){
@@ -1319,8 +2201,15 @@ async function ajouterFichiers(id,files){
   const f=facts.find(x=>x.id===id);if(!f)return;if(!f.fichiers)f.fichiers=[];
   const prev=document.getElementById('prev-'+id);
   if(prev){const ld=document.createElement('div');ld.id='load-'+id;ld.style.cssText='font-size:12px;color:var(--gris-mid);padding:6px 0;';ld.textContent='Traitement en cours...';prev.appendChild(ld);}
+  const refuses=[];
   for(const file of Array.from(files)){
-    if(file.type==='application/pdf'){
+    const nomMin=String(file.name||'').toLowerCase();
+    // Le type est souvent vide pour un fichier glissé depuis Outlook: on se
+    // rabat sur l'extension.
+    const estPdf=file.type==='application/pdf'||nomMin.endsWith('.pdf');
+    const estImage=/^image\/(jpeg|png|gif|webp|bmp)$/.test(file.type)||/\.(jpe?g|png|gif|webp|bmp)$/.test(nomMin);
+    if(!estPdf&&!estImage){refuses.push(file.name);continue;}
+    if(estPdf){
       try{
         const buf=await file.arrayBuffer();
         const pdf=await pdfjsLib.getDocument({data:buf}).promise;
@@ -1328,15 +2217,83 @@ async function ajouterFichiers(id,files){
           const page=await pdf.getPage(p);const vp=page.getViewport({scale:2.0});
           const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
           await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
-          f.fichiers.push({name:pdf.numPages>1?`${file.name} — page ${p}/${pdf.numPages}`:file.name,type:'image/jpeg',data:cv.toDataURL('image/jpeg',0.92),isPdfPage:true,pdfName:file.name});
+          f.fichiers.push(await enregistrerPiece({name:pdf.numPages>1?`${file.name} — page ${p}/${pdf.numPages}`:file.name,type:'image/jpeg',data:cv.toDataURL('image/jpeg',0.92),isPdfPage:true,pdfName:file.name}));
         }
       }catch(e){alert(`Impossible de traiter "${file.name}". Essayez avec une image.`);}
     } else {
-      await new Promise(res=>{const r=new FileReader();r.onload=e=>{f.fichiers.push({name:file.name,type:file.type,data:e.target.result});res();};r.readAsDataURL(file);});
+      try{
+        const data=await reduireImage(file);
+        f.fichiers.push(await enregistrerPiece({name:file.name,type:data.slice(5,data.indexOf(';')),data}));
+      }catch(e){refuses.push(file.name);}
     }
   }
   const ld=document.getElementById('load-'+id);if(ld)ld.remove();
   renderPreview(id);majBtnPDF();
+  if(refuses.length)alert('Fichier(s) non joint(s) :\n\n'+refuses.join('\n')+
+    '\n\nFormats acceptés : photo (JPG, PNG, WEBP, GIF, BMP) ou PDF.\nUne photo HEIC d’iPhone doit d’abord être convertie en JPG.');
+}
+// Une photo de téléphone pèse 3 à 8 Mo et tout est gardé dans le fichier de
+// données, réécrit à chaque sauvegarde: on ramène le grand côté à 2200 px,
+// assez pour lire une facture, en JPEG. Les petites images restent intactes.
+function reduireImage(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onerror=rej;
+    r.onload=ev=>{
+      const src=ev.target.result;
+      const img=new Image();
+      img.onerror=rej;
+      img.onload=()=>{
+        const MAX=2200,cote=Math.max(img.width,img.height);
+        if(cote<=MAX&&file.size<1500000){res(src);return;}
+        const k=Math.min(1,MAX/cote);
+        const cv=document.createElement('canvas');
+        cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);
+        const cx=cv.getContext('2d');
+        cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height); // PNG transparent → fond blanc
+        cx.drawImage(img,0,0,cv.width,cv.height);
+        res(cv.toDataURL('image/jpeg',0.88));
+      };
+      img.src=src;
+    };
+    r.readAsDataURL(file);
+  });
+}
+// Fichiers déposés dans l'onglet Factures:
+// - sur une carte de dépense (n'importe où sur la carte) → joints à CETTE dépense;
+// - ailleurs dans l'onglet → une nouvelle dépense est créée avec ces pièces.
+function carteSous(ev){
+  const c=ev.target&&ev.target.closest&&ev.target.closest('.fcrd[data-fid]');
+  return c||null;
+}
+function survolFactures(ev){
+  ev.preventDefault();
+  const pnf=document.getElementById('pnf');
+  const c=carteSous(ev);
+  pnf.querySelectorAll('.fcrd.survol-carte').forEach(x=>{if(x!==c)x.classList.remove('survol-carte');});
+  // Sur une carte: c'est la carte qui s'allume, pas tout l'onglet
+  if(c){c.classList.add('survol-carte');pnf.classList.remove('survol-depot');}
+  else pnf.classList.add('survol-depot');
+}
+function quitterFactures(ev){
+  const pnf=document.getElementById('pnf');
+  if(pnf.contains(ev.relatedTarget))return;
+  pnf.classList.remove('survol-depot');
+  pnf.querySelectorAll('.fcrd.survol-carte').forEach(x=>x.classList.remove('survol-carte'));
+}
+function deposerDansFactures(ev){
+  ev.preventDefault();
+  const pnf=document.getElementById('pnf');
+  pnf.classList.remove('survol-depot');
+  pnf.querySelectorAll('.fcrd.survol-carte').forEach(x=>x.classList.remove('survol-carte'));
+  if(ev.target.closest&&ev.target.closest('.fact-upload-zone'))return; // géré par la zone
+  const fichiers=ev.dataTransfer&&ev.dataTransfer.files;
+  if(!fichiers||!fichiers.length)return;
+  if(Array.from(fichiers).some(estAsar))return; // une version: gérée au niveau de la page
+  const c=carteSous(ev);
+  if(c){ajouterFichiers(Number(c.dataset.fid),fichiers);return;}
+  addFact('prime');
+  ajouterFichiers(facts[facts.length-1].id,fichiers);
 }
 
 function renderPreview(id){
@@ -1346,7 +2303,7 @@ function renderPreview(id){
   prev.innerHTML=(f.fichiers||[]).map((fi,i)=>{
     const k=fi.pdfName||fi.name;if(fi.isPdfPage){if(vus.has(k))return '';vus.add(k);}
     const nb=fi.isPdfPage?(f.fichiers.filter(x=>x.pdfName===k).length):1;
-    return `<div class="fact-file-chip"><img src="${fi.data}" class="fact-file-img"><span>${k}${nb>1?' ('+nb+' pages)':''}</span><span class="fc-del" onclick="retirerFichierSource(${id},'${k.replace(/'/g,"\\'")}')">×</span></div>`;
+    return `<div class="fact-file-chip"><img src="${srcPiece(fi)}" class="fact-file-img"><span>${k}${nb>1?' ('+nb+' pages)':''}</span><span class="fc-del" onclick="retirerFichierSource(${id},'${k.replace(/'/g,"\\'")}')">×</span></div>`;
   }).join('');
 }
 function retirerFichierSource(fid,nom){
@@ -1356,10 +2313,7 @@ function retirerFichierSource(fid,nom){
 
 function badgeColor(b){return{bh:'#1B2A4A',be:'#B84A00',bk:'#1B2A4A',bm:'#6A4A00',ba:'#8898AA'}[b]||'#1B2A4A';}
 
-async function genererPDF(){
-  const btn=document.getElementById('btn-gen-pdf');
-  btn.disabled=true;btn.textContent='G\u00e9n\u00e9ration en cours...';
-  try{
+function construireHtmlPDF(){
     const pr=gv('emp-prenom'),nm=gv('emp-nom'),nu=gv('emp-num');
     const semDeb=jours.length>0?jours[0].key:'\u2014';
     const semFin=jours.length>0?jours[jours.length-1].key:'\u2014';
@@ -1374,23 +2328,527 @@ async function genererPDF(){
     for(const f of factsAvec){
       const m=parseFloat(f.mont)||0,primeLbl=f.prime||'D\u00e9pense';
       for(const fi of (f.fichiers||[])){
-        sectHtml+=`<div style="page-break-before:always;padding:28px 36px;min-height:100vh;display:flex;flex-direction:column;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid #1B2A4A;"><span style="background:#1B2A4A;color:#fff;font-size:11px;font-weight:800;padding:3px 12px;border-radius:2px;text-transform:uppercase;">${primeLbl}</span><span style="font-size:13px;font-weight:700;color:#1B2A4A;">${f.date}</span>${f.noF?`<span style="font-size:12px;color:#666;background:#f0f2f5;padding:2px 8px;border-radius:2px;">No&nbsp;${f.noF}</span>`:''}${m?`<span style="font-size:14px;font-weight:800;color:#1B2A4A;margin-left:auto;">${m.toFixed(2)}&nbsp;$</span>`:''}</div>${f.desc?`<p style="font-size:12px;color:#555;margin-bottom:14px;font-style:italic;">${f.desc}</p>`:''}<div style="font-size:11px;color:#aaa;margin-bottom:10px;">${fi.isPdfPage?`PDF : ${fi.pdfName}`:fi.name}</div><div style="flex:1;display:flex;align-items:center;justify-content:center;background:#f8f9fb;border:1px solid #e0e4eb;border-radius:4px;padding:12px;"><img src="${fi.data}" style="max-width:100%;max-height:850px;object-fit:contain;display:block;"></div><div style="margin-top:14px;font-size:10px;color:#ccc;display:flex;justify-content:space-between;"><span>${pr} ${nm} \u2014 No&nbsp;${nu}</span><span>Semaine du ${semDeb} au ${semFin}</span></div></div>`;
+        sectHtml+=`<div class="pgx" style="padding:28px 36px;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid #1B2A4A;"><span style="background:#1B2A4A;color:#fff;font-size:11px;font-weight:800;padding:3px 12px;border-radius:2px;text-transform:uppercase;">${primeLbl}</span><span style="font-size:13px;font-weight:700;color:#1B2A4A;">${f.date}</span>${f.noF?`<span style="font-size:12px;color:#666;background:#f0f2f5;padding:2px 8px;border-radius:2px;">No&nbsp;${f.noF}</span>`:''}${m?`<span style="font-size:14px;font-weight:800;color:#1B2A4A;margin-left:auto;">${m.toFixed(2)}&nbsp;$</span>`:''}</div>${f.desc?`<p style="font-size:12px;color:#555;margin-bottom:14px;font-style:italic;">${f.desc}</p>`:''}<div style="font-size:11px;color:#aaa;margin-bottom:10px;">${fi.isPdfPage?`PDF : ${fi.pdfName}`:fi.name}</div><div class="imgbox"><img src="${srcPiece(fi)}"></div><div style="margin-top:14px;font-size:10px;color:#ccc;display:flex;justify-content:space-between;"><span>${pr} ${nm} \u2014 No&nbsp;${nu}</span><span>Semaine du ${semDeb} au ${semFin}</span></div></div>`;
       }
     }
-    const htmlDoc=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Factures \u2014 ${pr} ${nm}</title><style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'Segoe UI',Arial,sans-serif;color:#1B2A4A;font-size:14px;}@page{margin:0;}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}</style></head><body><div style="padding:48px 48px 40px;min-height:100vh;display:flex;flex-direction:column;"><div style="display:flex;justify-content:space-between;margin-bottom:36px;padding-bottom:18px;border-bottom:3px solid #D4371C;"><div><div style="font-size:22px;font-weight:800;color:#1B2A4A;">G\u00c9MITECH \u00c9LECTROTECHNIQUE</div><div style="font-size:13px;color:#8898AA;margin-top:4px;">Remboursement de d\u00e9penses \u2014 Pi\u00e8ces justificatives</div></div><div style="text-align:right;"><div style="font-size:11px;color:#8898AA;text-transform:uppercase;">G\u00e9n\u00e9r\u00e9 le</div><div style="font-size:13px;font-weight:700;margin-top:2px;">${fmt(new Date())}</div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:32px;"><div style="background:#F2F4F7;border-radius:4px;padding:20px;border-left:3px solid #1B2A4A;"><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#8898AA;margin-bottom:10px;">Employ\u00e9</div><div style="font-size:19px;font-weight:800;">${pr}&nbsp;${nm}</div><div style="font-size:13px;color:#666;margin-top:5px;">No : <strong>${nu}</strong></div></div><div style="background:#F2F4F7;border-radius:4px;padding:20px;border-left:3px solid #D4371C;"><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#8898AA;margin-bottom:10px;">P\u00e9riode</div><div style="font-size:16px;font-weight:700;">${semDeb} \u2192 ${semFin}</div><div style="font-size:12px;color:#666;margin-top:5px;">${totalFich} pi\u00e8ce(s) justificative(s)</div></div></div><div><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#8898AA;margin-bottom:12px;">D\u00e9tail des d\u00e9penses</div><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr style="background:#1B2A4A;color:#fff;"><th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;">Date</th><th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;">Prime</th><th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;">No projet</th><th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;">Activit\u00e9</th><th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;">No facture</th><th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;">Montant</th><th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;">Description</th><th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;">Pi\u00e8ces</th></tr></thead><tbody>${lignes}</tbody><tfoot><tr style="background:#FFF8E7;"><td colspan="5" style="padding:10px 12px;text-align:right;font-size:11px;font-weight:800;text-transform:uppercase;border-top:2px solid #E8A020;">Total \u00e0 rembourser</td><td style="padding:10px 12px;font-size:16px;font-weight:800;border-top:2px solid #E8A020;">${totF.toFixed(2)}&nbsp;$</td><td colspan="2" style="border-top:2px solid #E8A020;"></td></tr></tfoot></table></div><div style="margin-top:auto;padding-top:20px;border-top:1px solid #e8ecf2;display:flex;justify-content:space-between;font-size:11px;color:#aaa;"><span>Les pi\u00e8ces justificatives originales suivent.</span><span>paie@gemitech.com</span></div></div>${sectHtml}</body></html>`;
+    const htmlDoc=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Factures \u2014 ${pr} ${nm}</title><style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'Segoe UI',Arial,sans-serif;color:#1B2A4A;font-size:14px;}@page{size:Letter;margin:0;}
+/* Une page = un bloc de hauteur fixe. overflow:hidden empeche tout debordement qui creerait une page blanche. */
+.pgx{height:1048px;overflow:hidden;display:flex;flex-direction:column;page-break-after:always;break-after:page;}
+.pgx:last-child{page-break-after:auto;break-after:auto;}
+/* L'image s'adapte a l'espace restant au lieu d'imposer une hauteur fixe */
+.imgbox{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#f8f9fb;border:1px solid #e0e4eb;border-radius:4px;padding:12px;}
+.imgbox img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;}
+@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}</style></head><body><div class="pgx" style="padding:48px 48px 40px;"><div style="display:flex;justify-content:space-between;margin-bottom:36px;padding-bottom:18px;border-bottom:3px solid #D4371C;"><div><div style="font-size:22px;font-weight:800;color:#1B2A4A;">G\u00c9MITECH \u00c9LECTROTECHNIQUE</div><div style="font-size:13px;color:#8898AA;margin-top:4px;">Remboursement de d\u00e9penses \u2014 Pi\u00e8ces justificatives</div></div><div style="text-align:right;"><div style="font-size:11px;color:#8898AA;text-transform:uppercase;">G\u00e9n\u00e9r\u00e9 le</div><div style="font-size:13px;font-weight:700;margin-top:2px;">${fmt(new Date())}</div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:32px;"><div style="background:#F2F4F7;border-radius:4px;padding:20px;border-left:3px solid #1B2A4A;"><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#8898AA;margin-bottom:10px;">Employ\u00e9</div><div style="font-size:19px;font-weight:800;">${pr}&nbsp;${nm}</div><div style="font-size:13px;color:#666;margin-top:5px;">No : <strong>${nu}</strong></div></div><div style="background:#F2F4F7;border-radius:4px;padding:20px;border-left:3px solid #D4371C;"><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#8898AA;margin-bottom:10px;">P\u00e9riode</div><div style="font-size:16px;font-weight:700;">${semDeb} \u2192 ${semFin}</div><div style="font-size:12px;color:#666;margin-top:5px;">${totalFich} pi\u00e8ce(s) justificative(s)</div></div></div><div><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#8898AA;margin-bottom:12px;">D\u00e9tail des d\u00e9penses</div><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr style="background:#1B2A4A;color:#fff;"><th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;">Date</th><th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;">Prime</th><th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;">No projet</th><th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;">Activit\u00e9</th><th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;">No facture</th><th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;">Montant</th><th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;">Description</th><th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;">Pi\u00e8ces</th></tr></thead><tbody>${lignes}</tbody><tfoot><tr style="background:#FFF8E7;"><td colspan="5" style="padding:10px 12px;text-align:right;font-size:11px;font-weight:800;text-transform:uppercase;border-top:2px solid #E8A020;">Total \u00e0 rembourser</td><td style="padding:10px 12px;font-size:16px;font-weight:800;border-top:2px solid #E8A020;">${totF.toFixed(2)}&nbsp;$</td><td colspan="2" style="border-top:2px solid #E8A020;"></td></tr></tfoot></table></div><div style="margin-top:auto;padding-top:20px;border-top:1px solid #e8ecf2;display:flex;justify-content:space-between;font-size:11px;color:#aaa;"><span>Les pi\u00e8ces justificatives originales suivent.</span><span>paie@gemitech.com</span></div></div>${sectHtml}</body></html>`;
+    return {htmlDoc, nb:facts.filter(f=>!f.isKm).length};
+}
+
+async function genererPDF(){
+  const btn=document.getElementById('btn-gen-pdf');
+  btn.disabled=true;btn.textContent='Génération en cours...';
+  try{
+    const {htmlDoc}=construireHtmlPDF();
     const win=window.open('','_blank','width=950,height=750');
     win.document.write(htmlDoc);win.document.close();
     win.onload=()=>{setTimeout(()=>{win.focus();win.print();},600);};
-  }catch(err){alert('Erreur lors de la g\u00e9n\u00e9ration du PDF.');}
-  finally{btn.disabled=false;btn.textContent='G\u00e9n\u00e9rer le PDF des factures';majBtnPDF();}
+  }catch(err){alert('Erreur lors de la génération du PDF.');}
+  finally{btn.disabled=false;btn.textContent='Générer le PDF des factures';majBtnPDF();}
+}
+
+// ══ COURRIEL AVEC PIÈCES JOINTES ═════════════════════════════════════════════
+
+// ══ REGISTRE KILOMETRAGE (saisie manuelle) ═══════════════════════════════════
+// Active ou non par employe: celui qui utilise Driversnote n'en a pas besoin.
+const RK_KEY='kiloheure_registre';
+const RK_ACTIF='kiloheure_registre_actif';
+let registre={vehicule:{nom:'',gv:'',odo:'',odoDate:''},annees:{},entrees:[]};
+
+function rkActif(){ return stGet(RK_ACTIF)==='1'; }
+function rkCharger(){
+  try{ const d=JSON.parse(stGet(RK_KEY)||'null'); if(d){
+    registre={vehicule:d.vehicule||{nom:'',gv:'',odo:'',odoDate:''},annees:d.annees||{},entrees:d.entrees||[]};
+  }}catch(e){}
+}
+function rkSauver(){ stSet(RK_KEY,JSON.stringify(registre)); rkEcrireFichier(); }
+
+// Semaine (dimanche -> samedi) a laquelle appartient une date
+function rkSemaineDe(dateStr){
+  const[Y,M,D]=String(dateStr).split('-').map(Number);
+  const d=new Date(Y,M-1,D); d.setDate(d.getDate()-d.getDay()); d.setHours(0,0,0,0);
+  return fmt(d);
+}
+function rkEntreesSemaine(wk){ return registre.entrees.filter(e=>rkSemaineDe(e.date)===wk); }
+function rkAnneeDe(dateStr){ return String(dateStr).slice(0,4); }
+
+function rkVeh(champ,val){ registre.vehicule[champ]=val; rkSauver(); rkBilan(); }
+function rkOdoFin(val){
+  const an=String(getDim(offS).getFullYear());
+  if(!registre.annees[an])registre.annees[an]={};
+  registre.annees[an].odoFin=val; rkSauver(); rkBilan();
+}
+function rkAdd(){
+  const dim=getDim(offS);
+  const def=jours.length?jours[0].key:fmt(dim);
+  registre.entrees.push({id:Date.now()+Math.floor(Math.random()*1000),
+    date:def,km:'',type:'pro',desc:'',note:''});
+  rkSauver(); rkRender();
+}
+function rkUp(id,champ,val){
+  const e=registre.entrees.find(x=>x.id===id);
+  if(!e)return;
+  e[champ]=val; rkSauver();
+  if(champ==='km'||champ==='type'||champ==='date')rkTotaux();
+}
+function rkDel(id){
+  registre.entrees=registre.entrees.filter(x=>x.id!==id);
+  rkSauver(); rkRender();
+}
+
+function rkRender(){
+  const wrap=document.getElementById('rk-rows');
+  if(!wrap)return;
+  // Champs vehicule
+  const v=registre.vehicule;
+  const set=(id,val)=>{const el=document.getElementById(id);if(el&&el.value!==val)el.value=val||'';};
+  set('rk-nom',v.nom); set('rk-gv',v.gv); set('rk-odo',v.odo); set('rk-odod',v.odoDate);
+  const an=String(getDim(offS).getFullYear());
+  set('rk-odofin',(registre.annees[an]||{}).odoFin);
+  const sem=document.getElementById('rk-sem'); if(sem)sem.textContent='\u2014 '+libSemaine();
+  const el=document.getElementById('rk-an'); if(el)el.textContent='\u2014 '+an;
+
+  const wk=weekKey();
+  const liste=rkEntreesSemaine(wk).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  if(!liste.length){
+    wrap.innerHTML='<div class="rk-vide">Aucun trajet pour cette semaine. Utilisez « Ajouter un trajet ».</div>';
+  } else {
+    wrap.innerHTML=liste.map(e=>`
+      <div class="rk-row">
+        <input type="date" value="${e.date}" onchange="rkUp(${e.id},'date',this.value);rkRender()">
+        <input type="number" min="0" step="0.1" placeholder="km" value="${e.km}" oninput="rkUp(${e.id},'km',this.value)">
+        <div class="rk-type">
+          <label><input type="radio" name="rkt${e.id}" ${e.type==='pro'?'checked':''} onchange="rkUp(${e.id},'type','pro');rkTotaux()"> Pro</label>
+          <label><input type="radio" name="rkt${e.id}" ${e.type==='perso'?'checked':''} onchange="rkUp(${e.id},'type','perso');rkTotaux()"> Perso</label>
+        </div>
+        <input type="text" placeholder="Raison / Description / No job" value="${(e.desc||'').replace(/"/g,'&quot;')}" oninput="rkUp(${e.id},'desc',this.value)">
+        <input type="text" placeholder="Note (optionnel)" value="${(e.note||'').replace(/"/g,'&quot;')}" oninput="rkUp(${e.id},'note',this.value)">
+        <button class="btndel" onclick="rkDel(${e.id})" title="Supprimer">\u00d7</button>
+      </div>`).join('');
+  }
+  rkTotaux(); rkBilan();
+}
+
+function rkTotaux(){
+  const wk=weekKey();
+  const liste=rkEntreesSemaine(wk);
+  const pro=liste.filter(e=>e.type==='pro').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+  const perso=liste.filter(e=>e.type==='perso').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+  const el=document.getElementById('rk-tot');
+  if(el)el.innerHTML=(pro||perso)?`<div class="jtot">
+    <div class="jtot-left">
+      <span class="jtot-item">Professionnel : <strong>${pro.toFixed(1)} km</strong></span>
+      <span class="jtot-item jtot-bq">Personnel : <strong>${perso.toFixed(1)} km</strong></span>
+    </div>
+    <div class="jtot-right">Total semaine : <strong>${(pro+perso).toFixed(1)} km</strong></div></div>`:'';
+  const cnk=document.getElementById('cnk'); if(cnk)cnk.textContent=liste.length;
+}
+
+function rkBilan(){
+  const el=document.getElementById('rk-bilan'); if(!el)return;
+  const an=String(getDim(offS).getFullYear());
+  const anEnt=registre.entrees.filter(e=>rkAnneeDe(e.date)===an);
+  const pro=anEnt.filter(e=>e.type==='pro').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+  const perso=anEnt.filter(e=>e.type==='perso').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+  const odoI=parseFloat(registre.vehicule.odo)||0;
+  const odoF=parseFloat((registre.annees[an]||{}).odoFin)||0;
+  const parcouru=(odoF&&odoI)?odoF-odoI:0;
+  const ecart=parcouru?parcouru-(pro+perso):0;
+  el.innerHTML=`<div class="recap-taux">
+    <div class="rtx"><div class="rtx-val">${pro.toFixed(1)}</div><div class="rtx-lbl">km professionnels ${an}</div></div>
+    <div class="rtx rtx-dbl"><div class="rtx-val">${perso.toFixed(1)}</div><div class="rtx-lbl">km personnels ${an}</div></div>
+    <div class="rtx rtx-tot"><div class="rtx-val">${(pro+perso).toFixed(1)}</div><div class="rtx-lbl">total consigné</div></div>
+    ${parcouru?`<div class="rtx rtx-bq"><div class="rtx-val">${parcouru.toFixed(0)}</div><div class="rtx-lbl">parcouru à l'odomètre</div></div>`:''}
+  </div>
+  ${parcouru?`<div class="astrip ${Math.abs(ecart)<=parcouru*0.02?'aok':'ai'}" style="margin-top:10px;">
+    Écart entre l'odomètre et les trajets consignés : <strong>${ecart.toFixed(1)} km</strong>${Math.abs(ecart)>parcouru*0.02?' — vérifiez si des trajets manquent au registre.':''}
+  </div>`:''}`;
+}
+
+// CSV du registre, calque sur le gabarit Gemitech (separateur point-virgule)
+function rkCsv(annee){
+  const v=registre.vehicule;
+  const ent=registre.entrees.filter(e=>rkAnneeDe(e.date)===annee)
+    .sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const pro=ent.filter(e=>e.type==='pro').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+  const perso=ent.filter(e=>e.type==='perso').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+  const odoF=(registre.annees[annee]||{}).odoFin||'';
+  const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+  const L=[];
+  L.push(['Registre kilometrage '+(v.nom||''),'',v.gv||'','',''].map(q).join(';'));
+  L.push('');
+  L.push(['Odometre initial ('+(v.odoDate||'date non saisie')+')',v.odo||'','km','',''].map(q).join(';'));
+  L.push(['Total kilometres',pro.toFixed(1),'km','Parcouru pour job',''].map(q).join(';'));
+  L.push(['Total kilometres du camion',odoF,'km','En date du 31-12-'+annee,''].map(q).join(';'));
+  L.push(['Difference',perso.toFixed(1),'km','Parcouru personnel avec ce vehicule',''].map(q).join(';'));
+  L.push('');
+  L.push(['Date','Kilometres','Type','Raison / Description / No job','Note'].map(q).join(';'));
+  L.push(['Annee '+annee,'','','',''].map(q).join(';'));
+  ent.forEach(e=>L.push([e.date,(parseFloat(e.km)||0).toFixed(1),
+    e.type==='pro'?'Professionnel':'Personnel',e.desc||'',e.note||''].map(q).join(';')));
+  L.push('');
+  L.push(['Total professionnel',pro.toFixed(1),'km','',''].map(q).join(';'));
+  L.push(['Total personnel',perso.toFixed(1),'km','',''].map(q).join(';'));
+  return L.join('\r\n');
+}
+// Ecrit le fichier de l'annee dans Donnees/Registre_KM/
+let __rkTimer=null;
+function rkEcrireFichier(){
+  if(!IS_ELECTRON||!rkActif())return;
+  clearTimeout(__rkTimer);
+  __rkTimer=setTimeout(()=>{
+    const an=String(getDim(offS).getFullYear());
+    window.kiloheureAPI.sauverRegistre({annee:an,csv:rkCsv(an)}).catch(()=>{});
+  },600);
+}
+
+function rkMajVisibilite(){
+  const actif=rkActif();
+  const tk=document.getElementById('tbk');
+  if(tk)tk.style.display=actif?'':'none';
+  if(!actif){
+    const pk=document.getElementById('pnk');
+    if(pk&&pk.classList.contains('active'))swTab('h');
+  } else { rkRender(); }
+}
+function rkToggle(on){
+  stSet(RK_ACTIF,on?'1':'0');
+  rkMajVisibilite();
+}
+
+// ══ DRIVERSNOTE ══════════════════════════════════════════════════════════════
+const DN_KEY='driversnote_api_key';
+function dnSauverCle(){
+  const v=document.getElementById('dn-apikey').value.trim();
+  if(!v){alert('Collez votre clé API avant d\u2019enregistrer.');return;}
+  stSet(DN_KEY,v);
+  alert('Clé enregistrée.');
+}
+function dnChargerCle(){
+  const el=document.getElementById('dn-apikey');
+  if(el)el.value=stGet(DN_KEY)||'';
+}
+function dnPeriode(){
+  const dim=getDim(offS);
+  const sam=new Date(dim);sam.setDate(dim.getDate()+6);
+  return {from:fmt(dim),to:fmt(sam)};
+}
+async function dnTester(){
+  const cle=document.getElementById('dn-apikey').value.trim()||stGet(DN_KEY);
+  const out=document.getElementById('dn-result');
+  out.style.display='block';out.textContent='Connexion en cours...';
+  if(!cle){out.textContent='Aucune clé API entrée.';return;}
+  const {from,to}=dnPeriode();
+  const r=await window.kiloheureAPI.driversnoteTrips({apiKey:cle,from,to});
+  out.textContent=`Statut HTTP : ${r.status}  (${r.ok?'SUCCÈS':'ÉCHEC'})\nPériode interrogée : ${from} → ${to} (semaine sélectionnée à l\u2019étape 2)\nURL : ${r.url||'—'}\nAuth : ${r.auth||'—'}\n\nRéponse :\n${String(r.body||'').slice(0,1500)}`;
+}
+// Parsing de la réponse GraphQL Driversnote
+function dnParserTrips(body){
+  let data;
+  try{data=JSON.parse(body);}catch(e){return null;}
+  if(data.errors&&data.errors.length){
+    return {erreur:data.errors.map(er=>er.message||String(er)).join(' | ')};
+  }
+  const nodes=data.data&&data.data.trips&&data.data.trips.nodes;
+  if(!Array.isArray(nodes))return null;
+  const bruts=nodes.filter(t=>!t.isDeleted&&!t.isArchived&&(t.distance||0)>0);
+  // distance = mètres (confirmé sur données réelles: 1720 m = 1,7 km)
+  return bruts.map(t=>{
+    // Le label est fiable (fr/en); l'id est numérique ("1","2") donc en dernier recours
+    const typeStr=String((t.tripType&&(t.tripType.label||t.tripType.id))||'').toLowerCase();
+    const perso=/pers|priv/.test(typeStr);
+    const business=/bus|affair|work/.test(typeStr);
+    const loc=(l,ph)=>(l&&(l.name||l.formattedAddress))||ph||'';
+    const kmVal=t.distance/1000;
+    return {
+      date:String(t.startAt||'').slice(0,10),
+      depart:loc(t.startLocation,t.startLocationPlaceholder),
+      arrivee:loc(t.stopLocation,t.stopLocationPlaceholder),
+      km:Math.round(kmVal*10)/10,
+      type:perso?'Personnel':(business?'Affaires':'Autre'),
+    };
+  }).filter(t=>t.km>0);
+}
+async function importerKmDriversnote(){
+  const cle=stGet(DN_KEY);
+  if(!cle){alert('Aucune clé API Driversnote enregistrée.\n\nOuvrez le menu Options (⚙) → onglet Driversnote pour la configurer.');return;}
+  const btn=document.getElementById('btn-dn-import');
+  if(btn){btn.disabled=true;btn.textContent='Import en cours...';}
+  try{
+    const {from,to}=dnPeriode();
+    const r=await window.kiloheureAPI.driversnoteTrips({apiKey:cle,from,to});
+    if(!r.ok){alert('Échec de connexion à Driversnote (HTTP '+r.status+').\n\nUtilisez « Tester la connexion » dans Options → Driversnote et envoyez le résultat à Gabriel.');return;}
+    const trips=dnParserTrips(r.body);
+    if(trips&&trips.erreur){alert('Erreur retournée par Driversnote :\n\n'+trips.erreur);return;}
+    if(!trips){alert('Réponse API reçue mais format inattendu.\n\nUtilisez « Tester la connexion » dans Options → Driversnote et envoyez le résultat à Gabriel pour ajustement.');return;}
+    if(!trips.length){alert('Aucun trajet trouvé pour la semaine du '+from+' au '+to+'.');return;}
+    kmTrips=trips;
+    const kmPerso=trips.filter(t=>t.type==='Personnel').reduce((s,t)=>s+t.km,0);
+    const kmPro=trips.filter(t=>t.type==='Affaires').reduce((s,t)=>s+t.km,0);
+    const kmAutre=trips.filter(t=>t.type==='Autre').reduce((s,t)=>s+t.km,0);
+    let msg=`${trips.length} trajet(s) importé(s) — période du ${from} au ${to} :\n\n• KM personnels (facturables 0,30 $/km) : ${kmPerso.toFixed(1)} km = ${(kmPerso*0.30).toFixed(2)} $\n• KM affaires : ${kmPro.toFixed(1)} km${kmAutre>0?'\\n• KM non classés : '+kmAutre.toFixed(1)+' km':''}\n\nLe registre complet sera joint au courriel pour la paie.`;
+    msg+='\n\nCes trajets sont enregistrés au registre KM de la semaine (consultable dans Options → Registre KM). Les KM personnels seront indiqués dans le courriel à la paie avec le registre PDF en pièce jointe.';
+    alert(msg);
+  } finally {
+    if(btn){btn.disabled=false;btn.textContent='📍 Importer KM Driversnote';}
+  }
+}
+
+const PAIE_EMAILS={
+  'Gémitech électrotechnique':'paie@gemitech.com',
+  'Lignec construction':'paie@lignec.com',
+  'Transmag énergie':'paie@transmag.ca',
+  'Volta Energie':'paie@groupesge.ca',
+};
+// Registre PDF des KM (perso vs affaires)
+function construireHtmlKM(){
+  if(!kmTrips.length)return null;
+  const pr=gv('emp-prenom'),nm=gv('emp-nom'),nu=gv('emp-num');
+  const kmPerso=kmTrips.filter(t=>t.type==='Personnel').reduce((s,t)=>s+t.km,0);
+  const kmPro=kmTrips.filter(t=>t.type==='Affaires').reduce((s,t)=>s+t.km,0);
+  const kmAutre=kmTrips.filter(t=>t.type==='Autre').reduce((s,t)=>s+t.km,0);
+  const lignes=kmTrips.map(t=>`<tr>
+    <td style="padding:7px 10px;border-bottom:1px solid #e8ecf2;">${t.date}</td>
+    <td style="padding:7px 10px;border-bottom:1px solid #e8ecf2;font-size:11px;">${t.depart||'—'}</td>
+    <td style="padding:7px 10px;border-bottom:1px solid #e8ecf2;font-size:11px;">${t.arrivee||'—'}</td>
+    <td style="padding:7px 10px;border-bottom:1px solid #e8ecf2;text-align:right;font-weight:700;">${t.km.toFixed(1)}</td>
+    <td style="padding:7px 10px;border-bottom:1px solid #e8ecf2;"><span style="background:${t.type==='Personnel'?'#D4371C':t.type==='Affaires'?'#1B2A4A':'#8898AA'};color:#fff;font-size:9px;font-weight:800;padding:2px 8px;border-radius:2px;text-transform:uppercase;">${t.type}</span></td>
+  </tr>`).join('');
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Registre KM</title>
+  <style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'Segoe UI',Arial,sans-serif;color:#1B2A4A;font-size:13px;}@page{margin:0;}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}</style></head>
+  <body><div style="padding:44px 44px 36px;">
+    <div style="display:flex;justify-content:space-between;margin-bottom:30px;padding-bottom:16px;border-bottom:3px solid #D4371C;">
+      <div><div style="font-size:20px;font-weight:800;">GÉMITECH ÉLECTROTECHNIQUE</div>
+      <div style="font-size:12px;color:#8898AA;margin-top:4px;">Registre des kilomètres — Véhicule</div></div>
+      <div style="text-align:right;"><div style="font-size:10px;color:#8898AA;text-transform:uppercase;">Semaine</div>
+      <div style="font-size:13px;font-weight:700;margin-top:2px;">${libSemaine()}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:26px;">
+      <div style="background:#F2F4F7;border-radius:4px;padding:16px;border-left:3px solid #1B2A4A;">
+        <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#8898AA;">Employé</div>
+        <div style="font-size:15px;font-weight:800;margin-top:5px;">${pr} ${nm}</div>
+        <div style="font-size:11px;color:#666;">No ${nu}</div></div>
+      <div style="background:#FAEAE7;border-radius:4px;padding:16px;border-left:3px solid #D4371C;">
+        <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#D4371C;">KM personnels — facturables à l'employé</div>
+        <div style="font-size:19px;font-weight:800;margin-top:5px;color:#D4371C;">${kmPerso.toFixed(1)} km</div>
+        <div style="font-size:11px;color:#D4371C;font-weight:700;">× 0,30 $ = ${(kmPerso*0.30).toFixed(2)} $</div></div>
+      <div style="background:#E8EDF5;border-radius:4px;padding:16px;border-left:3px solid #1B2A4A;">
+        <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#8898AA;">KM affaires — non facturables</div>
+        <div style="font-size:19px;font-weight:800;margin-top:5px;">${kmPro.toFixed(1)} km</div>
+        ${kmAutre>0?`<div style="font-size:10px;color:#888;">+ ${kmAutre.toFixed(1)} km non classés</div>`:''}</div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;">
+      <thead><tr style="background:#1B2A4A;color:#fff;">
+        <th style="padding:8px 10px;text-align:left;font-size:9px;font-weight:800;text-transform:uppercase;">Date</th>
+        <th style="padding:8px 10px;text-align:left;font-size:9px;font-weight:800;text-transform:uppercase;">Départ</th>
+        <th style="padding:8px 10px;text-align:left;font-size:9px;font-weight:800;text-transform:uppercase;">Arrivée</th>
+        <th style="padding:8px 10px;text-align:right;font-size:9px;font-weight:800;text-transform:uppercase;">Km</th>
+        <th style="padding:8px 10px;text-align:left;font-size:9px;font-weight:800;text-transform:uppercase;">Type</th>
+      </tr></thead><tbody>${lignes}</tbody></table>
+    <div style="margin-top:24px;font-size:10px;color:#aaa;">Source : Driversnote (suivi GPS) — Import automatique KiloHeure</div>
+  </div></body></html>`;
+}
+
+async function preparerCourriel(){
+  if(!IS_ELECTRON)return preparerCourrielWeb();
+  const de=dernierEnvoi();
+  if(de&&!confirm('Cette semaine a déjà été envoyée à la paie le '+libEnvoi(de.ts)+'.\n\nPréparer un NOUVEL envoi? Les fichiers du premier envoi restent dans les archives.'))return;
+  const btn=document.getElementById('btn-courriel');
+  const btnHtml=btn.innerHTML;
+  btn.disabled=true;btn.innerHTML='<span class="exp-icon">⏳</span><span class="exp-txt"><span class="exp-lbl">Préparation en cours...</span></span>';
+  try{
+    const wb=construireClasseur();
+    if(!wb)return; // validation échouée
+    const excelB64=XLSX.write(wb,{type:'base64',bookType:'xlsx',cellDates:true});
+    const nm=gv('emp-nom'),pr=gv('emp-prenom'),cie=gv('emp-cie');
+    const sem=nomSemaine();
+    // PDF seulement s'il y a des factures (hors KM)
+    let pdfHtml=null;
+    if(facts.filter(f=>!f.isKm).length>0){pdfHtml=construireHtmlPDF().htmlDoc;}
+    // Registre manuel: joint seulement si l'employe l'utilise et a des trajets
+    let rkCsvTxt=null, rkFichier=null;
+    if(rkActif()){
+      const an=String(getDim(offS).getFullYear());
+      if(registre.entrees.some(e=>rkAnneeDe(e.date)===an)){
+        rkCsvTxt=rkCsv(an); rkFichier=`Registre_KM_${nm}_${an}.csv`;
+      }
+    }
+    const kmHtml=construireHtmlKM();
+    const kmPerso=kmTrips.filter(t=>t.type==='Personnel').reduce((s,t)=>s+t.km,0);
+    const kmPro=kmTrips.filter(t=>t.type==='Affaires').reduce((s,t)=>s+t.km,0);
+    const ligneKm=kmHtml?`\n\nKilométrage (registre Driversnote ci-joint) :\n• KM personnels facturables : ${kmPerso.toFixed(1)} km × 0,30 $ = ${(kmPerso*0.30).toFixed(2)} $\n• KM affaires : ${kmPro.toFixed(1)} km`:'';
+    let ligneRk='';
+    if(rkCsvTxt){
+      const an=String(getDim(offS).getFullYear());
+      const ent=registre.entrees.filter(e=>rkAnneeDe(e.date)===an);
+      const p1=ent.filter(e=>e.type==='pro').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+      const p2=ent.filter(e=>e.type==='perso').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+      ligneRk=`\n\nRegistre de kilométrage ${an} (ci-joint) :\n• Professionnel : ${p1.toFixed(1)} km\n• Personnel : ${p2.toFixed(1)} km`;
+    }
+    const dest=PAIE_EMAILS[cie]||'paie@groupesge.ca';
+    const sujet=`Feuille de temps — ${pr} ${nm} — Semaine du ${libSemaine()}`;
+    const corps=`Bonjour,\n\nVeuillez trouver ci-joint ma feuille de temps ainsi que les pièces justificatives pour la semaine du ${libSemaine()}.${ligneKm}${ligneRk}\n\nMerci,\n${pr} ${nm}\nNo employé : ${gv('emp-num')}`;
+    const res=await window.kiloheureAPI.preparerCourriel({
+      sem,
+      excelNom:`KiloHeure_${nm}_${sem}.xlsx`,
+      excelB64,
+      pdfNom:`Factures_${nm}_${sem}.pdf`,
+      pdfHtml,
+      kmNom:`Registre_KM_${nm}_${sem}.pdf`,
+      kmHtml,
+      rkNom:rkFichier, rkCsv:rkCsvTxt,
+      dest,sujet,corps
+    });
+    if(res&&(res.mode==='outlook'||res.mode==='manuel'))noterEnvoi(res.dossier||'');
+    if(res&&res.mode==='outlook'){
+      alert('Brouillon Outlook créé avec les pièces jointes! Vérifiez la fenêtre Outlook.\n\nDocuments archivés dans :\n'+(res.dossier||''));
+    }else if(res&&res.mode==='manuel'){
+      alert('Documents archivés dans :\n'+(res.dossier||'')+'\n\nOutlook n\u2019a pas été détecté.\n\nLe dossier contenant vos fichiers vient de s\u2019ouvrir et un brouillon de courriel a été préparé.\n\nGlissez simplement les fichiers du dossier dans le courriel comme pièces jointes.');
+    }
+  }catch(err){alert('Erreur lors de la préparation du courriel.');}
+  finally{btn.disabled=false;btn.innerHTML=btnHtml;}
+}
+
+// Noter l'envoi sur la semaine (le courriel lui-même part d'Outlook ou du menu
+// Partager: on note le moment où il a été préparé, avec ce qu'il contenait)
+function noterEnvoi(dossier){
+  let totH=0;jours.forEach(j=>{if(aDesHeures(j.key))(entr[j.key]||[]).forEach(e=>{totH+=hCalc(e.deb,e.fin)||0;});});
+  envois.push({ts:Date.now(),dossier:dossier||'',heures:+totH.toFixed(2),
+    depenses:+facts.filter(f=>!f.isKm).reduce((s,f)=>s+(parseFloat(f.mont)||0),0).toFixed(2)});
+  deverrouillees.delete(weekKey());
+  stockerSemCourante();autoSave();
+  rSem();buildRes();
+}
+
+// ══ ENVOI DEPUIS LE TÉLÉPHONE ════════════════════════════════════════════════
+// Pas d'Outlook ni de printToPDF: les PDF sont produits dans la page (jsPDF) et
+// le menu Partager du téléphone reçoit les fichiers déjà joints.
+function pdfDepuisImages(titre,pages){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'pt',format:'letter'});
+  const L=612,H=792,M=36;
+  pages.forEach((p,i)=>{
+    if(i>0)doc.addPage();
+    doc.setFontSize(9); doc.setTextColor(136,152,170);
+    doc.text(titre,M,M-12);
+    doc.setFontSize(11); doc.setTextColor(27,42,74);
+    doc.text(p.titre,M,M+8);
+    if(p.sous){ doc.setFontSize(9); doc.setTextColor(120,130,145); doc.text(doc.splitTextToSize(p.sous,L-2*M),M,M+24); }
+    if(p.img){
+      const dispoL=L-2*M, dispoH=H-M-80;
+      const pr=doc.getImageProperties(p.img);
+      const ech=Math.min(dispoL/pr.width,dispoH/pr.height,1.5);
+      const w=pr.width*ech, h=pr.height*ech;
+      doc.addImage(p.img,/^data:image\/png/.test(p.img)?'PNG':'JPEG',(L-w)/2,M+48,w,h);
+    }
+  });
+  return doc.output('blob');
+}
+async function pdfFacturesWeb(nom,sem){
+  const liste=facts.filter(f=>!f.isKm);
+  if(!liste.length)return null;
+  // 1re page: sommaire des dépenses (comme le PDF de l'ordinateur)
+  const {jsPDF}=window.jspdf;
+  const lignes=liste.map(f=>`${f.date}   ${(f.prime||'Dépense').padEnd(6)}   ${(f.proj||'—')}   ${(parseFloat(f.mont)||0).toFixed(2)} $   ${f.noF?'Fact. '+f.noF+'  ':''}${f.desc||''}`);
+  const tot=liste.reduce((s,f)=>s+(parseFloat(f.mont)||0),0);
+  const pages=[{titre:`Sommaire des dépenses — total ${tot.toFixed(2)} $`,sous:lignes.join('\n')}];
+  for(const f of liste){
+    for(const fi of (f.fichiers||[])){
+      const img=await lireDataPiece(fi);
+      if(!img)continue;
+      const m=parseFloat(f.mont)||0;
+      pages.push({titre:`${f.prime||'DÉPENSE'} — ${f.date} — ${m.toFixed(2)} $`,
+        sous:(f.noF?'Fact. '+f.noF+' — ':'')+(f.desc||''),img});
+    }
+  }
+  return pdfDepuisImages(`Pièces justificatives — ${nom} — ${sem}`,pages);
+}
+function pdfRegistreKMWeb(nom){
+  if(!kmTrips.length)return null;
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'pt',format:'letter'});
+  const perso=kmTrips.filter(t=>t.type==='Personnel').reduce((s,t)=>s+t.km,0);
+  const pro=kmTrips.filter(t=>t.type==='Affaires').reduce((s,t)=>s+t.km,0);
+  let y=52;
+  doc.setFontSize(14); doc.setTextColor(27,42,74); doc.text('Registre des kilomètres',36,y); y+=18;
+  doc.setFontSize(10); doc.setTextColor(110,120,135); doc.text(`${nom} — semaine du ${libSemaine()}`,36,y); y+=24;
+  doc.setFontSize(11); doc.setTextColor(212,55,28);
+  doc.text(`KM personnels facturables : ${perso.toFixed(1)} km  ×  0,30 $  =  ${(perso*0.30).toFixed(2)} $`,36,y); y+=16;
+  doc.setTextColor(27,42,74); doc.text(`KM affaires : ${pro.toFixed(1)} km`,36,y); y+=26;
+  doc.setFontSize(8);
+  kmTrips.forEach(t=>{
+    if(y>750){doc.addPage();y=52;}
+    doc.setTextColor(110,120,135); doc.text(t.date,36,y);
+    doc.setTextColor(27,42,74);
+    doc.text(String(t.depart||'—').slice(0,34),100,y);
+    doc.text(String(t.arrivee||'—').slice(0,34),290,y);
+    doc.text(t.km.toFixed(1)+' km',470,y);
+    doc.text(t.type,520,y);
+    y+=13;
+  });
+  return doc.output('blob');
+}
+async function preparerCourrielWeb(){
+  const de=dernierEnvoi();
+  if(de&&!confirm('Cette semaine a déjà été envoyée à la paie le '+libEnvoi(de.ts)+'.\n\nPréparer un NOUVEL envoi?'))return;
+  const btn=document.getElementById('btn-courriel');
+  const btnHtml=btn.innerHTML;
+  btn.disabled=true;btn.innerHTML='<span class="exp-icon">⏳</span><span class="exp-txt"><span class="exp-lbl">Préparation en cours...</span></span>';
+  try{
+    const wb=construireClasseur();
+    if(!wb)return;
+    const nm=gv('emp-nom'),pr=gv('emp-prenom'),cie=gv('emp-cie'),sem=nomSemaine();
+    const fichiers=[];
+    const xls=XLSX.write(wb,{type:'array',bookType:'xlsx',cellDates:true});
+    fichiers.push(new File([xls],`KiloHeure_${nm}_${sem}.xlsx`,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    const pf=await pdfFacturesWeb(`${pr} ${nm}`,sem);
+    if(pf)fichiers.push(new File([pf],`Factures_${nm}_${sem}.pdf`,{type:'application/pdf'}));
+    const pk=pdfRegistreKMWeb(`${pr} ${nm}`);
+    if(pk)fichiers.push(new File([pk],`Registre_KM_${nm}_${sem}.pdf`,{type:'application/pdf'}));
+    if(rkActif()){
+      const an=String(getDim(offS).getFullYear());
+      if(registre.entrees.some(e=>rkAnneeDe(e.date)===an))
+        fichiers.push(new File(['﻿'+rkCsv(an)],`Registre_KM_${nm}_${an}.csv`,{type:'text/csv'}));
+    }
+    const dest=PAIE_EMAILS[cie]||'paie@groupesge.ca';
+    const sujet=`Feuille de temps — ${pr} ${nm} — Semaine du ${libSemaine()}`;
+    const corps=`Bonjour,\n\nVeuillez trouver ci-joint ma feuille de temps ainsi que les pièces justificatives pour la semaine du ${libSemaine()}.\n\nMerci,\n${pr} ${nm}\nNo employé : ${gv('emp-num')}\n\nÀ envoyer à : ${dest}`;
+    if(navigator.canShare&&navigator.canShare({files:fichiers})){
+      await navigator.share({files:fichiers,title:sujet,text:corps});
+    } else {
+      // Secours: télécharger les fichiers puis ouvrir un brouillon de courriel
+      fichiers.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);});
+      location.href=`mailto:${encodeURIComponent(dest)}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
+      alert('Vos fichiers ont été téléchargés et un brouillon de courriel est ouvert.\n\nJoignez les fichiers depuis vos téléchargements.');
+    }
+    noterEnvoi('');
+  }catch(err){
+    if(err&&err.name==='AbortError')return; // partage annulé par l'employé: rien n'est noté
+    alert('Erreur lors de la préparation du courriel.');
+  }finally{btn.disabled=false;btn.innerHTML=btnHtml;}
 }
 
 // ── Résumé ────────────────────────────────────────────────────────────────────
 function buildRes(){
   const pr=gv('emp-prenom'),nm=gv('emp-nom'),nu=gv('emp-num'),tl=document.getElementById('ttog').checked;
-  document.getElementById('rinfo').textContent=`Employ\u00e9 : ${pr} ${nm}  \u2014  No ${nu}  \u2014  ${jours.length} journ\u00e9e(s)  \u2014  ${facts.length} d\u00e9pense(s)`+(tl?'  \u2014  Remboursement cellulaire inclus':'');
+  rSem();
+  const nbJ=jours.filter(j=>aDesHeures(j.key)).length;
+  // Primes cochées sur une journée sans heures: retirées de l'envoi, on le dit
+  const ignorees=jours.filter(j=>!aDesHeures(j.key)&&j.repas&&(j.repas.dej||j.repas.din||j.repas.sou||j.repas.jou||j.repas.peloi)).map(j=>j.lbl);
+  document.getElementById('rinfo').textContent=`Employ\u00e9 : ${pr} ${nm}  \u2014  No ${nu}  \u2014  ${nbJ} journ\u00e9e(s)  \u2014  ${facts.length} d\u00e9pense(s)`+(tl?'  \u2014  Remboursement cellulaire inclus':'');
+  const ri=document.getElementById('rinfo');
+  ri.style.whiteSpace='pre-line';
+  if(ignorees.length)ri.textContent+='\n⚠ Primes non envoyées (aucune heure ce jour-là) : '+ignorees.join(', ');
   const tb=document.getElementById('rtbh');tb.innerHTML='';let totH=0;
   jours.forEach(j=>{
+    if(!aDesHeures(j.key))return; // journée sans heures: absente de l'envoi
     (entr[j.key]||[]).forEach(e=>{
       const h=hCalc(e.deb,e.fin);if(!h)return;totH+=h;
       const tr=document.createElement('tr');
@@ -1409,7 +2867,7 @@ function buildRes(){
       items.forEach(ri=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${j.key}</td><td>${ri.prime}</td><td>${proj}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>${ri.desc}</td>`;tb.appendChild(tr);});
     }
   });
-  if(tl){const tr=document.createElement('tr');tr.innerHTML=`<td>${fmt(new Date())}</td><td>TELEC</td><td>ADMIN</td><td>87000</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>Remboursement cellulaire</td>`;tb.appendChild(tr);}
+  if(tl){const tr=document.createElement('tr');tr.innerHTML=`<td>${fmt(lundiSemaine())}</td><td>TELEC</td><td>${telRegion()}</td><td>87000</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>Remboursement cellulaire</td>`;tb.appendChild(tr);}
   document.getElementById('rth').textContent=totH.toFixed(2)+' h';
   // Récap par type de taux
   const recap={Simple:0,Demi:0,Double:0,Banque:0};
@@ -1441,7 +2899,7 @@ function buildRes(){
 }
 
 // ── Export Excel ──────────────────────────────────────────────────────────────
-function doExport(){
+function construireClasseur(){
   const nu=gv('emp-num'),ci=gv('emp-cie'),pr=gv('emp-prenom'),nm=gv('emp-nom');
   const metier=gv('emp-grp');
   const bo=gv('emp-bon'),nc=pr+' '+nm;
@@ -1479,15 +2937,14 @@ function doExport(){
 
   // Premier projet G#### de la semaine (pour primes repas et KM Gémitech)
   function premierProjetG(dayKey){
-    // D'abord chercher dans la journée donnée
+    const estG=e=>/^G\d/.test(normProj(e.proj));
     if(dayKey&&entr[dayKey]){
-      const found=entr[dayKey].find(e=>/^G\d/.test(e.proj||''));
-      if(found)return found.proj;
+      const found=entr[dayKey].find(estG);
+      if(found)return normProj(found.proj);
     }
-    // Sinon dans toute la semaine
     for(const j of jours){
-      const found=(entr[j.key]||[]).find(e=>/^G\d/.test(e.proj||''));
-      if(found)return found.proj;
+      const found=(entr[j.key]||[]).find(estG);
+      if(found)return normProj(found.proj);
     }
     return '';
   }
@@ -1498,41 +2955,78 @@ function doExport(){
     (entr[j.key]||[]).forEach((e,idx)=>{
       const h=hCalc(e.deb,e.fin);if(!h)return;
       if(!e.proj||!e.proj.trim())erreurs.push(`${j.lbl} — ligne ${idx+1} : No projet manquant`);
+      else if(!/^[A-Z0-9]+$/.test(normProj(e.proj)))erreurs.push(`${j.lbl} — ligne ${idx+1} : code projet invalide (${e.proj})`);
+      if(!e.act||!String(e.act).trim())erreurs.push(`${j.lbl} — ligne ${idx+1} : activité manquante`);
     });
   });
   if(erreurs.length){
     alert('Impossible d\u2019exporter — corrigez d\u2019abord :\n\n'+erreurs.join('\n'));
-    return;
+    return null;
+  }
+  // Durees suspectes (ex: debut et fin identiques = 24 h). On avertit sans bloquer:
+  // un quart de nuit de 12 h est normal, 24 h l'est rarement.
+  const suspectes=[];
+  jours.forEach(j=>{
+    (entr[j.key]||[]).forEach((e,idx)=>{
+      const h=hCalc(e.deb,e.fin);
+      if(h&&h>=16)suspectes.push(`${j.lbl} — ligne ${idx+1} : ${e.deb} à ${e.fin} = ${h.toFixed(2)} h`);
+    });
+  });
+  if(suspectes.length&&!confirm('Durées inhabituelles détectées :\n\n'+suspectes.join('\n')+
+      '\n\nUne heure de fin identique à l\u2019heure de début compte 24 h.\n\nContinuer quand même?')){
+    return null;
   }
 
 
   jours.forEach(j=>{
+    // Une journée sans heures n'apparaît pas dans le fichier de la paie, primes
+    // comprises (demande de Gabriel, 2.12): la semaine affiche maintenant ses
+    // 7 jours, et des cases cochées par erreur ne doivent pas partir à la paie.
+    if(!aDesHeures(j.key))return;
     (entr[j.key]||[]).forEach(e=>{
       const h=hCalc(e.deb,e.fin);if(!h)return;
-      const r=new Array(26).fill('');
-      r[0]=toDate(j.key);
-      r[1]=ci; r[2]=nu; r[3]=nc;
-      r[4]=e.prime||'';
-      r[6]=e.proj;
-      r[7]=(PROJ_ACT_MAP[e.proj]&&/^G/.test(e.act))?PROJ_ACT_MAP[e.proj]:e.act;
-      r[8]='L';
-      r[10]=metier;
-      r[18]=TAUX_MAP[e.taux]||'A'; // S Type de taux
-      r[19]=h;
-      r[20]=e.bq?1:0; // U Banque: 1=oui, 0=non
-      r[24]=bo;
-      r[25]=e.com||'';
-      rows.push(r);
+      // Fabrique une ligne Maestro pour une date et un nombre d'heures donnes
+      const faireLigne=(dateKey,heures,commentaire)=>{
+        const r=new Array(26).fill('');
+        r[0]=toDate(dateKey);
+        r[1]=ci; r[2]=nu; r[3]=nc;
+        r[4]=e.prime||'';
+        const projN=normProj(e.proj);
+        r[6]=projN;
+        r[7]=(PROJ_ACT_MAP[projN]&&/^G/.test(e.act))?PROJ_ACT_MAP[projN]:e.act;
+        r[8]='L';
+        r[10]=metier;
+        r[18]=TAUX_MAP[e.taux]||'A'; // S Type de taux
+        r[19]=heures;
+        r[20]=e.bq?1:0; // U Banque: 1=oui, 0=non
+        r[24]=bo;
+        r[25]=commentaire;
+        rows.push(r);
+      };
+      const p=partsMinuit(j.key,e.deb,e.fin);
+      if(p){
+        // Quart de nuit: la portion avant minuit reste sur la journee,
+        // la portion apres minuit bascule sur la date du lendemain.
+        const com=e.com||'';
+        faireLigne(p.jour1, p.h1, com);
+        if(p.h2>0)faireLigne(p.jour2, p.h2, (com?com+' — ':'')+'suite après minuit');
+      } else {
+        faireLigne(j.key, h, e.com||'');
+      }
     });
 
     // Primes repas & éloignement
     if(j.repas){
       // Projet de rattachement: premier projet G#### de la journée/semaine,
       // sinon le projet de la 1re ligne du jour (ex: PAIESHERBR pour formation avec déplacement)
-      const projG=premierProjetG(j.key);
-      const projJour=entr[j.key]&&entr[j.key][0]?entr[j.key][0].proj:'';
-      const proj=projG||projJour;
+      // Projet de chantier de CETTE journee seulement (sans repli sur le reste de la semaine):
+      // une journee de bureau garde ses repas en ADMIN*, meme si le lundi etait sur un chantier.
+      const projG=(entr[j.key]||[]).map(e=>normProj(e.proj)).find(p=>/^G\d/.test(p))||'';
+      const projJour=entr[j.key]&&entr[j.key][0]?normProj(entr[j.key][0].proj):'';
       const surAdmin=!projG; // pas de projet G → contexte bureau/formation
+      // Regle paie (Karl, 2026-09): les primes repas rattachees a des heures PAIE*/FORMATION*
+      // vont sur le projet ADMIN* correspondant, jamais sur le projet de salaire.
+      const proj=projG||projAdminRepas(projJour);
       const items=j.repas.jou?[{prime:'RPJOU',desc:'Prime repas journée complète'}]:[
         ...(j.repas.dej?[{prime:'RPDEJ',desc:'Prime déjeuner — 20 $'}]:[]),
         ...(j.repas.din?[{prime:'RPDIN',desc:'Prime dîner — 23 $'}]:[]),
@@ -1560,47 +3054,20 @@ function doExport(){
   // Télécommunication
   if(tl){
     const r=new Array(26).fill('');
-    r[0]=toDate(fmt(new Date())); r[1]=ci; r[2]=nu; r[3]=nc;
-    r[4]='TELEC'; r[6]='ADMIN'; r[7]='87000'; r[8]='TELEC'; r[10]=metier;
-    r[18]='P'; r[19]=1; // Type taux P, Quantité = 1
+    r[0]=toDate(fmt(lundiSemaine())); r[1]=ci; r[2]=nu; r[3]=nc;
+    r[4]='TELEC'; r[6]=telRegion(); r[7]='87000'; r[8]='TELEC'; r[10]=metier;
+    // Le cellulaire se traite comme une facture a rembourser: on met le MONTANT, pas 1
+    r[18]='P'; r[19]=parseFloat(gv('tval'))||15;
     r[24]=bo; r[25]='Prime cellulaire hebdomadaire';
     rows.push(r);
   }
 
-  // Factures & KM
-  facts.forEach(f=>{
-    const isKm=f.isKm, m=parseFloat(f.mont)||0;
-    const r=new Array(26).fill('');
+  // Les factures et remboursements ne vont JAMAIS dans le fichier Maestro.
+  // Ils sont transmis a la paie via le PDF des pieces justificatives.
 
-    // ── KM Véhicule personnel: ligne commentaire seulement ──
-    if(f.kmType==='perso'){
-      r[0]=toDate(f.date); r[1]=ci; r[2]=nu; r[3]=nc;
-      r[6]=f.proj||'ADMIN';   // G No projet (ADMIN, ADMINMTL, ADMINSHERB...)
-      r[25]='KM Véhicule personnel — '+m+' km'+(f.desc?' — '+f.desc:'');
-      rows.push(r);
-      return;
-    }
-
-    // ── Autres factures & KM Gémitech: ligne prime complète ──
-    const cfg=PRIME_CFG[f.prime]||{act:f.act||'',grp:'L'};
-    r[0]=toDate(f.date); r[1]=ci; r[2]=nu; r[3]=nc;
-    r[4]=f.prime||'';
-    // KM Gémitech: avantage imposable → premier projet G de la semaine
-    r[6]=f.kmType==='cie'?(premierProjetG()||f.proj||'ADMIN'):(isKm?(f.proj||premierProjetG()||'ADMIN'):(f.proj||'ADMIN'));
-    r[7]=cfg.act;
-    r[8]=cfg.grp;
-    r[10]=metier;
-    r[18]='P';
-    r[19]=m;
-    r[24]=bo;
-    r[25]=(f.noF?'Fact. '+f.noF+' — ':'')+(f.desc||'')
-          +(f.kmType==='cie'?' [Véhicule Gémitech — 0,30$/km]':'');
-    rows.push(r);
-  });
 
 
   const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows,{cellDates:true});
-  // Appliquer format date sur toute la colonne A (sauf en-tête)
   const dateNumFmt='DD/MM/YYYY';
   for(let i=1;i<rows.length;i++){
     const cellRef=XLSX.utils.encode_cell({r:i,c:0});
@@ -1611,31 +3078,119 @@ function doExport(){
   }
   ws['!cols']=cols.map((_,i)=>({wch:i===25?35:14}));
   XLSX.utils.book_append_sheet(wb,ws,'Feuil1');
-  XLSX.writeFile(wb,'KiloHeure_'+nm+'_'+fmt(new Date())+'.xlsx',{cellDates:true});
+  return wb;
+}
+
+function doExport(){
+  const wb=construireClasseur();
+  if(!wb)return; // validation échouée (alerte déjà affichée)
+  const nm=gv('emp-nom');
+  XLSX.writeFile(wb,'KiloHeure_'+nm+'_'+nomSemaine()+'.xlsx',{cellDates:true});
   document.getElementById('expok').style.display='block';
 }
 
 // ── Sauvegarde manuelle ───────────────────────────────────────────────────────
 const SAVE_KEY='gemitech_brouillon';
+// Instantane complet de la saisie (profil + semaines + cellulaire)
+function instantane(){
+  stockerSemCourante();
+  return JSON.stringify({ts:Date.now(),empNum:gv('emp-num'),empCie:gv('emp-cie'),
+    empPrenom:gv('emp-prenom'),empNom:gv('emp-nom'),empGrp:gv('emp-grp'),empBon:gv('emp-bon'),empGV:gv('emp-gv'),
+    offS,semaine:weekKey(),stp,sems,telec:document.getElementById('ttog').checked,telval:gv('tval')});
+}
+// Sauvegarde automatique: rien ne se perd si l'employe ferme l'application.
+// On ne reecrit que si quelque chose a change (comparaison sans l'horodatage).
+let __dernierEtat='';
+// Tant que la saisie précédente n'est pas restaurée, ne rien écrire: sinon une
+// page encore vide écraserait le brouillon (c'est ainsi que des semaines ont été
+// perdues avec l'ancienne question « Reprendre le brouillon? »).
+let __restaurationFaite=false;
+function autoSave(){
+  if(!__restaurationFaite)return;
+  try{
+    const s=instantane();
+    const sansTs=x=>x.replace(/"ts":\d+,/,'');
+    if(sansTs(s)===sansTs(__dernierEtat))return;
+    __dernierEtat=s; stSet(SAVE_KEY,s);
+  }catch(e){}
+}
+
 function sauvegarder(){
   try{
     stockerSemCourante(); // inclure la semaine en cours dans sems
-    const e={ts:Date.now(),empNum:gv('emp-num'),empCie:gv('emp-cie'),empPrenom:gv('emp-prenom'),empNom:gv('emp-nom'),empGrp:gv('emp-grp'),empBon:gv('emp-bon'),offS,stp,sems,telec:document.getElementById('ttog').checked,telval:gv('tval')};
-    localStorage.setItem(SAVE_KEY,JSON.stringify(e));
+    const e={ts:Date.now(),empNum:gv('emp-num'),empCie:gv('emp-cie'),empPrenom:gv('emp-prenom'),empNom:gv('emp-nom'),empGrp:gv('emp-grp'),empBon:gv('emp-bon'),empGV:gv('emp-gv'),offS,semaine:weekKey(),stp,sems,telec:document.getElementById('ttog').checked,telval:gv('tval')};
+    const s=JSON.stringify(e);
+    stSet(SAVE_KEY,s); __dernierEtat=s;
     const btn=document.querySelector('.bsave');
     if(btn){const sub=btn.querySelector('.exp-sub'),lbl=btn.querySelector('.exp-lbl'),os=sub.textContent,ol=lbl.textContent;lbl.textContent='Enregistr\u00e9!';sub.textContent=new Date().toLocaleTimeString('fr-CA');btn.style.background='#0d5c2e';setTimeout(()=>{lbl.textContent=ol;sub.textContent=os;btn.style.background='';},3000);}
   }catch(e){alert('Erreur lors de l\'enregistrement.');}
 }
+// À la fermeture: écrire tout de suite, de façon synchrone. Le délai de 400 ms
+// de stSet ne survit pas à la fermeture de la fenêtre.
+function sauverAvantFermeture(){
+  autoSave();
+  if(!__restaurationFaite||!IS_ELECTRON||!window.kiloheureAPI.saveAllSync)return;
+  clearTimeout(__saveTimer);
+  try{window.kiloheureAPI.saveAllSync(JSON.stringify(__store));}catch(e){}
+}
+// Répare les semaines abîmées par l'ancien bogue de date (voir getDim): une
+// semaine qui contient des jours, des lignes ou des factures hors de ses 7 dates.
+// Chaque élément est rendu à sa vraie semaine si elle ne l'a pas déjà; sinon
+// c'est un doublon et il est retiré. Les envois et KM recopiés tels quels depuis
+// la vraie semaine sont aussi retirés (sinon la copie paraît « envoyée »).
+// La copie de secours du jour, faite avant toute écriture, garde l'état d'avant.
+function reparerSemaines(){
+  const semDe=k=>{const[y,m,d]=String(k).split('-').map(Number);const x=new Date(y,m-1,d);x.setDate(x.getDate()-x.getDay());return fmt(x);};
+  const vide=()=>({jours:[],entr:{},facts:[],fid:0,kmTrips:[],envois:[]});
+  const pareil=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const datee=k=>/^\d{4}-\d{2}-\d{2}$/.test(String(k||''));
+  const corrigees=[];
+  Object.keys(sems).forEach(wk=>{
+    const s=sems[wk];
+    const joursDehors=(s.jours||[]).filter(j=>datee(j.key)&&semDe(j.key)!==wk);
+    const lignesDehors=Object.keys(s.entr||{}).filter(k=>datee(k)&&semDe(k)!==wk);
+    const factsDehors=(s.facts||[]).filter(f=>datee(f.date)&&semDe(f.date)!==wk);
+    if(!joursDehors.length&&!lignesDehors.length&&!factsDehors.length)return;
+    const origines=new Set();
+    const cible=k=>{const c=semDe(k);origines.add(c);return sems[c]||(sems[c]=vide());};
+    joursDehors.forEach(j=>{const t=cible(j.key);if(!t.jours.find(x=>x.key===j.key)){t.jours.push(j);t.jours.sort((a,b)=>new Date(a.date)-new Date(b.date));}});
+    s.jours=s.jours.filter(j=>!joursDehors.includes(j));
+    lignesDehors.forEach(k=>{const t=cible(k);if(!(t.entr[k]||[]).length&&(s.entr[k]||[]).length)t.entr[k]=s.entr[k];delete s.entr[k];});
+    factsDehors.forEach(f=>{
+      const t=cible(f.date);
+      if(t.facts.some(x=>pareil(x,f)))return;              // doublon exact
+      if(t.facts.some(x=>x.id===f.id))f.id=(t.fid=Math.max(t.fid||0,...t.facts.map(x=>x.id))+1);
+      else t.fid=Math.max(t.fid||0,f.id);
+      t.facts.push(f);
+    });
+    s.facts=s.facts.filter(f=>!factsDehors.includes(f));
+    origines.forEach(c=>{
+      const t=sems[c];
+      s.envois=(s.envois||[]).filter(e=>!(t.envois||[]).some(x=>pareil(x,e)));
+      s.kmTrips=(s.kmTrips||[]).filter(e=>!(t.kmTrips||[]).some(x=>pareil(x,e)));
+    });
+    corrigees.push(wk);
+  });
+  return corrigees;
+}
 function chargerSauvegarde(){
+  let raw=null;
   try{
-    const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;
+    raw=stGet(SAVE_KEY);if(!raw)return;
     const e=JSON.parse(raw);if(!e||!e.ts)return;
-    const age=Math.round((Date.now()-e.ts)/60000),ageStr=age<60?age+' min':Math.round(age/60)+' h';
-    if(!confirm('Un brouillon a \u00e9t\u00e9 trouv\u00e9 (il y a '+ageStr+' \u2014 '+(e.empPrenom||'?')+' '+(e.empNom||'?')+').\n\nVoulez-vous le reprendre?')){localStorage.removeItem(SAVE_KEY);return;}
+    // La saisie est reprise automatiquement: aucune question, aucune perte possible.
     document.getElementById('emp-num').value=e.empNum||'';document.getElementById('emp-cie').value=e.empCie||'';
     document.getElementById('emp-prenom').value=e.empPrenom||'';document.getElementById('emp-nom').value=e.empNom||'';
     document.getElementById('emp-grp').value=e.empGrp||'';document.getElementById('emp-bon').value=e.empBon||'';
-    offS=e.offS||0;
+    if(e.empGV)document.getElementById('emp-gv').value=e.empGV;
+    // Semaine à rouvrir: si l'employé était sur la semaine courante, on ouvre la
+    // semaine courante d'aujourd'hui; sinon la semaine où il était, par sa DATE
+    // (e.semaine) — un décalage relatif ne veut plus rien dire d'un jour à l'autre.
+    offS=0;
+    if(e.offS&&/^\d{4}-\d{2}-\d{2}$/.test(e.semaine||'')){
+      const[y,m,d]=e.semaine.split('-').map(Number);
+      offS=decalageSemaine(new Date(y,m-1,d));
+    }
     if(e.sems){
       // Nouveau format: données par semaine
       sems={};
@@ -1643,7 +3198,9 @@ function chargerSauvegarde(){
         const s=e.sems[wk];
         sems[wk]={
           jours:(s.jours||[]).map(j=>({...j,date:new Date(j.date)})),
-          entr:s.entr||{},facts:s.facts||[],fid:s.fid||0
+          entr:s.entr||{},facts:s.facts||[],fid:s.fid||0,
+          kmTrips:s.kmTrips||[],  // oubliés auparavant: les KM Driversnote disparaissaient au redémarrage
+          envois:s.envois||[]
         };
       });
     } else {
@@ -1654,13 +3211,44 @@ function chargerSauvegarde(){
         entr:e.entr||{},facts:e.facts||[],fid:e.fid||0
       };
     }
+    // Réparer les lignes où l'activité affichée (ci) ne correspond pas à l'activité exportée (act)
+    Object.values(sems).forEach(s=>{
+      Object.values(s.entr||{}).forEach(rows=>{
+        (rows||[]).forEach(e=>{
+          const cd=CODES[e.ci];
+          if(cd&&e.act!==cd.act){e.act=cd.act;e.grp=cd.grp;e.prime=cd.prime||'';}
+        });
+      });
+    });
+    const reparees=reparerSemaines();
+    if(reparees.length){
+      const lib=wk=>{const[y,m,d]=wk.split('-').map(Number);const x=new Date(y,m-1,d);return x.getDate()+' '+MO[x.getMonth()]+' '+y;};
+      setTimeout(()=>alert('Semaine(s) réparée(s) : '+reparees.map(lib).join(', ')+'.\n\nUne copie d’une autre semaine s’y était glissée (ancien bogue de date, corrigé). '
+        +'Chaque journée a été remise dans sa vraie semaine et les doublons retirés.\n\nL’état d’avant reste disponible dans Options > Copies de secours.'),800);
+    }
     chargerSemCourante();
     if(e.telec){document.getElementById('ttog').checked=true;if(e.telval)document.getElementById('tval').value=e.telval;togTel();}
     if(e.empPrenom)document.getElementById('badge-emp').textContent=e.empPrenom+' '+e.empNom+' \u2014 No '+e.empNum;
+    assurerSemaine();
     rSem();
-    const ts=e.stp||1;
-    if(ts>=2&&jours.length>0){document.getElementById('step1').classList.remove('active');stp=ts;document.getElementById('step'+stp).classList.add('active');updS();if(stp>=3)buildH();}
-  }catch(err){console.warn('Erreur restauration:',err);}
+    // Reprendre à l'étape où l'employé était (l'ancienne étape 2 mène aux heures)
+    const ts=e.stp===2?3:(e.stp||1);
+    if(ts>=3&&e.empNum&&e.empNom){
+      document.getElementById('step1').classList.remove('active');stp=ts;document.getElementById('step'+stp).classList.add('active');updS();
+      if(stp===3){buildH();rFacts();}else if(stp===4)buildRes();
+    }
+  }catch(err){
+    console.warn('Erreur restauration:',err);
+    // Brouillon illisible: le mettre de côté AVANT que la sauvegarde
+    // automatique ne le remplace, pour pouvoir le récupérer à la main.
+    if(raw){
+      stSet(SAVE_KEY+'_secours_'+Date.now(),raw);
+      alert('La saisie précédente n\'a pas pu être rechargée.\n\nElle a été mise de côté dans le fichier de données (clé qui commence par « '+SAVE_KEY+'_secours »). Contactez Gabriel avant de recommencer la semaine.');
+    }
+  }finally{
+    __restaurationFaite=true;
+    __dernierEtat=raw||'';
+  }
 }
 
 // ── Tom Select ────────────────────────────────────────────────────────────────
@@ -1668,24 +3256,486 @@ function initTS(){
   document.querySelectorAll('select:not(.ts-hidden-accessible)').forEach(sel=>{
     if(sel.tomselect)return;
     const oc=sel.getAttribute('onchange')||'';
-    // Exclure: Taux (Simple/Demi/Double), selects heure/minute, select date factures
+    // Exclure: Taux (Simple/Demi/Double), select date factures
     if(oc.includes("'taux'"))return;
-    if(oc.includes('upHeure'))return;
     if(oc.includes("'date'"))return;
     try{new TomSelect(sel,{maxOptions:400,allowEmptyOption:true,render:{no_results:()=>'<div class="no-results">Aucun r\u00e9sultat</div>'}});}catch(e){}
   });
 }
 
 // ── Init ──────────────────────────────────────────────────────────────────────
+// ══ MENU OPTIONS ═════════════════════════════════════════════════════════════
+function ouvrirMenu(){
+  document.getElementById('menu-overlay').classList.add('open');
+  mnuRefresh();
+}
+function fermerMenu(){document.getElementById('menu-overlay').classList.remove('open');}
+function mnuTab(t){
+  document.querySelectorAll('.mnu-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  document.querySelectorAll('.mnu-sec').forEach(s=>s.classList.toggle('active',s.id==='mnu-'+t));
+  if(t==='version')mnuVersions();
+  if(t==='copies')mnuCopies();
+  if(t==='listes')lstRendreTout();
+}
+// ── Options > Listes: ce qu'affichent les menus déroulants ──
+// Une entrée par liste. catalogue: tout ce qu'on peut cocher; defaut: ce qui
+// est coché tant que l'employé n'a rien changé; toujours: jamais masquable.
+// Les projets ajoutés à la main (listes().perso) servent aux heures ET aux factures.
+const echapHtml=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sansDoublon=l=>{const v=new Set();return l.filter(p=>!v.has(p.code)&&v.add(p.code));};
+const LST={
+  proj:    {catalogue:()=>projetsCatalogue(), defaut:()=>projParDefaut(), projets:true},
+  act:     {catalogue:()=>CODES.map(c=>({code:c.act,lbl:c.label})), defaut:()=>CODES.map(c=>c.act), toujours:ACT_TOUJOURS},
+  facProj: {catalogue:()=>sansDoublon([...(listes().perso||[]),...PROJETS_FIXES,...PROJETS_MAESTRO]), defaut:()=>PROJETS_FIXES.map(p=>p.code), projets:true},
+  facPrime:{catalogue:()=>PRIMES_MAESTRO, defaut:()=>PRIMES_MAESTRO.map(p=>p.code)},
+  facAct:  {catalogue:()=>ACTIVITES_DEP, defaut:()=>ACTIVITES_DEP.map(a=>a.code)},
+};
+function lstChoix(type){
+  const L=listes();
+  return new Set(L[type]||LST[type].defaut());
+}
+// Titres et recherches de chaque section (construites une seule fois)
+const LST_SECTIONS={
+  proj:    {titre:'Projets affichés',               exemple:'PAIE, FORMATION, ADMIN', ajout:true},
+  act:     {titre:"Types d'activité affichés",      exemple:'G1401, Entretien'},
+  facProj: {titre:'Projets affichés',               exemple:'ADMIN, ADMINMTL', ajout:true},
+  facPrime:{titre:'Primes affichées',               exemple:'HOTEL, Repas, ESSEN'},
+  facAct:  {titre:'Activités de dépense affichées', exemple:'73050, Hébergement'},
+};
+function lstConstruire(){
+  Object.keys(LST_SECTIONS).forEach((t,i)=>{
+    const el=document.getElementById('lst-sec-'+t);if(!el||el.dataset.fait)return;
+    const s=LST_SECTIONS[t];
+    el.dataset.fait='1';
+    el.innerHTML=`<div class="lst-entete"${t==='act'||t==='facPrime'||t==='facAct'?' style="margin-top:20px;"':''}>
+        <div class="mnu-lbl" style="margin:0;">${s.titre} <span id="lst-${t}-nb" class="lst-nb"></span></div>
+        <div class="lst-actions"><button onclick="lstTout('${t}',true)">Tout</button><button onclick="lstTout('${t}',false)">Aucun</button><button onclick="lstDefaut('${t}')">Par défaut</button></div>
+      </div>
+      <input type="text" class="lst-filtre" id="lst-${t}-filtre" placeholder="Rechercher (ex. ${s.exemple})" oninput="lstRendre('${t}')">
+      <div class="lst-liste" id="lst-${t}"></div>
+      ${s.ajout?`<div class="lst-ajout">
+        <input type="text" id="lst-${t}-ajout-code" placeholder="No projet (ex. G7298)" maxlength="20">
+        <input type="text" id="lst-${t}-ajout-lbl" placeholder="Description (optionnel)" maxlength="60">
+        <button class="btn bgh" onclick="lstAjouterProjet('${t}')">Ajouter</button>
+      </div>`:''}`;
+  });
+}
+function lstRendreTout(){lstConstruire();Object.keys(LST).forEach(lstRendre);}
+// Redessiner ce qui est ouvert pour que les menus suivent tout de suite
+function lstAppliquer(){if(stp===3){buildH();rFacts();}}
+function lstRendre(type){
+  const el=document.getElementById('lst-'+type);if(!el)return;
+  const filtre=(document.getElementById('lst-'+type+'-filtre').value||'').trim().toLowerCase();
+  const choix=lstChoix(type);
+  const perso=new Set((listes().perso||[]).map(p=>p.code));
+  const toujours=LST[type].toujours||[];
+  const items=LST[type].catalogue().map(p=>({code:p.code,lbl:p.lbl,
+    perso:LST[type].projets&&perso.has(p.code),fixe:toujours.includes(p.code)}));
+  const vus=items.filter(it=>!filtre||it.lbl.toLowerCase().includes(filtre)||it.code.toLowerCase().includes(filtre));
+  const defil=el.scrollTop; // garder la position en cochant au milieu de la liste
+  setTimeout(()=>{el.scrollTop=defil;},0);
+  el.innerHTML=vus.length?vus.map(it=>`<label class="lst-o">
+      <input type="checkbox" ${choix.has(it.code)||it.fixe?'checked':''} ${it.fixe?'disabled':''}
+        data-code="${echapHtml(it.code)}" onchange="lstBasculer('${type}',this.dataset.code,this.checked)">
+      <span class="lst-t">${echapHtml(it.lbl)}</span>
+      ${it.fixe?'<span class="lst-tag" title="Requis par la règle des projets PAIE / FORMATION">Toujours offert</span>':''}
+      ${it.perso?`<span class="lst-tag">Ajouté</span><button class="lst-sup" title="Retirer ce projet ajouté (heures et factures)" data-code="${echapHtml(it.code)}" onclick="event.preventDefault();lstRetirerPerso(this.dataset.code)">×</button>`:''}
+    </label>`).join(''):'<div class="mnu-vide" style="padding:10px;">Aucun résultat.</div>';
+  const nb=document.getElementById('lst-'+type+'-nb');
+  if(nb)nb.textContent='('+items.filter(it=>choix.has(it.code)||it.fixe).length+' sur '+items.length+')';
+}
+function lstEnregistrer(type,choix){
+  listes()[type]=[...choix];
+  sauverListes();
+  lstRendre(type);
+  lstAppliquer();
+}
+function lstBasculer(type,code,on){
+  const choix=lstChoix(type);
+  if(on)choix.add(code);else choix.delete(code);
+  lstEnregistrer(type,choix);
+}
+function lstTout(type,on){
+  // « Tout »/« Aucun » s'applique à ce que la recherche affiche
+  const filtre=(document.getElementById('lst-'+type+'-filtre').value||'').trim().toLowerCase();
+  const choix=lstChoix(type);
+  LST[type].catalogue().filter(it=>!filtre||it.lbl.toLowerCase().includes(filtre)||it.code.toLowerCase().includes(filtre))
+    .forEach(it=>on?choix.add(it.code):choix.delete(it.code));
+  lstEnregistrer(type,choix);
+}
+function lstDefaut(type){
+  delete listes()[type];
+  sauverListes();lstRendre(type);
+  lstAppliquer();
+}
+// type: 'proj' (heures) ou 'facProj' (factures). Le projet ajouté est coché
+// dans cette liste-là; il reste disponible à cocher dans l'autre.
+function lstAjouterProjet(type){
+  type=type||'proj';
+  const elC=document.getElementById('lst-'+type+'-ajout-code'),elL=document.getElementById('lst-'+type+'-ajout-lbl');
+  const code=normProj(String(elC.value||'').trim().toUpperCase());
+  if(!code||!/^[A-Z0-9 .]+$/.test(code)){alert('Entrez un numéro de projet valide (ex. G7298 ou 7298).');return;}
+  const L=listes();
+  L.perso=(L.perso||[]).filter(p=>p.code!==code);
+  const desc=String(elL.value||'').trim();
+  const connu=PROJETS_MAESTRO.find(p=>p.code===code)||PROJETS_FIXES.find(p=>p.code===code);
+  L.perso.unshift({code,lbl:desc?code+' — '+desc:(connu?connu.lbl:code)});
+  const choix=lstChoix(type);choix.add(code);
+  L[type]=[...choix];
+  sauverListes();
+  elC.value='';elL.value='';
+  document.getElementById('lst-'+type+'-filtre').value='';
+  lstRendre('proj');lstRendre('facProj');
+  lstAppliquer();
+}
+function lstRetirerPerso(code){
+  const L=listes();
+  L.perso=(L.perso||[]).filter(p=>p.code!==code);
+  const officiel=c=>PROJETS_MAESTRO.some(p=>p.code===c)||PROJETS_FIXES.some(p=>p.code===c);
+  ['proj','facProj'].forEach(t=>{if(L[t])L[t]=L[t].filter(c=>c!==code||officiel(c));});
+  sauverListes();lstRendre('proj');lstRendre('facProj');
+  lstAppliquer();
+}
+// Options > Listes: onglet Heures / Factures
+function lstVue(v){
+  document.querySelectorAll('.lst-vue-btn').forEach(b=>b.classList.toggle('active',b.dataset.vue===v));
+  document.querySelectorAll('.lst-vue').forEach(s=>s.style.display=s.dataset.vue===v?'block':'none');
+}
+// ══ SAUVEGARDE DANS UN FICHIER (téléphone ↔ ordinateur) ══════════════════════
+// Un seul fichier .json contient tout (__store + chaque pièce en data: URL).
+// Il se restaure sur n'importe quelle plateforme: les photos y sont remises
+// dans les factures (fi.data), puis migrerPieces() les range à sa façon au
+// redémarrage (fichiers sur l'ordinateur, IndexedDB sur le téléphone).
+const SAUV_KEY='kiloheure_derniere_sauvegarde';
+const FORMAT_SAUV='kiloheure-sauvegarde';
+function majDerniereSauvegarde(){
+  const el=document.getElementById('sauv-derniere');
+  const ts=+stGet(SAUV_KEY)||0;
+  if(el)el.textContent=ts?'Dernière sauvegarde : '+libEnvoi(ts)+'.':'Aucune sauvegarde dans un fichier pour l\'instant.';
+  majRappelSauvegarde();
+}
+// Téléphone: rappel si aucune sauvegarde depuis 7 jours (les données ne sont
+// que dans le téléphone tant qu'on ne les copie pas ailleurs)
+function majRappelSauvegarde(){
+  const el=document.getElementById('rappel-sauv');if(!el)return;
+  const remplie=s=>Object.values(s.entr||{}).some(r=>(r||[]).length)||(s.facts||[]).length;
+  const aDesDonnees=remplie({entr,facts})||Object.values(sems).some(remplie);
+  const ts=+stGet(SAUV_KEY)||0;
+  const vieux=Date.now()-ts>7*24*3600*1000;
+  el.innerHTML=(!IS_ELECTRON&&aDesDonnees&&vieux)
+    ?`<div class="rappel-sauv"><span><strong>Pensez à sauvegarder vos données.</strong> ${ts?'Dernière sauvegarde : '+libEnvoi(ts)+'.':'Elles ne sont que dans ce téléphone.'}</span><button class="btn bpr" onclick="exporterDonnees()">Sauvegarder</button></div>`:'';
+}
+// Le contenu du fichier de sauvegarde (séparé pour pouvoir le tester)
+async function construireSauvegarde(){
+  sauverAvantFermeture(); // la saisie en cours est incluse
+  const store={...__store};
+  const pieces={};
+  // Toutes les pièces référencées, de toutes les semaines
+  Object.values(sems).forEach(s=>(s.facts||[]).forEach(f=>(f.fichiers||[]).forEach(fi=>{if(fi.fichier)pieces[fi.fichier]=fi;})));
+  const contenu={};
+  for(const [nom,fi] of Object.entries(pieces)){const d=await lireDataPiece(fi);if(d)contenu[nom]=d;}
+  return {format:FORMAT_SAUV,version:APP_VERSION,cree:new Date().toISOString(),
+    plateforme:IS_ELECTRON?'ordinateur':'telephone',store,pieces:contenu};
+}
+// Les données à écrire pour restaurer: chaque photo remise dans sa facture
+function storeDepuisSauvegarde(doc){
+  const store={...doc.store};
+  if(store.gemitech_brouillon){
+    const b=JSON.parse(store.gemitech_brouillon);
+    Object.values(b.sems||{}).forEach(s=>(s.facts||[]).forEach(f=>(f.fichiers||[]).forEach(fi=>{
+      if(fi.fichier&&doc.pieces&&doc.pieces[fi.fichier]){fi.data=doc.pieces[fi.fichier];delete fi.fichier;}
+    })));
+    store.gemitech_brouillon=JSON.stringify(b);
+  }
+  store[SAUV_KEY]=String(Date.now());
+  return store;
+}
+async function exporterDonnees(){
+  try{
+    const doc=await construireSauvegarde();
+    const nm=(gv('emp-nom')||'KiloHeure').replace(/[^\wÀ-ÿ-]+/g,'_');
+    const nomF=`KiloHeure_sauvegarde_${nm}_${fmt(new Date())}.json`;
+    const fichier=new File([JSON.stringify(doc)],nomF,{type:'application/json'});
+    if(!IS_ELECTRON&&navigator.canShare&&navigator.canShare({files:[fichier]})){
+      // Téléphone: le menu Partager propose OneDrive, Drive, courriel, Fichiers…
+      await navigator.share({files:[fichier],title:'Sauvegarde KiloHeure'});
+    } else {
+      const a=document.createElement('a');a.href=URL.createObjectURL(fichier);a.download=nomF;
+      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+    }
+    stSet(SAUV_KEY,String(Date.now()));
+    majDerniereSauvegarde();
+  }catch(err){
+    if(err&&err.name==='AbortError')return; // partage annulé
+    alert('La sauvegarde n\'a pas pu être créée.');
+  }
+}
+async function importerDonnees(fichier){
+  if(!fichier)return;
+  let doc;
+  try{doc=JSON.parse(await fichier.text());}catch(e){alert('Ce fichier n\'est pas une sauvegarde KiloHeure lisible.');return;}
+  if(!doc||doc.format!==FORMAT_SAUV||!doc.store){alert('Ce fichier n\'est pas une sauvegarde KiloHeure.');return;}
+  let nbSem=0;try{nbSem=Object.keys(JSON.parse(doc.store.gemitech_brouillon||'{}').sems||{}).length;}catch(e){}
+  const d=new Date(doc.cree);
+  if(!confirm(`Restaurer cette sauvegarde?\n\nCréée le ${d.getDate()} ${MO[d.getMonth()]} ${d.getFullYear()} sur ${doc.plateforme==='telephone'?'un téléphone':'un ordinateur'}`
+    +` — ${nbSem} semaine(s), ${Object.keys(doc.pieces||{}).length} photo(s).\n\nElle REMPLACE ce qui est dans cet appareil. L'état actuel est d'abord mis de côté.`))return;
+  try{
+    // Remettre chaque photo dans sa facture: elle sera rangée au redémarrage
+    const store=storeDepuisSauvegarde(doc);
+    // Plus aucune écriture de la page d'ici le redémarrage (sinon l'ancienne
+    // saisie, encore à l'écran, écraserait ce qu'on vient de restaurer)
+    __restaurationFaite=false; clearTimeout(__saveTimer);
+    if(IS_ELECTRON){
+      if(window.kiloheureAPI.sauvegardesCopier)await window.kiloheureAPI.sauvegardesCopier('avant-import');
+      window.kiloheureAPI.saveAllSync(JSON.stringify(store));
+    } else {
+      await idbFaire(IDB_MAG,'readwrite',m=>m.put({...__store},'store_avant_import'));
+      await idbEcrire(store);
+    }
+    location.reload();
+  }catch(e){
+    __restaurationFaite=true;
+    alert('La restauration a échoué. Vos données actuelles n\'ont pas été modifiées.');
+  }
+}
+
+// ── Options > Copies de secours (voir copieDeSecours dans main.js) ──
+async function mnuCopies(){
+  majDerniereSauvegarde();
+  const zone=document.getElementById('mnu-copies-electron');
+  if(zone)zone.style.display=IS_ELECTRON?'':'none';
+  const el=document.getElementById('mnu-copies-list');
+  if(!IS_ELECTRON||!window.kiloheureAPI.sauvegardesListe){el.innerHTML='<div class="mnu-vide">Disponible dans la version Desktop seulement.</div>';return;}
+  let liste=[];
+  try{liste=await window.kiloheureAPI.sauvegardesListe();}catch(e){}
+  if(!liste.length){el.innerHTML='<div class="mnu-vide">Aucune copie pour l\'instant. La première sera faite à la prochaine ouverture.</div>';return;}
+  const quand={'avant-version':'avant un changement de version','avant-restauration':'avant une restauration'};
+  el.innerHTML=liste.map(c=>{
+    const m=c.nom.match(/^kiloheure_donnees_(\d{4})-(\d{2})-(\d{2})(?:_(\d{2})h(\d{2})_([a-z-]+))?\.json$/)||[];
+    const d=m[1]?new Date(+m[1],+m[2]-1,+m[3]):null;
+    const titre=d?`${JF[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]} ${d.getFullYear()}`:c.nom;
+    const sous=m[6]?`${m[4]} h ${m[5]} — ${quand[m[6]]||m[6]}`:'Copie du jour';
+    return `<div class="mnu-item">
+      <div class="mi-main">${titre}<div class="mi-sub">${sous} — ${(c.taille/1024).toFixed(0)} Ko</div></div>
+      <button data-nom="${c.nom}" onclick="restaurerCopie(this.dataset.nom)">Restaurer</button>
+    </div>`;
+  }).join('');
+}
+async function restaurerCopie(nom){
+  if(!confirm('Remettre vos données telles qu\'elles étaient dans cette copie?\n\n'+nom+'\n\nCe que vous avez saisi depuis sera remplacé (l\'état actuel est d\'abord mis de côté dans une copie). KiloHeure va redémarrer.'))return;
+  const r=await window.kiloheureAPI.sauvegardesRestaurer(nom);
+  if(!r||!r.ok)alert('Restauration impossible :\n\n'+((r&&r.erreur)||'erreur inconnue'));
+}
+// ── Options > Version: passer d'une version à une autre (voir main.js) ──
+async function mnuVersions(){
+  const el=document.getElementById('mnu-ver-list');
+  if(!IS_ELECTRON||!window.kiloheureAPI.versionsListe){el.innerHTML='<div class="mnu-vide">Disponible dans la version Desktop seulement.</div>';return;}
+  let r;
+  try{r=await window.kiloheureAPI.versionsListe();}catch(e){el.innerHTML='<div class="mnu-vide">Liste des versions indisponible.</div>';return;}
+  el.innerHTML=r.liste.map(v=>{
+    const act=v.id===r.actuelle;
+    return `<div class="mnu-item">
+      <div class="mi-main">${v.label}${act?' <span style="color:var(--succes);font-size:10px;">● EN COURS</span>':''}
+        <div class="mi-sub">${v.integree?'Livrée avec cette installation':'Dossier Versions'}</div></div>
+      ${act?'':`<button data-ver="${encodeURIComponent(v.id)}" onclick="utiliserVersion(decodeURIComponent(this.dataset.ver))">Utiliser</button>`}
+    </div>`;
+  }).join('')+(r.liste.length<2?'<div class="mnu-vide" style="margin-top:8px;">Aucune autre version dans le dossier Versions.</div>':'');
+}
+// Un .asar glissé n'importe où dans la fenêtre: copié dans Versions, puis
+// on propose de redémarrer dessus.
+const estAsar=f=>/\.asar$/i.test(String(f&&f.name||''));
+async function installerVersionGlissee(fichiers){
+  const f=Array.from(fichiers||[]).find(estAsar);
+  if(!f)return false;
+  if(!IS_ELECTRON||!window.kiloheureAPI.versionsInstaller){alert('Disponible dans la version Desktop seulement.');return true;}
+  const r=await window.kiloheureAPI.versionsInstaller(f);
+  if(!r||!r.ok){alert('Version non ajoutée :\n\n'+((r&&r.erreur)||'erreur inconnue'));return true;}
+  if(document.getElementById('menu-overlay').classList.contains('open'))mnuVersions();
+  if(confirm('Version '+r.version+' ajoutée.\n\nRedémarrer KiloHeure sur cette version maintenant?'))utiliserVersion(r.id,true);
+  return true;
+}
+function utiliserVersion(id,dejaConfirme){
+  if(dejaConfirme){sauverAvantFermeture();window.kiloheureAPI.versionsChoisir(id);return;}
+  if(!confirm('KiloHeure va redémarrer sur cette version. Votre saisie est enregistrée avant.\n\nContinuer?'))return;
+  sauverAvantFermeture();
+  window.kiloheureAPI.versionsChoisir(id);
+}
+function mnuRefresh(){
+  dnChargerCle();
+  const rkt=document.getElementById('rk-tog'); if(rkt)rkt.checked=rkActif();
+  // Thème
+  const dark=document.body.classList.contains('dark');
+  document.getElementById('th-clair').classList.toggle('sel',!dark);
+  document.getElementById('th-sombre').classList.toggle('sel',dark);
+  // Utilisateur
+  let p={};
+  try{p=JSON.parse(stGet(PROFIL_KEY)||'{}');}catch(e){}
+  const ui=document.getElementById('mnu-user-info');
+  if(p.empPrenom||p.empNom||p.empNum){
+    ui.innerHTML=`<strong>${p.empPrenom||''} ${p.empNom||''}</strong><br>
+      No employé : ${p.empNum||'—'}<br>
+      Compagnie : ${p.empCie||'—'}<br>
+      Métier : ${p.empGrp||'—'}${p.empBon?'<br>Bon de travail : '+p.empBon:''}${p.empGV?'<br>Véhicule : '+p.empGV:''}`;
+  } else {
+    ui.innerHTML='<span class="mnu-vide">Aucun profil enregistré. Remplissez l\'étape 1 puis cliquez « Sauvegarder mon profil ».</span>';
+  }
+  // Historique heures — parcourir sems (inclure la semaine courante)
+  stockerSemCourante();
+  const hh=document.getElementById('mnu-hh-list');
+  const cles=Object.keys(sems).sort().reverse();
+  if(!cles.length){hh.innerHTML='<div class="mnu-vide">Aucune semaine enregistrée.</div>';}
+  else{
+    hh.innerHTML=cles.map(wk=>{
+      const s=sems[wk];let tot=0,nbJ=0;
+      (s.jours||[]).forEach(j=>{
+        const rows=(s.entr&&s.entr[j.key])||[];let dTot=0;
+        rows.forEach(e=>{const h=hCalc(e.deb,e.fin);if(h)dTot+=h;});
+        if(dTot>0)nbJ++;tot+=dTot;
+      });
+      const estCourante=wk===weekKey();
+      const env=(s.envois||[]);const de=env[env.length-1];
+      return `<div class="mnu-item">
+        <div class="mi-main">Semaine du ${wk}${estCourante?' <span style="color:var(--rouge);font-size:10px;">● EN COURS</span>':''}${de?'<span class="mi-envoi">✓ Envoyée</span>':''}
+          <div class="mi-sub">${nbJ} journée(s) travaillée(s)${de?' — envoyée le '+libEnvoi(de.ts)+(env.length>1?' ('+env.length+' envois)':''):''}</div></div>
+        <span class="mi-val">${tot.toFixed(2)} h</span>
+        ${!estCourante?`<button onclick="ouvrirSemaine('${wk}')">Ouvrir</button>`:''}
+      </div>`;
+    }).join('');
+  }
+  // Historique factures — toutes semaines confondues
+  const hf=document.getElementById('mnu-hf-list');
+  const items=[];
+  cles.forEach(wk=>{
+    ((sems[wk]||{}).facts||[]).forEach(f=>{
+      items.push({date:f.date,prime:f.prime||(f.isKm?'KM':'—'),mont:f.mont,desc:f.desc||'',noF:f.noF||''});
+    });
+  });
+  items.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  hf.innerHTML=items.length?items.map(it=>`<div class="mnu-item">
+      <div class="mi-main">${it.date} — ${it.prime}
+        <div class="mi-sub">${it.noF?'Fact. '+it.noF+' — ':''}${it.desc||'Sans description'}</div></div>
+      <span class="mi-val">${it.mont?parseFloat(it.mont).toFixed(2)+' $':'—'}</span>
+    </div>`).join('')
+    :'<div class="mnu-vide">Aucune facture enregistrée.</div>';
+  // Registre KM — par semaine
+  const kmEl=document.getElementById('mnu-km-list');
+  if(kmEl){
+    const blocs=[];
+    cles.forEach(wk=>{
+      const trips=(sems[wk]||{}).kmTrips||[];
+      if(!trips.length)return;
+      const p=trips.filter(t=>t.type==='Personnel').reduce((s,t)=>s+t.km,0);
+      const a=trips.filter(t=>t.type==='Affaires').reduce((s,t)=>s+t.km,0);
+      const detail=trips.map(t=>`<div style="display:flex;gap:8px;font-size:11px;color:var(--gris-mid);padding:3px 0;border-bottom:1px dashed var(--gris-brd);">
+        <span style="min-width:74px;">${t.date}</span>
+        <span style="flex:1;">${t.depart||'—'} → ${t.arrivee||'—'}</span>
+        <span style="font-weight:700;color:var(--texte);">${t.km.toFixed(1)} km</span>
+        <span style="min-width:64px;text-align:right;color:${t.type==='Personnel'?'var(--rouge)':'var(--marine)'};font-weight:700;">${t.type}</span>
+      </div>`).join('');
+      blocs.push(`<div class="mnu-item" style="flex-direction:column;align-items:stretch;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="mi-main">Semaine du ${wk}<div class="mi-sub">${trips.length} trajet(s)</div></div>
+          <span class="mi-val" style="color:var(--rouge);">Perso : ${p.toFixed(1)} km — ${(p*0.30).toFixed(2)} $</span>
+          <span class="mi-val">Affaires : ${a.toFixed(1)} km</span>
+        </div>
+        <div style="margin-top:8px;max-height:150px;overflow-y:auto;">${detail}</div>
+      </div>`);
+    });
+    kmEl.innerHTML=blocs.length?blocs.join(''):'<div class="mnu-vide">Aucun trajet importé. Utilisez « Importer KM Driversnote » à l\u2019étape Heures &amp; Factures.</div>';
+  }
+}
+function setTheme(dark){
+  document.body.classList.toggle('dark',dark);
+  document.getElementById('dark-btn').textContent=dark?'☀️':'🌙';
+  stSet('gemitech_dark',dark?'1':'0');
+  mnuRefresh();
+}
+function effacerProfil(){
+  if(!confirm('Effacer le profil enregistré? Les champs de l\'étape 1 seront vidés.'))return;
+  stRemove(PROFIL_KEY);
+  ['emp-num','emp-prenom','emp-nom','emp-bon','emp-gv'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  mnuRefresh();
+}
+function ouvrirSemaine(wk){
+  stockerSemCourante();
+  // Calculer l'offset: différence en semaines entre wk et le dimanche courant
+  const[y,m,d]=wk.split('-').map(Number);
+  const cible=new Date(y,m-1,d);
+  const base=getDim(0);
+  offS=Math.round((cible-base)/(7*24*3600*1000));
+  chargerSemCourante();
+  assurerSemaine();
+  rSem();
+  fermerMenu();
+  go(3);
+}
+
+// ══ VÉRIFICATION DE MISE À JOUR ══════════════════════════════════════════════
+const APP_VERSION='2.13.0-beta';
+const UPDATE_URL='https://lac-gab.github.io/kiloheure/version.json';
+const DOWNLOAD_URL='https://github.com/lac-Gab/kiloheure/releases/latest';
+function verifierMAJ(){
+  fetch(UPDATE_URL,{cache:'no-store'}).then(r=>r.json()).then(v=>{
+    if(!v||!v.version)return;
+    const nv=v.version.split('.').map(Number), av=APP_VERSION.split('.').map(Number);
+    const plusRecent=nv[0]>av[0]||(nv[0]===av[0]&&(nv[1]>av[1]||(nv[1]===av[1]&&nv[2]>av[2])));
+    if(plusRecent){
+      const b=document.createElement('div');
+      b.style.cssText='background:var(--rouge);color:#fff;text-align:center;padding:10px 16px;font-size:13px;font-weight:700;';
+      b.innerHTML=`Nouvelle version ${v.version} disponible! ${v.note?'— '+v.note+' — ':''}<a href="#" onclick="require?null:window.open('${DOWNLOAD_URL}');if(window.kiloheureAPI){const{shell}=null||{};}event.preventDefault();" id="maj-link" style="color:#fff;text-decoration:underline;font-weight:800;">Télécharger la mise à jour</a>`;
+      document.body.insertBefore(b,document.body.firstChild);
+      const lk=document.getElementById('maj-link');
+      if(lk)lk.onclick=(ev)=>{ev.preventDefault();window.open(DOWNLOAD_URL,'_blank');};
+      return;
+    }
+  }).catch(()=>{}); // hors ligne / URL invalide → silencieux
+}
+
 function togDark(){
   const dark=document.body.classList.toggle('dark');
   document.getElementById('dark-btn').textContent=dark?'☀️':'🌙';
-  localStorage.setItem('gemitech_dark',dark?'1':'0');
+  stSet('gemitech_dark',dark?'1':'0');
 }
 
-window.addEventListener('load',()=>{
+window.addEventListener('load',async()=>{
+  await stInit();
+  rkCharger();
+  chargerTelRegion();
+  if(IS_ELECTRON){const fd=document.getElementById('ftr-datadir');if(fd)fd.style.display='inline';}
+  else{
+    await chargerUrlsPieces();
+    document.body.classList.add('web');
+    const fp=document.getElementById('ftr-plateforme');if(fp)fp.textContent='Téléphone';
+    // Fonctions qui demandent l'ordinateur: Driversnote (le navigateur bloque
+    // l'appel), versions et copies dans des fichiers (remplacées sur téléphone)
+    ['btn-dn-import'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+    document.querySelectorAll('.mnu-tab[data-tab="driversnote"]').forEach(b=>b.style.display='none');
+    // Hors ligne et mises à jour: le service worker garde une copie de l'application
+    if('serviceWorker' in navigator&&location.protocol.startsWith('http'))
+      navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+  rkMajVisibilite();
+  // Sauvegarde automatique: toutes les 3 s si quelque chose a change, et a la fermeture
+  setInterval(autoSave,3000);
+  window.addEventListener('beforeunload',sauverAvantFermeture);
+  // Un fichier lâché hors d'une zone de dépôt ne doit jamais remplacer la page
+  // (comportement par défaut du navigateur: la saisie en cours disparaîtrait).
+  document.addEventListener('dragover',ev=>{
+    ev.preventDefault();
+    const items=Array.from((ev.dataTransfer&&ev.dataTransfer.items)||[]);
+    // Le nom n'est pas lisible pendant le survol: on éclaire la zone Version
+    // seulement quand l'onglet est ouvert
+    if(items.some(it=>it.kind==='file')&&document.getElementById('mnu-version').classList.contains('active'))document.body.classList.add('depot-version');
+  });
+  document.addEventListener('dragleave',ev=>{if(!ev.relatedTarget)document.body.classList.remove('depot-version');});
+  document.addEventListener('drop',ev=>{
+    ev.preventDefault();
+    document.body.classList.remove('depot-version');
+    installerVersionGlissee(ev.dataTransfer&&ev.dataTransfer.files);
+  });
+  verifierMAJ();
   // Restaurer le mode sombre
-  if(localStorage.getItem('gemitech_dark')==='1'){
+  if(stGet('gemitech_dark')==='1'){
     document.body.classList.add('dark');
     document.getElementById('dark-btn').textContent='☀️';
   }
@@ -1695,16 +3745,15 @@ window.addEventListener('load',()=>{
   rSem();
   initTS();
   chargerProfil();
-  setTimeout(chargerSauvegarde,200);
+  setTimeout(()=>{
+    chargerSauvegarde();
+    migrerPieces().catch(()=>{});
+    // Une fois la saisie restaurée, s'assurer que la fenêtre a bien le clavier
+    if(IS_ELECTRON&&window.kiloheureAPI.activerFenetre)window.kiloheureAPI.activerFenetre().catch(()=>{});
+  },200);
 });
 
 
-// ── PWA: enregistrement du service worker ──
-if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-  window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./sw.js').catch(()=>{});
-  });
-}
 </script>
 </body>
 </html>
