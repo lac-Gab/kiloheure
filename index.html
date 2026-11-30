@@ -321,6 +321,15 @@ body.dark .btnbal{background:var(--marine);}
 .bpill{font-size:10px;font-weight:800;letter-spacing:.4px;padding:2px 8px;border-radius:2px;color:#fff;text-transform:uppercase;display:inline-block;}
 .pdbl{background:var(--double);}
 .psam{background:var(--or);}
+/* Samedi affiché comme le dimanche (bandeau de couleur), en or: taux supplémentaire */
+.jshd.isam{background:rgba(154,107,0,.10);border-left-color:var(--or);}
+.jshd.isam .jsdate{color:var(--or);}
+/* Perdiem sur la ligne d'heures: grisé tant qu'il n'est pas choisi */
+.eperdiem{grid-column:5/-1;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;align-items:center;}
+.eperdiem .pd{border:1.5px solid var(--gris-brd);background:var(--gris-bg);color:var(--gris-mid);opacity:.75;border-radius:20px;padding:6px 13px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;}
+.eperdiem .pd:hover{opacity:1;border-color:var(--marine-mid);}
+.eperdiem .pd.on{background:var(--marine);border-color:var(--marine);color:#fff;opacity:1;}
+.eperdiem .pd.pd-peloi.on{background:var(--double);border-color:var(--double);}
 .pbnq{background:var(--marine-mid);}
 
 /* ── Factures ── */
@@ -743,28 +752,6 @@ body.dark .btnbal{background:var(--marine);}
       </div>
       <div class="tpanel active" id="pnh">
         <div id="hcont"></div>
-        <div class="telbloc">
-          <div class="teltit">Remboursement téléphonique</div>
-          <div class="teldsc">Applicable une fois par semaine.</div>
-          <div class="telrow">
-            <label class="tgsw"><input type="checkbox" id="ttog" onchange="togTel()"><span class="tgsl"></span></label>
-            <span class="tellbl">Inclure le remboursement cellulaire cette semaine</span>
-          </div>
-          <div id="telreg-wrap" style="display:none;margin-top:12px;max-width:300px;">
-            <label style="font-size:11px;font-weight:800;color:var(--marine);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px;">Région / projet administratif</label>
-            <select id="tregion" onchange="setTelRegion(this.value)"
-              style="width:100%;padding:10px 12px;font-size:14px;font-weight:700;border:1.5px solid var(--marine);border-radius:3px;background:var(--input-bg);color:var(--texte);font-family:inherit;">
-              <option value="ADMIN">Québec — ADMIN</option>
-              <option value="ADMINMTL">Montréal — ADMINMTL</option>
-              <option value="ADMINSHERB">Sherbrooke — ADMINSHERB</option>
-            </select>
-          </div>
-          <div id="telmont-wrap" style="display:none;margin-top:12px;max-width:240px;">
-            <label style="font-size:11px;font-weight:800;color:var(--marine);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px;">Montant hebdomadaire ($)</label>
-            <input type="number" id="tval" min="0" step="0.01" value="15" placeholder="Ex: 15.00"
-              style="width:100%;padding:10px 12px;font-size:15px;font-weight:700;border:1.5px solid var(--marine);border-radius:3px;">
-          </div>
-        </div>
       </div>
       <div class="tpanel" id="pnk">
         <div class="rk-veh">
@@ -797,6 +784,29 @@ body.dark .btnbal{background:var(--marine);}
           </div>
         </div>
         <div id="fcont"><div class="fempty">Aucune dépense ajoutée — sélectionnez un type ci-dessus.</div></div>
+        <!-- Remboursement cellulaire: déplacé ici depuis les heures (2.13), c'est un remboursement -->
+        <div class="telbloc">
+          <div class="teltit">Remboursement téléphonique</div>
+          <div class="teldsc">Applicable une fois par semaine.</div>
+          <div class="telrow">
+            <label class="tgsw"><input type="checkbox" id="ttog" onchange="togTel()"><span class="tgsl"></span></label>
+            <span class="tellbl">Inclure le remboursement cellulaire cette semaine</span>
+          </div>
+          <div id="telreg-wrap" style="display:none;margin-top:12px;max-width:300px;">
+            <label style="font-size:11px;font-weight:800;color:var(--marine);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px;">Région / projet administratif</label>
+            <select id="tregion" onchange="setTelRegion(this.value)"
+              style="width:100%;padding:10px 12px;font-size:14px;font-weight:700;border:1.5px solid var(--marine);border-radius:3px;background:var(--input-bg);color:var(--texte);font-family:inherit;">
+              <option value="ADMIN">Québec — ADMIN</option>
+              <option value="ADMINMTL">Montréal — ADMINMTL</option>
+              <option value="ADMINSHERB">Sherbrooke — ADMINSHERB</option>
+            </select>
+          </div>
+          <div id="telmont-wrap" style="display:none;margin-top:12px;max-width:240px;">
+            <label style="font-size:11px;font-weight:800;color:var(--marine);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px;">Montant hebdomadaire ($)</label>
+            <input type="number" id="tval" min="0" step="0.01" value="15" placeholder="Ex: 15.00"
+              style="width:100%;padding:10px 12px;font-size:15px;font-weight:700;border:1.5px solid var(--marine);border-radius:3px;">
+          </div>
+        </div>
       </div>
       <div class="navbtns">
         <button class="btn bgh" onclick="go(1)">Retour</button>
@@ -930,7 +940,7 @@ body.dark .btnbal{background:var(--marine);}
       <div class="mnu-sec" id="mnu-listes">
         <div style="font-size:12px;color:var(--gris-mid);margin-bottom:12px;line-height:1.6;">
           Choisissez ce qui apparaît dans les menus déroulants. Une valeur déjà utilisée sur une ligne ou une carte
-          y reste toujours visible. « Autre (saisie libre) » reste toujours offert.
+          y reste toujours visible. « PROJET — Numéro de projet » (et « Autre » pour les primes et activités) reste toujours offert.
         </div>
         <div class="lst-vues">
           <button class="lst-vue-btn active" data-vue="h" onclick="lstVue('h')">Lignes d'heures</button>
@@ -939,6 +949,7 @@ body.dark .btnbal{background:var(--marine);}
         <div class="lst-vue" data-vue="h">
           <div id="lst-sec-proj"></div>
           <div id="lst-sec-act"></div>
+          <div id="lst-sec-perdiem"></div>
         </div>
         <div class="lst-vue" data-vue="f" style="display:none;">
           <div id="lst-sec-facProj"></div>
@@ -1277,7 +1288,7 @@ function premierCiAffiche(){const i=CODES.findIndex((c,i)=>actAffichee(c,-1,i));
 function optsProjetsMaestro(val,libre){
   const liste=projetsHeures();
   const opts=liste.map(p=>`<option value="${p.code}"${p.code===val?' selected':''}>${p.lbl}</option>`).join('');
-  return `<option value="">— Sélectionner un projet —</option>${opts}<option value="__libre__"${libre?' selected':''}>Autre — saisie libre (ex: G7298)</option>`;
+  return `<option value="">— Sélectionner un projet —</option>${opts}<option value="__libre__"${libre?' selected':''}>PROJET — Numéro de projet</option>`;
 }
 
 // ── Métiers ───────────────────────────────────────────────────────────────────
@@ -1648,41 +1659,89 @@ function ouvrirCalendrier(ancre){
 // ci: activité déjà choisie sur la ligne (gardée même si masquée dans Options)
 function optC(ci){return CODES.map((c,i)=>actAffichee(c,ci,i)?`<option value="${i}">${c.label}</option>`:'').join('');}
 
-function getRepasNote(j){
-  if(!j.repas)return '';
-  const sel=[];
-  if(j.repas.jou)sel.push('Journée complète (RPJOU)');
-  else{
-    if(j.repas.dej)sel.push('Déjeuner 20 $');
-    if(j.repas.din)sel.push('Dîner 23 $');
-    if(j.repas.sou)sel.push('Souper 40 $');
-  }
-  if(j.repas.peloi)sel.push('Éloignement (PELOI)');
-  return sel.length?sel.join(' + '):'';
+// ══ PERDIEM SUR LES LIGNES D'HEURES (2.13) ══════════════════════════════════
+// Les primes repas et d'éloignement se cochent sur la ligne d'heures, et non
+// plus pour toute la journée: chaque prime prend le PROJET DE SA LIGNE (deux
+// chantiers le même jour: chacun ses primes). Les boutons n'apparaissent que sur
+// les lignes dont l'activité donne droit au perdiem (Options > Listes); une
+// ligne qui a déjà une prime cochée la garde visible même si son activité change.
+// Chaque repas ne compte qu'une fois par journée: le cocher sur une ligne le
+// retire des autres lignes du même jour. La « Journée complète » (RPJOU) n'existe
+// plus: déjeuner + dîner + souper. Données: e.repas = {dej, din, sou, peloi}.
+const REPAS_CLES=['dej','din','sou','peloi'];
+const REPAS_INFO={
+  dej:  {nom:'Déjeuner',    prime:'RPDEJ',mont:20,desc:'Prime déjeuner — 20 $',titre:'Si début de travail avant 6 h 30 — 20 $'},
+  din:  {nom:'Dîner',       prime:'RPDIN',mont:23,desc:'Prime dîner — 23 $',titre:'23 $'},
+  sou:  {nom:'Souper',      prime:'RPSOU',mont:40,desc:'Prime souper — 40 $',titre:'Si retour après 19 h — 40 $'},
+  peloi:{nom:'Éloignement', prime:'PELOI',mont:0, desc:'Prime d’éloignement — 1 par nuit couchée (non applicable HQ)',titre:'PELOI — 1 par nuit couchée; non applicable pour les projets HQ'},
+};
+// Activités qui donnent droit au perdiem par défaut (modifiable dans Options > Listes)
+const PERDIEM_DEFAUT=['G1101','G1301','G1401','G1402','G1403'];
+const actPerdiem=act=>(listes().perdiem||PERDIEM_DEFAUT).includes(act);
+const aRepas=e=>REPAS_CLES.some(c=>(e.repas||{})[c]);
+// Projet d'une prime: celui de sa ligne. Règle paie (Karl, 2026-09): une ligne
+// de chantier (G####) garde son projet et l'activité G91xx; une ligne PAIE* ou
+// FORMATION* envoie la prime sur le projet ADMIN* de la région, activité 73150.
+function projetPrimeLigne(e){
+  const p=normProj(e.proj);
+  return /^G\d/.test(p)?{proj:p,surAdmin:false}:{proj:projAdminRepas(p),surAdmin:true};
 }
-
-function togRepas(key,repas){
-  const j=jours.find(x=>x.key===key);
-  if(!j)return;
-  if(!j.repas)j.repas={dej:false,din:false,sou:false,jou:false,peloi:false};
-  j.repas[repas]=!j.repas[repas];
-  if(repas==='jou'&&j.repas.jou){j.repas.dej=false;j.repas.din=false;j.repas.sou=false;}
-  if(repas!=='jou'&&repas!=='peloi'&&j.repas[repas]){j.repas.jou=false;}
-  buildH();
-  updTot(key);
+// Primes à envoyer pour une journée, dans l'ordre des lignes (Excel ET Révision)
+function primesDuJour(key){
+  const out=[];
+  (entr[key]||[]).forEach(e=>{
+    if(!hCalc(e.deb,e.fin))return;
+    REPAS_CLES.forEach(c=>{
+      if(!(e.repas||{})[c])return;
+      out.push({prime:REPAS_INFO[c].prime,desc:REPAS_INFO[c].desc,...projetPrimeLigne(e)});
+    });
+  });
+  return out;
+}
+function togRepasLigne(k,i,cle){
+  const e=(entr[k]||[])[i];if(!e)return;
+  e.repas={...(e.repas||{})};
+  const on=!e.repas[cle];e.repas[cle]=on;
+  if(on)(entr[k]||[]).forEach((x,n)=>{if(n!==i&&x.repas&&x.repas[cle])x.repas={...x.repas,[cle]:false};});
+  rRows(k);
+}
+function htmlPerdiem(k,i,e){
+  if(!actPerdiem(e.act)&&!aRepas(e))return '';
+  return `<div class="eperdiem">${REPAS_CLES.map(c=>{
+    const on=!!(e.repas||{})[c];
+    return `<button type="button" class="pd${on?' on':''}${c==='peloi'?' pd-peloi':''}" aria-pressed="${on}" title="${REPAS_INFO[c].titre}" onclick="togRepasLigne('${k}',${i},'${c}')">${REPAS_INFO[c].nom}</button>`;
+  }).join('')}</div>`;
+}
+// Données des versions précédentes: primes cochées pour la journée (j.repas).
+// Chaque prime est déplacée sur une ligne du jour: celle du chantier choisi
+// (j.repasProj), sinon la première ligne de chantier, sinon la première ligne.
+// « Journée complète » devient déjeuner + dîner + souper (même total, 83 $).
+function migrerRepasJour(){
+  let n=0;
+  Object.values(sems).forEach(s=>(s.jours||[]).forEach(j=>{
+    const r=j.repas;
+    if(!r||!Object.values(r).some(Boolean)){delete j.repas;delete j.repasProj;return;}
+    const lignes=((s.entr||{})[j.key]||[]).filter(e=>hCalc(e.deb,e.fin));
+    const cles=[...(r.jou?['dej','din','sou']:['dej','din','sou'].filter(c=>r[c])),...(r.peloi?['peloi']:[])];
+    if(lignes.length)cles.forEach(c=>{
+      const voulu=j.repasProj&&(j.repasProj[c]||(r.jou&&c!=='peloi'?j.repasProj.jou:null));
+      const cible=(voulu&&lignes.find(e=>normProj(e.proj)===voulu))||lignes.find(e=>/^G\d/.test(normProj(e.proj)))||lignes[0];
+      cible.repas={...(cible.repas||{}),[c]:true};n++;
+    });
+    delete j.repas;delete j.repasProj;
+  }));
+  return n;
 }
 
 function buildH(){
   const c=document.getElementById('hcont');c.innerHTML='';
   jours.forEach(j=>{
     if(!entr[j.key])entr[j.key]=[]; // journee vide: l'employe ajoute ses lignes lui-meme
-    if(!j.repas)j.repas={dej:false,din:false,sou:false,jou:false};
-    const repNote=getRepasNote(j);
     const sec=document.createElement('div');sec.className='jsec';
     sec.innerHTML=`
-      <div class="jshd${j.isDim?' idim':''}">
+      <div class="jshd${j.isDim?' idim':j.isSam?' isam':''}">
         <span class="jsdate">${j.lbl}</span>
-        ${j.isDim?'<span class="bpill pdbl">Dimanche — Taux Double</span>':j.isSam?'<span class="bpill psam">Samedi</span>':''}
+        ${j.isDim?'<span class="bpill pdbl">Dimanche — Taux Double</span>':j.isSam?'<span class="bpill psam">Samedi — Taux supplémentaire</span>':''}
         <button class="btnbal" onclick="balanceJour('${j.key}')" title="${j.isDim?'Remettre la journée en ordre, tout en taux Double (dimanche)':'Répartir automatiquement : 8 h en Simple, le surplus en Demi'}">⚖ Balancer</button>
       </div>
       ${j.isDim?'<div class="astrip adbl">Taux Double appliqué automatiquement. Modifiez si nécessaire.</div>':''}
@@ -1693,18 +1752,6 @@ function buildH(){
       </div>
       <div id="rows-${j.key}"></div>
       <button class="btnadd" onclick="addR('${j.key}')">+ Ajouter une ligne</button>
-      <div class="repas-bloc">
-        <span class="repas-titre">Primes repas &amp; éloignement</span>
-        <div class="repas-opts">
-          <div class="repas-check${j.repas.dej?' on':''}" onclick="togRepas('${j.key}','dej')" title="Si début de travail avant 6 h 30 — 20 $">Déjeuner</div>
-          <div class="repas-check${j.repas.din?' on':''}" onclick="togRepas('${j.key}','din')" title="23 $">Dîner</div>
-          <div class="repas-check${j.repas.sou?' on':''}" onclick="togRepas('${j.key}','sou')" title="Si retour après 19 h — 40 $">Souper</div>
-          <div class="repas-check${j.repas.jou?' on-jou':''}" onclick="togRepas('${j.key}','jou')" title="Déjeuner + dîner + souper — 83 $">Journée complète</div>
-          <div class="repas-check${j.repas.peloi?' on-peloi':''}" onclick="togRepas('${j.key}','peloi')" title="1 par nuit couchée — Non applicable pour les projets HQ">Éloignement (PELOI)</div>
-        </div>
-        ${repNote?`<span class="repas-note">${repNote}</span>`:''}
-        <div class="repas-proj" id="rproj-${j.key}"></div>
-      </div>
       <div id="tot-${j.key}"></div>
       <div id="per-${j.key}"></div>`;
     c.appendChild(sec);rRows(j.key);
@@ -1819,66 +1866,20 @@ function trierLignes(rows){
   return rows;
 }
 const estTrie=rows=>rows.every((e,i)=>!i||String(rows[i-1].deb||'').localeCompare(String(e.deb||''))<=0);
-// Montants des primes de repas affiches dans l'app
-const PERDIEM={dej:20,din:23,sou:40,jou:83};
-// ── Projet des primes quand la journée compte plusieurs chantiers (2.13) ──
-// Par défaut (règle validée), toutes les primes repas / PELOI d'une journée de
-// chantier vont sur le premier chantier de la journée. Si l'employé a travaillé
-// sur 2 chantiers ou plus ce jour-là, il peut choisir le chantier de chaque
-// prime (j.repasProj = {dej, din, sou, jou, peloi}). L'activité G91xx ne change pas.
-// Une journée de bureau (aucun G####) garde la règle ADMIN + 73150, sans choix.
-const CLE_PRIME={RPDEJ:'dej',RPDIN:'din',RPSOU:'sou',RPJOU:'jou',PELOI:'peloi'};
 // Activités des primes de chantier (comme PRIME_CFG du Excel), pour la Révision
-const PRIME_ACT_REV={RPDEJ:'G9131',RPDIN:'G9132',RPSOU:'G9133',RPJOU:'G9133',PELOI:'G9140'};
-const NOM_PRIME={dej:'Déjeuner',din:'Dîner',sou:'Souper',jou:'Journée complète',peloi:'Éloignement (PELOI)'};
-// Chantiers (G####) qui ont des heures ce jour-là, dans l'ordre de la journée
-function chantiersJour(key){
-  const v=[];
-  (entr[key]||[]).forEach(e=>{if(!hCalc(e.deb,e.fin))return;const p=normProj(e.proj);if(/^G\d/.test(p)&&!v.includes(p))v.push(p);});
-  return v;
-}
-// Projet et contexte d'une prime de la journée j (utilisé par le Excel ET la Révision)
-function projetPrime(j,prime){
-  const projG=(entr[j.key]||[]).map(e=>normProj(e.proj)).find(p=>/^G\d/.test(p))||'';
-  const projJour=entr[j.key]&&entr[j.key][0]?normProj(entr[j.key][0].proj):'';
-  // Regle paie (Karl, 2026-09): les primes repas rattachees a des heures PAIE*/FORMATION*
-  // vont sur le projet ADMIN* correspondant, jamais sur le projet de salaire.
-  if(!projG)return {proj:projAdminRepas(projJour),surAdmin:true};
-  const choisi=j.repasProj&&j.repasProj[CLE_PRIME[prime]];
-  return {proj:(choisi&&chantiersJour(j.key).includes(choisi))?choisi:projG,surAdmin:false};
-}
-function setRepasProj(key,cle,val){
-  const j=jours.find(x=>x.key===key);if(!j)return;
-  j.repasProj=j.repasProj||{};j.repasProj[cle]=val;
-}
-function majRepasProj(key){
-  const el=document.getElementById('rproj-'+key);if(!el)return;
-  const j=jours.find(x=>x.key===key);
-  const ch=chantiersJour(key);
-  const r=(j&&j.repas)||{};
-  const cles=(r.jou?['jou']:['dej','din','sou'].filter(c=>r[c])).concat(r.peloi?['peloi']:[]);
-  if(!j||ch.length<2||!cles.length){el.innerHTML='';return;}
-  const prime={dej:'RPDEJ',din:'RPDIN',sou:'RPSOU',jou:'RPJOU',peloi:'PELOI'};
-  el.innerHTML=`<div class="repas-proj-titre">Plusieurs chantiers ce jour-là : choisissez le projet de chaque prime</div>`+
-    cles.map(c=>{const cur=projetPrime(j,prime[c]).proj;
-      return `<label class="repas-proj-l"><span>${NOM_PRIME[c]}</span><select onchange="setRepasProj('${key}','${c}',this.value)">${ch.map(p=>`<option value="${p}"${p===cur?' selected':''}>${p}</option>`).join('')}</select></label>`;}).join('');
-}
+const PRIME_ACT_REV={RPDEJ:'G9131',RPDIN:'G9132',RPSOU:'G9133',PELOI:'G9140'};
+// Total perdiem de la journée: les primes cochées sur ses lignes qui ont des heures
 function updPerdiem(key){
-  majRepasProj(key);
   const el=document.getElementById('per-'+key); if(!el)return;
-  const j=jours.find(x=>x.key===key); const r=(j&&j.repas)||{};
-  const lignes=[]; let total=0;
-  if(r.jou){ lignes.push('Journée complète 83 $'); total+=PERDIEM.jou; }
-  else{
-    if(r.dej){ lignes.push('Déjeuner 20 $'); total+=PERDIEM.dej; }
-    if(r.din){ lignes.push('Dîner 23 $'); total+=PERDIEM.din; }
-    if(r.sou){ lignes.push('Souper 40 $'); total+=PERDIEM.sou; }
-  }
-  if(!total&&!r.peloi){ el.innerHTML=''; el.className=''; return; }
+  const pris={};
+  (entr[key]||[]).filter(e=>hCalc(e.deb,e.fin)).forEach(e=>REPAS_CLES.forEach(c=>{if((e.repas||{})[c])pris[c]=true;}));
+  const lignes=['dej','din','sou'].filter(c=>pris[c]).map(c=>REPAS_INFO[c].nom+' '+REPAS_INFO[c].mont+' $');
+  const total=['dej','din','sou'].filter(c=>pris[c]).reduce((s,c)=>s+REPAS_INFO[c].mont,0);
+  if(!total&&!pris.peloi){ el.innerHTML=''; el.className=''; return; }
   el.className='jtot jtot-per';
   el.innerHTML=`<div class="jtot-left">
       ${lignes.map(x=>`<span class="jtot-item">${x}</span>`).join('')}
-      ${r.peloi?'<span class="jtot-item jtot-bq">Éloignement (PELOI) : <strong>1 nuit</strong></span>':''}
+      ${pris.peloi?'<span class="jtot-item jtot-bq">Éloignement (PELOI) : <strong>1 nuit</strong></span>':''}
     </div>
     <div class="jtot-right">Total perdiem : <strong>${total.toFixed(2)} $</strong></div>`;
 }
@@ -1941,7 +1942,8 @@ function rRows(key){
       <div class="bqcell"><input type="checkbox" ${e.bq?'checked':''} onchange="upE('${key}',${i},'bq',this.checked);updTot('${key}')"><span class="bql">Banque</span></div>
       <input type="text" placeholder="Commentaire" value="${e.com}" oninput="upE('${key}',${i},'com',this.value)">
       <button class="btndel" onclick="delR('${key}',${i})">✕</button>
-      <div class="hcalc" id="hcalc-${key}-${i}">${texteCalc(key,e.deb,e.fin)}</div>`;
+      <div class="hcalc" id="hcalc-${key}-${i}">${texteCalc(key,e.deb,e.fin)}</div>
+      ${htmlPerdiem(key,i,e)}`;
     row.querySelector('select').value=e.ci;
     c.appendChild(row);
   });
@@ -1955,8 +1957,11 @@ function rRows(key){
 
 function onCC(k,i,val){
   const cd=CODES[+val],e=entr[k][i];
+  const avant=actPerdiem(e.act);
   e.ci=+val;e.act=cd.act;e.prime=cd.prime||'';e.grp=cd.grp;
-  // Ne pas écraser le projet si l'employé en a déjà choisi un
+  // Ne pas écraser le projet si l'employé en a déjà choisi un.
+  // L'activité donne (ou ne donne plus) droit au perdiem: afficher/retirer les boutons
+  if(avant!==actPerdiem(e.act))rRows(k);
 }
 const PROJ_ACT_UI={
   'PAIE':'70004','PAIEMTL':'70004','PAIESHERBR':'70004','PAIEAG':'70004',
@@ -1987,7 +1992,7 @@ function onProjH(key,i,val){
   const libre=document.getElementById('proj-libre-'+key+'-'+i);
   if(libre)libre.style.display=val==='__libre__'?'block':'none';
 }
-function upE(k,i,f,v){entr[k][i][f]=v;if(f==='proj')majRepasProj(k);}
+function upE(k,i,f,v){entr[k][i][f]=v;}
 // Ajoute des minutes à une heure HH:MM (reste sur 24h)
 function addMin(hhmm,mins){
   const[h,m]=hhmm.split(':').map(Number);
@@ -2004,7 +2009,7 @@ function addR(key){
   // Reprendre l'activité de la ligne précédente (comme le projet)
   const ci=last&&CODES[last.ci]?last.ci:premierCiAffiche();
   const cd=CODES[ci];
-  entr[key].push({ci,proj:last?last.proj:'',act:cd.act,prime:cd.prime||'',grp:cd.grp,taux:j.isDim?'Double':'Simple',deb,fin,bq:false,com:''});
+  entr[key].push({ci,proj:last?last.proj:'',act:cd.act,prime:cd.prime||'',grp:cd.grp,taux:j.isDim?'Double':'Simple',deb,fin,bq:false,com:'',repas:{}});
   rRows(key);
 }
 function delR(k,i){entr[k].splice(i,1);rRows(k);updTot(k);}
@@ -2036,7 +2041,8 @@ function balanceJour(key){
     const hSimple=8-cum;
     const pt=addMin(e.deb,Math.round(hSimple*60));
     out.push({...e,fin:pt,taux:'Simple'});
-    out.push({...e,deb:pt,taux:'Demi',com:e.com});
+    // Les primes restent sur la première moitié (sinon elles seraient comptées deux fois)
+    out.push({...e,deb:pt,taux:'Demi',com:e.com,repas:{}});
     cum+=h;
   });
   entr[key]=out;
@@ -2113,14 +2119,14 @@ function togTel(){
 // ── Dropdowns avec recherche ──────────────────────────────────────────────────
 // Listes des cartes de dépense, filtrées selon Options > Listes (voir LST).
 // La valeur déjà choisie sur une carte reste toujours offerte sur cette carte.
-function optsListe(type,val,vide){
+function optsListe(type,val,vide,libre){
   const choix=lstChoix(type);
   const opts=LST[type].catalogue().filter(p=>choix.has(p.code)||p.code===val)
     .map(p=>`<option value="${echapHtml(p.code)}"${p.code===val?' selected':''}>${echapHtml(p.lbl)}</option>`).join('');
   const isAutre=val&&!LST[type].catalogue().find(p=>p.code===val);
-  return `<option value="">${vide}</option>${opts}<option value="__autre__"${isAutre?' selected':''}>Autre (saisie libre)</option>`;
+  return `<option value="">${vide}</option>${opts}<option value="__autre__"${isAutre?' selected':''}>${libre||'Autre (saisie libre)'}</option>`;
 }
-function optsProjets(val){return optsListe('facProj',val,'— Sélectionner —');}
+function optsProjets(val){return optsListe('facProj',val,'— Sélectionner —','PROJET — Numéro de projet');}
 function optsPrimes(val){return optsListe('facPrime',val,'— Sélectionner une prime —');}
 function optsActivites(val){return optsListe('facAct',val,'— Sélectionner une activité —');}
 function onProjChange(fid,val){
@@ -2906,12 +2912,9 @@ function buildRes(){
   rSem();
   majApresEnvoi();
   const nbJ=jours.filter(j=>aDesHeures(j.key)).length;
-  // Primes cochées sur une journée sans heures: retirées de l'envoi, on le dit
-  const ignorees=jours.filter(j=>!aDesHeures(j.key)&&j.repas&&(j.repas.dej||j.repas.din||j.repas.sou||j.repas.jou||j.repas.peloi)).map(j=>j.lbl);
   document.getElementById('rinfo').textContent=`Employ\u00e9 : ${pr} ${nm}  \u2014  No ${nu}  \u2014  ${nbJ} journ\u00e9e(s)  \u2014  ${facts.length} d\u00e9pense(s)`+(tl?'  \u2014  Remboursement cellulaire inclus':'');
   const ri=document.getElementById('rinfo');
   ri.style.whiteSpace='pre-line';
-  if(ignorees.length)ri.textContent+='\n⚠ Primes non envoyées (aucune heure ce jour-là) : '+ignorees.join(', ');
   const tb=document.getElementById('rtbh');tb.innerHTML='';let totH=0;
   jours.forEach(j=>{
     if(!aDesHeures(j.key))return; // journée sans heures: absente de l'envoi
@@ -2921,18 +2924,8 @@ function buildRes(){
       tr.innerHTML=`<td>${j.key}</td><td>${e.prime||'\u2014'}</td><td>${e.proj}</td><td>${e.act}</td><td>${e.deb}</td><td>${e.fin}</td><td><strong>${h.toFixed(2)}</strong></td><td>${e.taux==='Double'?'<span class="bpill pdbl">Double</span>':e.taux}</td><td>${e.bq?'<span class="bpill pbnq">Oui</span>':'\u2014'}</td><td>${e.com||''}</td>`;
       tb.appendChild(tr);
     });
-    // Repas
-    if(j.repas){
-      const proj=entr[j.key]&&entr[j.key][0]?entr[j.key][0].proj:'\u2014';
-      const items=j.repas.jou?[{prime:'RPJOU',desc:'Repas journée complète'}]:[
-        ...(j.repas.dej?[{prime:'RPDEJ',desc:'Repas déjeuner — 20 $'}]:[]),
-        ...(j.repas.din?[{prime:'RPDIN',desc:'Repas dîner — 23 $'}]:[]),
-        ...(j.repas.sou?[{prime:'RPSOU',desc:'Repas souper — 40 $'}]:[]),
-      ];
-      if(j.repas.peloi)items.push({prime:'PELOI',desc:"Prime d'éloignement — 1 par nuit couchée"});
-      // Même projet que dans le Excel (avant, la Révision montrait le projet de la 1re ligne)
-      items.forEach(ri=>{const {proj,surAdmin}=projetPrime(j,ri.prime);const tr=document.createElement('tr');tr.innerHTML=`<td>${j.key}</td><td>${ri.prime}</td><td>${proj}</td><td>${surAdmin?'73150':(PRIME_ACT_REV[ri.prime]||'—')}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>${ri.desc}</td>`;tb.appendChild(tr);});
-    }
+    // Primes de la journée: même calcul que le Excel (primesDuJour)
+    primesDuJour(j.key).forEach(ri=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${j.key}</td><td>${ri.prime}</td><td>${ri.proj}</td><td>${ri.surAdmin?'73150':(PRIME_ACT_REV[ri.prime]||'—')}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>${ri.desc}</td>`;tb.appendChild(tr);});
   });
   if(tl){const tr=document.createElement('tr');tr.innerHTML=`<td>${fmt(lundiSemaine())}</td><td>TELEC</td><td>${telRegion()}</td><td>87000</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>Remboursement cellulaire</td>`;tb.appendChild(tr);}
   document.getElementById('rth').textContent=totH.toFixed(2)+' h';
@@ -3082,37 +3075,24 @@ function construireClasseur(){
       }
     });
 
-    // Primes repas & éloignement
-    if(j.repas){
-      // Projet de rattachement: premier projet G#### de la journée/semaine,
-      // sinon le projet de la 1re ligne du jour (ex: PAIESHERBR pour formation avec déplacement)
-      // Projet de chantier de CETTE journee seulement (sans repli sur le reste de la semaine):
-      // une journee de bureau garde ses repas en ADMIN*, meme si le lundi etait sur un chantier.
-      // Projet de chaque prime: projetPrime() (premier chantier du jour, ou celui
-      // choisi par l'employé s'il y a plusieurs chantiers; ADMIN* au bureau)
-      const items=j.repas.jou?[{prime:'RPJOU',desc:'Prime repas journée complète'}]:[
-        ...(j.repas.dej?[{prime:'RPDEJ',desc:'Prime déjeuner — 20 $'}]:[]),
-        ...(j.repas.din?[{prime:'RPDIN',desc:'Prime dîner — 23 $'}]:[]),
-        ...(j.repas.sou?[{prime:'RPSOU',desc:'Prime souper — 40 $'}]:[]),
-      ];
-      if(j.repas.peloi)items.push({prime:'PELOI',desc:'Prime d’éloignement — 1 par nuit couchée (non applicable HQ)'});
-      items.forEach(ri=>{
-        const cfg=PRIME_CFG[ri.prime]||{act:'',grp:'L'};
-        const {proj,surAdmin}=projetPrime(j,ri.prime); // surAdmin: pas de projet G → bureau/formation
-        const r=new Array(26).fill('');
-        r[0]=toDate(j.key); r[1]=ci; r[2]=nu; r[3]=nc;
-        r[4]=ri.prime;
-        r[6]=proj;
-        // Sur projet admin (pas de G): activité 73150 Frais de repas (validé Maestro)
-        r[7]=surAdmin?'73150':cfg.act;
-        r[8]=cfg.grp;   // I Groupe (RPDEJ, RPDIN, RPSOU, RPJOU, L)
-        r[10]=metier;
-        r[18]='P';      // S Type de taux = P - Prime
-        r[19]=1;        // T Quantité = 1
-        r[24]=bo; r[25]=ri.desc;
-        rows.push(r);
-      });
-    }
+    // Primes repas & éloignement: une par prime cochée sur une ligne qui a des
+    // heures, sur le projet de SA ligne (projetPrimeLigne: chantier G#### +
+    // activité G91xx, ou ADMIN* de la région + 73150 pour PAIE*/FORMATION*).
+    primesDuJour(j.key).forEach(ri=>{
+      const cfg=PRIME_CFG[ri.prime]||{act:'',grp:'L'};
+      const r=new Array(26).fill('');
+      r[0]=toDate(j.key); r[1]=ci; r[2]=nu; r[3]=nc;
+      r[4]=ri.prime;
+      r[6]=ri.proj;
+      // Sur projet admin (pas de G): activité 73150 Frais de repas (validé Maestro)
+      r[7]=ri.surAdmin?'73150':cfg.act;
+      r[8]=cfg.grp;   // I Groupe (RPDEJ, RPDIN, RPSOU, L)
+      r[10]=metier;
+      r[18]='P';      // S Type de taux = P - Prime
+      r[19]=1;        // T Quantité = 1
+      r[24]=bo; r[25]=ri.desc;
+      rows.push(r);
+    });
   });
 
   // Télécommunication
@@ -3285,6 +3265,7 @@ function chargerSauvegarde(){
       });
     });
     const reparees=reparerSemaines();
+    migrerRepasJour(); // primes des versions précédentes (par journée) → sur les lignes
     if(reparees.length){
       const lib=wk=>{const[y,m,d]=wk.split('-').map(Number);const x=new Date(y,m-1,d);return x.getDate()+' '+MO[x.getMonth()]+' '+y;};
       setTimeout(()=>alert('Semaine(s) réparée(s) : '+reparees.map(lib).join(', ')+'.\n\nUne copie d’une autre semaine s’y était glissée (ancien bogue de date, corrigé). '
@@ -3351,6 +3332,8 @@ const sansDoublon=l=>{const v=new Set();return l.filter(p=>!v.has(p.code)&&v.add
 const LST={
   proj:    {catalogue:()=>projetsCatalogue(), defaut:()=>projParDefaut(), projets:true},
   act:     {catalogue:()=>CODES.map(c=>({code:c.act,lbl:c.label})), defaut:()=>CODES.map(c=>c.act), toujours:ACT_TOUJOURS},
+  // Activités dont les lignes affichent les boutons de perdiem (voir actPerdiem)
+  perdiem: {catalogue:()=>CODES.map(c=>({code:c.act,lbl:c.label})), defaut:()=>PERDIEM_DEFAUT.slice()},
   facProj: {catalogue:()=>sansDoublon([...(listes().perso||[]),...PROJETS_FIXES,...PROJETS_MAESTRO]), defaut:()=>PROJETS_FIXES.map(p=>p.code), projets:true},
   facPrime:{catalogue:()=>PRIMES_MAESTRO, defaut:()=>PRIMES_MAESTRO.map(p=>p.code)},
   facAct:  {catalogue:()=>ACTIVITES_DEP, defaut:()=>ACTIVITES_DEP.map(a=>a.code)},
@@ -3363,6 +3346,7 @@ function lstChoix(type){
 const LST_SECTIONS={
   proj:    {titre:'Projets affichés',               exemple:'PAIE, FORMATION, ADMIN', ajout:true},
   act:     {titre:"Types d'activité affichés",      exemple:'G1401, Entretien'},
+  perdiem: {titre:'Activités donnant droit au perdiem', exemple:'G1101, Transport'},
   facProj: {titre:'Projets affichés',               exemple:'ADMIN, ADMINMTL', ajout:true},
   facPrime:{titre:'Primes affichées',               exemple:'HOTEL, Repas, ESSEN'},
   facAct:  {titre:'Activités de dépense affichées', exemple:'73050, Hébergement'},
@@ -3372,7 +3356,7 @@ function lstConstruire(){
     const el=document.getElementById('lst-sec-'+t);if(!el||el.dataset.fait)return;
     const s=LST_SECTIONS[t];
     el.dataset.fait='1';
-    el.innerHTML=`<div class="lst-entete"${t==='act'||t==='facPrime'||t==='facAct'?' style="margin-top:20px;"':''}>
+    el.innerHTML=`<div class="lst-entete"${t==='act'||t==='perdiem'||t==='facPrime'||t==='facAct'?' style="margin-top:20px;"':''}>
         <div class="mnu-lbl" style="margin:0;">${s.titre} <span id="lst-${t}-nb" class="lst-nb"></span></div>
         <div class="lst-actions"><button onclick="lstTout('${t}',true)">Tout</button><button onclick="lstTout('${t}',false)">Aucun</button><button onclick="lstDefaut('${t}')">Par défaut</button></div>
       </div>
