@@ -118,6 +118,8 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
 .sauv-btns{display:flex;gap:10px;flex-wrap:wrap;}
 .sauv-btn{flex:1 1 200px;padding:14px 16px;font-size:14px;}
 .sauv-derniere{font-size:12px;color:var(--gris-mid);margin-top:10px;}
+/* Après un envoi (téléphone): proposer la sauvegarde */
+.apres-envoi{display:flex;flex-direction:column;gap:12px;background:var(--succes-lt);border-left:3px solid var(--succes);border-radius:3px;padding:14px 16px;margin-top:14px;font-size:13px;color:var(--texte);}
 /* Rappel de sauvegarde (étape Heures & Factures) */
 .rappel-sauv{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#FFF8E7;border-left:3px solid var(--accent);border-radius:3px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:#1B2A4A;}
 .rappel-sauv .btn{padding:8px 14px;}
@@ -825,6 +827,7 @@ body.dark .btnbal{background:var(--marine);}
           <span class="exp-txt"><span class="exp-lbl">Préparer le courriel pour la paie</span><span class="exp-sub">Excel des heures + PDF des factures + registre KM — archivés automatiquement</span></span>
         </button>
       </div>
+      <div id="apres-envoi"></div>
       <!-- Note adresses paie -->
       <div class="paie-note">
         <div class="paie-note-titre">Transmission des fichiers</div>
@@ -2839,6 +2842,7 @@ async function preparerCourrielWeb(){
 function buildRes(){
   const pr=gv('emp-prenom'),nm=gv('emp-nom'),nu=gv('emp-num'),tl=document.getElementById('ttog').checked;
   rSem();
+  majApresEnvoi();
   const nbJ=jours.filter(j=>aDesHeures(j.key)).length;
   // Primes cochées sur une journée sans heures: retirées de l'envoi, on le dit
   const ignorees=jours.filter(j=>!aDesHeures(j.key)&&j.repas&&(j.repas.dej||j.repas.din||j.repas.sou||j.repas.jou||j.repas.peloi)).map(j=>j.lbl);
@@ -3450,6 +3454,18 @@ function storeDepuisSauvegarde(doc){
   store[SAUV_KEY]=String(Date.now());
   return store;
 }
+// Téléphone: juste après un envoi, proposer de sauvegarder aussi les données.
+// Un bouton plutôt qu'une question: le menu Partager exige un toucher de
+// l'employé, une boîte confirm() ne suffit pas. Affiché tant que la dernière
+// sauvegarde est plus ancienne que le dernier envoi de la semaine affichée.
+function majApresEnvoi(){
+  const el=document.getElementById('apres-envoi');if(!el)return;
+  const de=dernierEnvoi();
+  const ts=+stGet(SAUV_KEY)||0;
+  el.innerHTML=(!IS_ELECTRON&&de&&ts<de.ts)
+    ?`<div class="apres-envoi"><div><strong>Courriel préparé.</strong> Sauvegardez aussi vos données : si Chrome est désinstallé ou si vous changez de téléphone, c'est ce fichier qui permet de tout retrouver.</div>
+       <button class="btn bpr sauv-btn" onclick="exporterDonnees()">Sauvegarder mes données</button></div>`:'';
+}
 async function exporterDonnees(){
   try{
     const doc=await construireSauvegarde();
@@ -3465,6 +3481,7 @@ async function exporterDonnees(){
     }
     stSet(SAUV_KEY,String(Date.now()));
     majDerniereSauvegarde();
+    majApresEnvoi();
   }catch(err){
     if(err&&err.name==='AbortError')return; // partage annulé
     alert('La sauvegarde n\'a pas pu être créée.');
