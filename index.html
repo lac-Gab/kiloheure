@@ -1688,14 +1688,20 @@ function optC(ci){return CODES.map((c,i)=>actAffichee(c,ci,i)?`<option value="${
 // les lignes dont l'activité donne droit au perdiem (Options > Listes); une
 // ligne qui a déjà une prime cochée la garde visible même si son activité change.
 // Chaque repas ne compte qu'une fois par journée: le cocher sur une ligne le
-// retire des autres lignes du même jour. Pas de bouton « Journée complète » :
-// déjeuner + dîner + souper sur un même projet deviennent RPJOU à l'envoi
-// (primesDuJour). Données: e.repas = {dej, din, sou, peloi}.
-const REPAS_CLES=['dej','din','sou','peloi'];
+// retire des autres lignes du même jour. « Journée complète » (RPJOU), comme
+// dans les versions précédentes: cocher déjeuner + dîner + souper sur une ligne
+// les décoche et allume « Journée complète » (togRepasLigne). Si les trois
+// repas sont sur des lignes différentes du même projet, primesDuJour les
+// regroupe aussi en RPJOU à l'envoi. Données: e.repas = {dej, din, sou, jou, peloi}.
+const REPAS_CLES=['dej','din','sou','jou','peloi'];
+const TROIS_REPAS=['dej','din','sou'];
+// Montant de la journée complète: déduit par addition (20 + 23 + 40), à confirmer avec la paie
+const MONT_JOU=83;
 const REPAS_INFO={
   dej:  {nom:'Déjeuner',    prime:'RPDEJ',mont:20,desc:'Prime déjeuner — 20 $',titre:'Si début de travail avant 6 h 30 — 20 $'},
   din:  {nom:'Dîner',       prime:'RPDIN',mont:23,desc:'Prime dîner — 23 $',titre:'23 $'},
   sou:  {nom:'Souper',      prime:'RPSOU',mont:40,desc:'Prime souper — 40 $',titre:'Si retour après 19 h — 40 $'},
+  jou:  {nom:'Journée complète',prime:'RPJOU',mont:MONT_JOU,desc:'Prime journée complète — '+MONT_JOU+' $',titre:'Déjeuner + dîner + souper — '+MONT_JOU+' $'},
   peloi:{nom:'Éloignement', prime:'PELOI',mont:0, desc:'Prime d’éloignement — 1 par nuit couchée (non applicable HQ)',titre:'PELOI — 1 par nuit couchée; non applicable pour les projets HQ'},
 };
 // Activités qui donnent droit au perdiem par défaut (modifiable dans Options > Listes)
@@ -1732,13 +1738,31 @@ function primesDuJour(key){
   });
   return out;
 }
-// Montant de la journée complète: déduit par addition (20 + 23 + 40), à confirmer avec la paie
-const MONT_JOU=83;
+// Retirer un repas d'une ligne: si elle avait la journée complète, elle garde
+// les deux autres repas (ex. retirer le dîner d'une journée = déjeuner + souper)
+function retirerRepas(r,cle){
+  if(r.jou&&TROIS_REPAS.includes(cle)){r.jou=false;TROIS_REPAS.forEach(c=>{r[c]=c!==cle;});}
+  else r[cle]=false;
+}
 function togRepasLigne(k,i,cle){
-  const e=(entr[k]||[])[i];if(!e)return;
-  e.repas={...(e.repas||{})};
-  const on=!e.repas[cle];e.repas[cle]=on;
-  if(on)(entr[k]||[]).forEach((x,n)=>{if(n!==i&&x.repas&&x.repas[cle])x.repas={...x.repas,[cle]:false};});
+  const rows=entr[k]||[],e=rows[i];if(!e)return;
+  const r={...(e.repas||{})};
+  // Ce que ce clic coche (pour le retirer des autres lignes du jour)
+  let coches=[];
+  if(cle==='peloi'){r.peloi=!r.peloi;if(r.peloi)coches=['peloi'];}
+  else if(cle==='jou'){
+    if(r.jou)r.jou=false;
+    else{r.jou=true;TROIS_REPAS.forEach(c=>{r[c]=false;});coches=[...TROIS_REPAS];}
+  }
+  else if(r.jou||r[cle])retirerRepas(r,cle);
+  else{r[cle]=true;coches=[cle];}
+  // Les trois repas sur la même ligne = journée complète (comme avant la 2.13)
+  if(TROIS_REPAS.every(c=>r[c])){r.jou=true;TROIS_REPAS.forEach(c=>{r[c]=false;});}
+  e.repas=r;
+  rows.forEach((x,n)=>{
+    if(n===i||!x.repas)return;
+    const xr={...x.repas};coches.forEach(c=>retirerRepas(xr,c));x.repas=xr;
+  });
   rRows(k);
 }
 function htmlPerdiem(k,i,e){
@@ -1751,16 +1775,16 @@ function htmlPerdiem(k,i,e){
 // Données des versions précédentes: primes cochées pour la journée (j.repas).
 // Chaque prime est déplacée sur une ligne du jour: celle du chantier choisi
 // (j.repasProj), sinon la première ligne de chantier, sinon la première ligne.
-// « Journée complète » devient déjeuner + dîner + souper (même total, 83 $).
+// « Journée complète » reste une journée complète sur la ligne.
 function migrerRepasJour(){
   let n=0;
   Object.values(sems).forEach(s=>(s.jours||[]).forEach(j=>{
     const r=j.repas;
     if(!r||!Object.values(r).some(Boolean)){delete j.repas;delete j.repasProj;return;}
     const lignes=((s.entr||{})[j.key]||[]).filter(e=>hCalc(e.deb,e.fin));
-    const cles=[...(r.jou?['dej','din','sou']:['dej','din','sou'].filter(c=>r[c])),...(r.peloi?['peloi']:[])];
+    const cles=[...(r.jou?['jou']:['dej','din','sou'].filter(c=>r[c])),...(r.peloi?['peloi']:[])];
     if(lignes.length)cles.forEach(c=>{
-      const voulu=j.repasProj&&(j.repasProj[c]||(r.jou&&c!=='peloi'?j.repasProj.jou:null));
+      const voulu=j.repasProj&&j.repasProj[c];
       const cible=(voulu&&lignes.find(e=>normProj(e.proj)===voulu))||lignes.find(e=>/^G\d/.test(normProj(e.proj)))||lignes[0];
       cible.repas={...(cible.repas||{}),[c]:true};n++;
     });
