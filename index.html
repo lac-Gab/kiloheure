@@ -116,6 +116,8 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
 .wnbtn:hover{background:var(--marine-lt);border-color:var(--marine-mid);}
 /* Options > Sauvegarde */
 .sauv-btns{display:flex;gap:10px;flex-wrap:wrap;}
+/* Ligne de 0 h (début = fin): avertissement, pas le vert des heures valides */
+.hcalc.hcalc-zero{color:var(--or)!important;}
 /* Textes propres à l'ordinateur ou au téléphone (body.web = téléphone) */
 .seul-tel{display:none;}
 body.web .seul-ordi{display:none;}
@@ -1022,7 +1024,7 @@ body.dark .btnbal{background:var(--marine);}
 </div>
 
 <footer style="text-align:center;padding:28px 20px 24px;font-size:12px;color:var(--gris-mid);letter-spacing:.3px;">
-  <strong style="color:var(--marine);">KiloHeure</strong> v2.13.0-bêta <span id="ftr-plateforme">Ordinateur</span> — Application créée et propulsée par <strong style="color:var(--marine);">Gabriel Lacroix</strong>
+  <strong style="color:var(--marine);">KiloHeure</strong> <span id="ftr-version"></span> <span id="ftr-plateforme">Ordinateur</span> — Application créée et propulsée par <strong style="color:var(--marine);">Gabriel Lacroix</strong>
   <span id="ftr-datadir" style="display:none;"> — <a href="#" onclick="window.kiloheureAPI.openDataDir();return false;" style="color:var(--marine);font-weight:700;">Ouvrir le dossier de données</a></span>
 </footer>
 
@@ -1258,6 +1260,7 @@ function partsMinuit(dateKey,deb,fin){
 // Texte affiche sous une ligne d'heures (signale la coupure a minuit)
 function texteCalc(dateKey,deb,fin){
   const h=hCalc(deb,fin);
+  if(deb&&fin&&deb===fin)return '0 h — le début et la fin sont pareils : cette ligne ne sera pas envoyée';
   if(!h)return '';
   const p=partsMinuit(dateKey,deb,fin);
   if(!p)return '= '+h.toFixed(2)+' h';
@@ -1504,7 +1507,10 @@ const hCalc=(a,b)=>{
   if(!a||!b)return null;
   const[ah,am]=a.split(':').map(Number),[bh,bm]=b.split(':').map(Number);
   let m=(bh*60+bm)-(ah*60+am);
-  if(m<=0)m+=1440;
+  // Début = fin: 0 h (erreur de saisie), pas 24 h. Avant la 2.13.2, une telle
+  // ligne partait à la paie comme un quart de 24 h coupé à minuit.
+  if(m===0)return null;
+  if(m<0)m+=1440;
   return+(m/60).toFixed(4);
 };
 // Convertir HH:MM en décimal Maestro (ex: 07:00 → 7.0, 07:15 → 7.25)
@@ -1941,7 +1947,7 @@ function clavierHeure(ev,k,i,champ,el){
 function majCalcLigne(k,i){
   const e=entr[k][i];
   const calc=document.getElementById('hcalc-'+k+'-'+i);
-  if(calc)calc.textContent=texteCalc(k,e.deb,e.fin);
+  if(calc){calc.textContent=texteCalc(k,e.deb,e.fin);calc.classList.toggle('hcalc-zero',!!e.deb&&e.deb===e.fin);}
   updTot(k);
 }
 // Ordre chronologique d'une journée, sur l'heure de début
@@ -2028,7 +2034,7 @@ function rRows(key){
       <div class="bqcell"><input type="checkbox" ${e.bq?'checked':''} onchange="upE('${key}',${i},'bq',this.checked);updTot('${key}')"><span class="bql">Banque</span></div>
       <input type="text" placeholder="Commentaire" value="${e.com}" oninput="upE('${key}',${i},'com',this.value)">
       <button class="btndel" onclick="delR('${key}',${i})">✕</button>
-      <div class="hcalc" id="hcalc-${key}-${i}">${texteCalc(key,e.deb,e.fin)}</div>
+      <div class="hcalc${e.deb&&e.deb===e.fin?' hcalc-zero':''}" id="hcalc-${key}-${i}">${texteCalc(key,e.deb,e.fin)}</div>
       ${htmlPerdiem(key,i,e)}`;
     row.querySelector('select').value=e.ci;
     c.appendChild(row);
@@ -4032,7 +4038,7 @@ function ouvrirSemaine(wk){
 }
 
 // ══ VÉRIFICATION DE MISE À JOUR ══════════════════════════════════════════════
-const APP_VERSION='2.13.1-beta';
+const APP_VERSION='2.14.0';
 const UPDATE_URL='https://lac-gab.github.io/kiloheure/version.json';
 const DOWNLOAD_URL='https://github.com/lac-Gab/kiloheure/releases/latest';
 function verifierMAJ(){
@@ -4062,6 +4068,9 @@ window.addEventListener('load',async()=>{
   await stInit();
   rkCharger();
   chargerTelRegion();
+  // Version affichée en pied de page: toujours APP_VERSION (elle était écrite
+  // en dur et restait à « 2.13.0-bêta » d'une version à l'autre)
+  {const fv=document.getElementById('ftr-version');if(fv)fv.textContent='v'+APP_VERSION.replace('-beta','-bêta');}
   if(IS_ELECTRON){const fd=document.getElementById('ftr-datadir');if(fd)fd.style.display='inline';}
   else{
     await chargerUrlsPieces();
