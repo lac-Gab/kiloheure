@@ -1272,6 +1272,24 @@ function listes(){
   return __listes;
 }
 function sauverListes(){stSet(LISTES_KEY,JSON.stringify(listes()));}
+// Activités ajoutées à la main (listes().actPerso = [{code,lbl}]), ex. les
+// activités des projets d'ingénierie. Elles sont ajoutées À LA FIN de CODES :
+// les lignes retiennent une position (ci), et les activités Maestro gardent
+// ainsi toujours la même. Une activité retirée reste dans CODES pour la séance
+// (les lignes qui l'utilisent s'affichent encore) et revient au besoin au
+// démarrage suivant par ciActivite().
+let CODES_BASE=0;
+function ajouterActiviteCodes(code,lbl){
+  let i=CODES.findIndex(c=>c.act===code);
+  if(i<0){CODES.push({label:lbl||code,act:code,grp:'L',prime:''});i=CODES.length-1;}
+  return i;
+}
+function chargerActivitesPerso(){
+  if(!CODES_BASE)CODES_BASE=CODES.length;
+  (listes().actPerso||[]).forEach(a=>ajouterActiviteCodes(a.code,a.lbl));
+}
+// Position d'une activité dans CODES, ajoutée si elle n'y est plus
+const ciActivite=act=>act?ajouterActiviteCodes(act):0;
 const projParDefaut=()=>PROJETS_MAESTRO.filter(p=>!/^G\d/.test(p.code)&&!/^\d/.test(p.code)).map(p=>p.code);
 // Tout ce qu'on peut choisir d'afficher: projets Maestro + projets ajoutés
 function projetsCatalogue(){
@@ -1283,7 +1301,11 @@ function projetsHeures(){
   const choix=new Set(listes().proj||projParDefaut());
   return projetsCatalogue().filter(p=>choix.has(p.code));
 }
-const actAffichee=(c,ci,i)=>{const a=listes().act;return !a||a.includes(c.act)||ACT_TOUJOURS.includes(c.act)||i===ci;};
+// Une activité ajoutée puis retirée reste dans CODES pour la séance, mais n'est
+// plus offerte (sauf sur la ligne qui l'utilise déjà)
+const actOfferte=(c,i)=>i<CODES_BASE||!CODES_BASE||(listes().actPerso||[]).some(a=>a.code===c.act);
+const actAffichee=(c,ci,i)=>{if(i===ci)return true;if(!actOfferte(c,i))return false;const a=listes().act;return !a||a.includes(c.act)||ACT_TOUJOURS.includes(c.act);};
+const activitesCatalogue=()=>CODES.filter(actOfferte).map(c=>({code:c.act,lbl:c.label}));
 function premierCiAffiche(){const i=CODES.findIndex((c,i)=>actAffichee(c,-1,i));return i<0?0:i;}
 function optsProjetsMaestro(val,libre){
   const liste=projetsHeures();
@@ -1666,8 +1688,9 @@ function optC(ci){return CODES.map((c,i)=>actAffichee(c,ci,i)?`<option value="${
 // les lignes dont l'activité donne droit au perdiem (Options > Listes); une
 // ligne qui a déjà une prime cochée la garde visible même si son activité change.
 // Chaque repas ne compte qu'une fois par journée: le cocher sur une ligne le
-// retire des autres lignes du même jour. La « Journée complète » (RPJOU) n'existe
-// plus: déjeuner + dîner + souper. Données: e.repas = {dej, din, sou, peloi}.
+// retire des autres lignes du même jour. Pas de bouton « Journée complète » :
+// déjeuner + dîner + souper sur un même projet deviennent RPJOU à l'envoi
+// (primesDuJour). Données: e.repas = {dej, din, sou, peloi}.
 const REPAS_CLES=['dej','din','sou','peloi'];
 const REPAS_INFO={
   dej:  {nom:'Déjeuner',    prime:'RPDEJ',mont:20,desc:'Prime déjeuner — 20 $',titre:'Si début de travail avant 6 h 30 — 20 $'},
@@ -1693,11 +1716,24 @@ function primesDuJour(key){
     if(!hCalc(e.deb,e.fin))return;
     REPAS_CLES.forEach(c=>{
       if(!(e.repas||{})[c])return;
-      out.push({prime:REPAS_INFO[c].prime,desc:REPAS_INFO[c].desc,...projetPrimeLigne(e)});
+      out.push({prime:REPAS_INFO[c].prime,desc:REPAS_INFO[c].desc,mont:REPAS_INFO[c].mont,...projetPrimeLigne(e)});
     });
+  });
+  // Déjeuner + dîner + souper sur le même projet = une seule prime « journée
+  // complète » (RPJOU), demandé par Gabriel. Si les trois repas sont sur des
+  // projets différents, ils restent séparés (chacun sur son chantier).
+  const TROIS=['RPDEJ','RPDIN','RPSOU'];
+  [...new Set(out.map(r=>r.proj))].forEach(p=>{
+    const sur=out.filter(r=>r.proj===p&&TROIS.includes(r.prime));
+    if(!TROIS.every(t=>sur.some(r=>r.prime===t)))return;
+    const pos=out.indexOf(sur[0]);
+    out.splice(pos,0,{prime:'RPJOU',desc:'Prime journée complète — '+MONT_JOU+' $',mont:MONT_JOU,proj:p,surAdmin:sur[0].surAdmin});
+    sur.forEach(r=>out.splice(out.indexOf(r),1));
   });
   return out;
 }
+// Montant de la journée complète: déduit par addition (20 + 23 + 40), à confirmer avec la paie
+const MONT_JOU=83;
 function togRepasLigne(k,i,cle){
   const e=(entr[k]||[])[i];if(!e)return;
   e.repas={...(e.repas||{})};
@@ -1867,14 +1903,16 @@ function trierLignes(rows){
 }
 const estTrie=rows=>rows.every((e,i)=>!i||String(rows[i-1].deb||'').localeCompare(String(e.deb||''))<=0);
 // Activités des primes de chantier (comme PRIME_CFG du Excel), pour la Révision
-const PRIME_ACT_REV={RPDEJ:'G9131',RPDIN:'G9132',RPSOU:'G9133',PELOI:'G9140'};
+const PRIME_ACT_REV={RPDEJ:'G9131',RPDIN:'G9132',RPSOU:'G9133',RPJOU:'G9133',PELOI:'G9140'};
 // Total perdiem de la journée: les primes cochées sur ses lignes qui ont des heures
 function updPerdiem(key){
   const el=document.getElementById('per-'+key); if(!el)return;
-  const pris={};
-  (entr[key]||[]).filter(e=>hCalc(e.deb,e.fin)).forEach(e=>REPAS_CLES.forEach(c=>{if((e.repas||{})[c])pris[c]=true;}));
-  const lignes=['dej','din','sou'].filter(c=>pris[c]).map(c=>REPAS_INFO[c].nom+' '+REPAS_INFO[c].mont+' $');
-  const total=['dej','din','sou'].filter(c=>pris[c]).reduce((s,c)=>s+REPAS_INFO[c].mont,0);
+  // Même calcul que le Excel (primesDuJour), journée complète comprise
+  const NOMS={RPDEJ:'Déjeuner',RPDIN:'Dîner',RPSOU:'Souper',RPJOU:'Journée complète'};
+  const primes=primesDuJour(key), repas=primes.filter(r=>NOMS[r.prime]);
+  const pris={peloi:primes.some(r=>r.prime==='PELOI')};
+  const lignes=repas.map(r=>NOMS[r.prime]+' '+r.mont+' $');
+  const total=repas.reduce((s,r)=>s+r.mont,0);
   if(!total&&!pris.peloi){ el.innerHTML=''; el.className=''; return; }
   el.className='jtot jtot-per';
   el.innerHTML=`<div class="jtot-left">
@@ -3219,6 +3257,7 @@ function reparerSemaines(){
 }
 function chargerSauvegarde(){
   let raw=null;
+  chargerActivitesPerso();
   try{
     raw=stGet(SAVE_KEY);if(!raw)return;
     const e=JSON.parse(raw);if(!e||!e.ts)return;
@@ -3255,10 +3294,13 @@ function chargerSauvegarde(){
         entr:e.entr||{},facts:e.facts||[],fid:e.fid||0
       };
     }
-    // Réparer les lignes où l'activité affichée (ci) ne correspond pas à l'activité exportée (act)
+    // Réparer les lignes où l'activité affichée (ci) ne correspond pas à l'activité exportée (act).
+    // Activités ajoutées par l'employé (ci >= CODES_BASE) : leur position dans
+    // CODES peut changer d'une séance à l'autre, c'est le code (act) qui fait foi.
     Object.values(sems).forEach(s=>{
       Object.values(s.entr||{}).forEach(rows=>{
         (rows||[]).forEach(e=>{
+          if(e.ci>=CODES_BASE){e.ci=ciActivite(e.act);return;}
           const cd=CODES[e.ci];
           if(cd&&e.act!==cd.act){e.act=cd.act;e.grp=cd.grp;e.prime=cd.prime||'';}
         });
@@ -3331,9 +3373,9 @@ const echapHtml=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 const sansDoublon=l=>{const v=new Set();return l.filter(p=>!v.has(p.code)&&v.add(p.code));};
 const LST={
   proj:    {catalogue:()=>projetsCatalogue(), defaut:()=>projParDefaut(), projets:true},
-  act:     {catalogue:()=>CODES.map(c=>({code:c.act,lbl:c.label})), defaut:()=>CODES.map(c=>c.act), toujours:ACT_TOUJOURS},
+  act:     {catalogue:activitesCatalogue, defaut:()=>activitesCatalogue().map(c=>c.code), toujours:ACT_TOUJOURS},
   // Activités dont les lignes affichent les boutons de perdiem (voir actPerdiem)
-  perdiem: {catalogue:()=>CODES.map(c=>({code:c.act,lbl:c.label})), defaut:()=>PERDIEM_DEFAUT.slice()},
+  perdiem: {catalogue:activitesCatalogue, defaut:()=>PERDIEM_DEFAUT.slice()},
   facProj: {catalogue:()=>sansDoublon([...(listes().perso||[]),...PROJETS_FIXES,...PROJETS_MAESTRO]), defaut:()=>PROJETS_FIXES.map(p=>p.code), projets:true},
   facPrime:{catalogue:()=>PRIMES_MAESTRO, defaut:()=>PRIMES_MAESTRO.map(p=>p.code)},
   facAct:  {catalogue:()=>ACTIVITES_DEP, defaut:()=>ACTIVITES_DEP.map(a=>a.code)},
@@ -3345,7 +3387,7 @@ function lstChoix(type){
 // Titres et recherches de chaque section (construites une seule fois)
 const LST_SECTIONS={
   proj:    {titre:'Projets affichés',               exemple:'PAIE, FORMATION, ADMIN', ajout:true},
-  act:     {titre:"Types d'activité affichés",      exemple:'G1401, Entretien'},
+  act:     {titre:"Types d'activité affichés",      exemple:'G1401, Entretien', ajout:true},
   perdiem: {titre:'Activités donnant droit au perdiem', exemple:'G1101, Transport'},
   facProj: {titre:'Projets affichés',               exemple:'ADMIN, ADMINMTL', ajout:true},
   facPrime:{titre:'Primes affichées',               exemple:'HOTEL, Repas, ESSEN'},
@@ -3362,7 +3404,11 @@ function lstConstruire(){
       </div>
       <input type="text" class="lst-filtre" id="lst-${t}-filtre" placeholder="Rechercher (ex. ${s.exemple})" oninput="lstRendre('${t}')">
       <div class="lst-liste" id="lst-${t}"></div>
-      ${s.ajout?`<div class="lst-ajout">
+      ${s.ajout&&t==='act'?`<div class="lst-ajout">
+        <input type="text" id="lst-act-ajout-code" placeholder="Code d'activité (ex. G3105)" maxlength="12">
+        <input type="text" id="lst-act-ajout-lbl" placeholder="Description (ex. Ingénierie)" maxlength="60">
+        <button class="btn bgh" onclick="lstAjouterActivite()">Ajouter</button>
+      </div>`:s.ajout?`<div class="lst-ajout">
         <input type="text" id="lst-${t}-ajout-code" placeholder="No projet (ex. G7298)" maxlength="20">
         <input type="text" id="lst-${t}-ajout-lbl" placeholder="Description (optionnel)" maxlength="60">
         <button class="btn bgh" onclick="lstAjouterProjet('${t}')">Ajouter</button>
@@ -3377,9 +3423,10 @@ function lstRendre(type){
   const filtre=(document.getElementById('lst-'+type+'-filtre').value||'').trim().toLowerCase();
   const choix=lstChoix(type);
   const perso=new Set((listes().perso||[]).map(p=>p.code));
+  const actPerso=new Set((listes().actPerso||[]).map(a=>a.code));
   const toujours=LST[type].toujours||[];
   const items=LST[type].catalogue().map(p=>({code:p.code,lbl:p.lbl,
-    perso:LST[type].projets&&perso.has(p.code),fixe:toujours.includes(p.code)}));
+    perso:LST[type].projets&&perso.has(p.code),actPerso:type==='act'&&actPerso.has(p.code),fixe:toujours.includes(p.code)}));
   const vus=items.filter(it=>!filtre||it.lbl.toLowerCase().includes(filtre)||it.code.toLowerCase().includes(filtre));
   const defil=el.scrollTop; // garder la position en cochant au milieu de la liste
   setTimeout(()=>{el.scrollTop=defil;},0);
@@ -3389,6 +3436,7 @@ function lstRendre(type){
       <span class="lst-t">${echapHtml(it.lbl)}</span>
       ${it.fixe?'<span class="lst-tag" title="Requis par la règle des projets PAIE / FORMATION">Toujours offert</span>':''}
       ${it.perso?`<span class="lst-tag">Ajouté</span><button class="lst-sup" title="Retirer ce projet ajouté (heures et factures)" data-code="${echapHtml(it.code)}" onclick="event.preventDefault();lstRetirerPerso(this.dataset.code)">×</button>`:''}
+      ${it.actPerso?`<span class="lst-tag">Ajoutée</span><button class="lst-sup" title="Retirer cette activité ajoutée" data-code="${echapHtml(it.code)}" onclick="event.preventDefault();lstRetirerActivite(this.dataset.code)">×</button>`:''}
     </label>`).join(''):'<div class="mnu-vide" style="padding:10px;">Aucun résultat.</div>';
   const nb=document.getElementById('lst-'+type+'-nb');
   if(nb)nb.textContent='('+items.filter(it=>choix.has(it.code)||it.fixe).length+' sur '+items.length+')';
@@ -3443,6 +3491,37 @@ function lstRetirerPerso(code){
   const officiel=c=>PROJETS_MAESTRO.some(p=>p.code===c)||PROJETS_FIXES.some(p=>p.code===c);
   ['proj','facProj'].forEach(t=>{if(L[t])L[t]=L[t].filter(c=>c!==code||officiel(c));});
   sauverListes();lstRendre('proj');lstRendre('facProj');
+  lstAppliquer();
+}
+// Activité ajoutée à la main: offerte dans les lignes d'heures (et cochable
+// dans « Activités donnant droit au perdiem »). Maestro valide le code à
+// l'import: l'application ne connaît pas la liste complète des activités.
+function lstAjouterActivite(){
+  const elC=document.getElementById('lst-act-ajout-code'),elL=document.getElementById('lst-act-ajout-lbl');
+  const code=String(elC.value||'').trim().toUpperCase();
+  if(!/^[A-Z]?\d{3,6}$/.test(code)){alert("Entrez un code d'activité valide (ex. G3105 ou 73000).");return;}
+  const desc=String(elL.value||'').trim();
+  const connu=CODES.find(c=>c.act===code);
+  const lbl=desc?code+' — '+desc:(connu?connu.label:code);
+  const L=listes();
+  if(!connu||(L.actPerso||[]).some(a=>a.code===code)){
+    L.actPerso=(L.actPerso||[]).filter(a=>a.code!==code);
+    L.actPerso.push({code,lbl});
+    const i=ajouterActiviteCodes(code,lbl);
+    if(i>=CODES_BASE)CODES[i].label=lbl;
+  }
+  if(L.act){const choix=new Set(L.act);choix.add(code);L.act=[...choix];}
+  sauverListes();
+  elC.value='';elL.value='';
+  document.getElementById('lst-act-filtre').value='';
+  lstRendre('act');lstRendre('perdiem');
+  lstAppliquer();
+}
+function lstRetirerActivite(code){
+  const L=listes();
+  L.actPerso=(L.actPerso||[]).filter(a=>a.code!==code);
+  ['act','perdiem'].forEach(t=>{if(L[t])L[t]=L[t].filter(c=>c!==code);});
+  sauverListes();lstRendre('act');lstRendre('perdiem');
   lstAppliquer();
 }
 // Options > Listes: onglet Heures / Factures
@@ -3591,7 +3670,11 @@ function fusionnerSauvegarde(localStore,doc,choix){
   try{
     const ll=JSON.parse(localStore[LISTES_KEY]||'{}'),lf=JSON.parse(doc.store[LISTES_KEY]||'{}');
     const perso=[...(ll.perso||[])];(lf.perso||[]).forEach(p=>{if(!perso.some(x=>x.code===p.code))perso.push(p);});
-    if(perso.length){ll.perso=perso;store[LISTES_KEY]=JSON.stringify(ll);}
+    // Activités ajoutées à la main: réunies de la même façon
+    const actPerso=[...(ll.actPerso||[])];(lf.actPerso||[]).forEach(a=>{if(!actPerso.some(x=>x.code===a.code))actPerso.push(a);});
+    if(perso.length)ll.perso=perso;
+    if(actPerso.length)ll.actPerso=actPerso;
+    if(perso.length||actPerso.length)store[LISTES_KEY]=JSON.stringify(ll);
   }catch(e){}
   // Registre KM manuel: trajets réunis, véhicule de cet appareil gardé
   try{
