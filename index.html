@@ -1787,7 +1787,11 @@ function togRepasLigne(k,i,cle){
 }
 function htmlPerdiem(k,i,e){
   if(!actPerdiem(e.act)&&!aRepas(e))return '';
-  return `<div class="eperdiem">${REPAS_CLES.map(c=>{
+  // Déjeuner, Dîner, Souper seulement; une fois les trois cochés, ils sont
+  // remplacés par un seul bouton « Journée complète » (le retirer réaffiche
+  // les trois repas, décochés).
+  const cles=(e.repas||{}).jou?['jou','peloi']:['dej','din','sou','peloi'];
+  return `<div class="eperdiem">${cles.map(c=>{
     const on=!!(e.repas||{})[c];
     return `<button type="button" class="pd${on?' on':''}${c==='peloi'?' pd-peloi':''}" aria-pressed="${on}" title="${REPAS_INFO[c].titre}" onclick="togRepasLigne('${k}',${i},'${c}')">${REPAS_INFO[c].nom}</button>`;
   }).join('')}</div>`;
