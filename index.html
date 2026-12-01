@@ -116,6 +116,10 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
 .wnbtn:hover{background:var(--marine-lt);border-color:var(--marine-mid);}
 /* Options > Sauvegarde */
 .sauv-btns{display:flex;gap:10px;flex-wrap:wrap;}
+/* Textes propres à l'ordinateur ou au téléphone (body.web = téléphone) */
+.seul-tel{display:none;}
+body.web .seul-ordi{display:none;}
+body.web .seul-tel{display:inline;}
 .sauv-btn{flex:1 1 200px;padding:14px 16px;font-size:14px;}
 .sauv-derniere{font-size:12px;color:var(--gris-mid);margin-top:10px;}
 /* Fenêtre de choix (restauration: fusionner ou remplacer) */
@@ -958,7 +962,20 @@ body.dark .btnbal{background:var(--marine);}
         </div>
       </div>
       <div class="mnu-sec" id="mnu-copies">
-        <div class="mnu-lbl">Sauvegarder mes données dans un fichier</div>
+        <div class="mnu-lbl">Changer d'appareil</div>
+        <div style="font-size:12px;color:var(--gris-mid);margin-bottom:12px;line-height:1.6;">
+          <span class="seul-ordi">Vos données (semaines, factures et photos, profil) partent par un courriel à vous-même.
+          Sur le téléphone, ouvrez la pièce jointe, puis « Recevoir de l'ordinateur ».
+          Pour l'inverse, glissez le fichier reçu du téléphone dans cette fenêtre.</span>
+          <span class="seul-tel">Vos données partent par le menu Partager : choisissez Outlook (ou Gmail) et envoyez-les à vous-même.
+          Sur l'ordinateur, glissez la pièce jointe dans la fenêtre KiloHeure.</span>
+          Ce qui est déjà sur l'appareil est gardé : on vous demande quoi faire seulement si une même semaine diffère.
+        </div>
+        <div class="sauv-btns">
+          <button class="btn bpr sauv-btn" onclick="envoyerVersTelephone()"><span class="seul-ordi">Envoyer à mon téléphone</span><span class="seul-tel">Envoyer à mon ordinateur</span></button>
+          <button class="btn bgh sauv-btn" onclick="document.getElementById('sauv-fichier').click()"><span class="seul-ordi">Recevoir un fichier</span><span class="seul-tel">Recevoir de l'ordinateur</span></button>
+        </div>
+        <div class="mnu-lbl" style="margin-top:22px;">Sauvegarder mes données dans un fichier</div>
         <div style="font-size:12px;color:var(--gris-mid);margin-bottom:12px;line-height:1.6;">
           Un seul fichier contient tout : profil, semaines, factures et leurs photos.
           Envoyez-le où vous voulez (OneDrive, courriel, Drive). Il se rouvre sur le téléphone ou sur l'ordinateur :
@@ -2423,6 +2440,7 @@ function deposerDansFactures(ev){
   const fichiers=ev.dataTransfer&&ev.dataTransfer.files;
   if(!fichiers||!fichiers.length)return;
   if(Array.from(fichiers).some(estAsar))return; // une version: gérée au niveau de la page
+  if(Array.from(fichiers).some(f=>/\.(json|kiloheure)$/i.test(f.name)))return; // données: gérées au niveau de la page
   const c=carteSous(ev);
   if(c){ajouterFichiers(Number(c.dataset.fid),fichiers);return;}
   addFact('prime');
@@ -3614,11 +3632,41 @@ function majApresEnvoi(){
     ?`<div class="apres-envoi"><div><strong>Courriel préparé.</strong> Sauvegardez aussi vos données : si Chrome est désinstallé ou si vous changez de téléphone, c'est ce fichier qui permet de tout retrouver.</div>
        <button class="btn bpr sauv-btn" onclick="exporterDonnees()">Sauvegarder mes données</button></div>`:'';
 }
+const nomSauvegarde=()=>`KiloHeure_sauvegarde_${(gv('emp-nom')||'KiloHeure').replace(/[^\wÀ-ÿ-]+/g,'_')}_${fmt(new Date())}.json`;
+// ── Changer d'appareil par courriel à soi-même (choix de Gabriel, déc. 2026) ──
+// Pas de serveur ni de compte: le fichier de sauvegarde voyage par courriel.
+// Ordinateur → téléphone: brouillon Outlook adressé à l'employé, fichier joint.
+// Téléphone → ordinateur: menu Partager (Outlook, Gmail…), puis le fichier est
+// glissé dans la fenêtre KiloHeure ou ouvert par « Recevoir un fichier ».
+// La réception fusionne toujours (Fusionner / Tout remplacer, importerDonnees).
+async function envoyerVersTelephone(){
+  if(!IS_ELECTRON)return envoyerVersOrdinateur();
+  try{
+    const contenu=JSON.stringify(await construireSauvegarde());
+    const mo=contenu.length/1048576;
+    if(mo>20&&!confirm(`Le fichier fait ${mo.toFixed(0)} Mo (surtout les photos des factures). Outlook pourrait refuser une pièce jointe de cette taille.\n\nPréparer le courriel quand même?`))return;
+    const corps=[
+      'Pour mettre ces données dans KiloHeure sur le téléphone :','',
+      '1. Sur le téléphone, ouvrez ce courriel et touchez la pièce jointe.',
+      '2. Enregistrez-la (iPhone : « Enregistrer dans Fichiers »; Android : Télécharger).',
+      '3. Ouvrez KiloHeure > Options > Changer d\'appareil > « Recevoir de l\'ordinateur », puis choisissez ce fichier.',
+      '4. Choisissez « Fusionner » pour garder aussi ce qui est déjà sur le téléphone.',
+    ].join('\n');
+    const r=await window.kiloheureAPI.transfertEnvoyer({nom:nomSauvegarde(),contenu,corps});
+    if(r.mode==='erreur')throw new Error(r.erreur);
+    stSet(SAUV_KEY,String(Date.now()));majDerniereSauvegarde();majApresEnvoi();
+    if(r.mode==='outlook')alert('Le courriel est prêt dans Outlook, adressé à vous-même avec vos données en pièce jointe.\n\nVérifiez l\'adresse, envoyez-le, puis suivez les étapes écrites dans le courriel sur votre téléphone.');
+    else alert('Outlook n\'a pas pu être ouvert. Le fichier est sélectionné dans le dossier qui vient de s\'ouvrir :\n\n'+r.chemin+'\n\nJoignez-le à un courriel pour vous-même.');
+  }catch(err){
+    alert('Le transfert n\'a pas pu être préparé.\n\n'+((err&&err.message)||''));
+  }
+}
+// Téléphone → ordinateur: même fichier, par le menu Partager du téléphone
+function envoyerVersOrdinateur(){return exporterDonnees();}
 async function exporterDonnees(){
   try{
     const doc=await construireSauvegarde();
-    const nm=(gv('emp-nom')||'KiloHeure').replace(/[^\wÀ-ÿ-]+/g,'_');
-    const nomF=`KiloHeure_sauvegarde_${nm}_${fmt(new Date())}.json`;
+    const nomF=nomSauvegarde();
     const fichier=new File([JSON.stringify(doc)],nomF,{type:'application/json'});
     if(!IS_ELECTRON&&navigator.canShare&&navigator.canShare({files:[fichier]})){
       // Téléphone: le menu Partager propose OneDrive, Drive, courriel, Fichiers…
@@ -4021,7 +4069,11 @@ window.addEventListener('load',async()=>{
   document.addEventListener('drop',ev=>{
     ev.preventDefault();
     document.body.classList.remove('depot-version');
-    installerVersionGlissee(ev.dataTransfer&&ev.dataTransfer.files);
+    const fs_=Array.from((ev.dataTransfer&&ev.dataTransfer.files)||[]);
+    // Fichier de données reçu du téléphone (pièce jointe glissée depuis Outlook)
+    const sauv=fs_.find(f=>/\.(json|kiloheure)$/i.test(f.name));
+    if(sauv&&!fs_.some(estAsar)){importerDonnees(sauv);return;}
+    installerVersionGlissee(fs_);
   });
   // Bannière « Nouvelle version » : ordinateur seulement. version.json (à la
   // racine du site) annonce la version ORDINATEUR stable aux postes installés;
