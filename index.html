@@ -741,7 +741,7 @@ body.dark .btnbal{background:var(--marine);}
        la semaine se choisit ici, avec le calendrier, et ses 7 jours s'affichent. -->
   <div class="sstep" id="step3">
     <div class="card">
-      <div class="chd"><div><div class="ct">Heures & Factures</div><div class="cs">Cliquez sur la semaine pour ouvrir le calendrier. Les dimanches sont automatiquement en taux Double; une journée sans heures n'est pas envoyée à la paie.</div></div></div>
+      <div class="chd"><div><div class="ct">Heures & Factures</div><div class="cs">Cliquez sur la semaine pour ouvrir le calendrier. Les samedis et dimanches sont automatiquement en taux Double; une journée sans heures n'est pas envoyée à la paie.</div></div></div>
       <div class="wnav">
         <button class="wnbtn" onclick="naviguerSemaine(-1)">◀ Précédente</button>
         <button class="sem-btn" id="wlbl" onclick="ouvrirCalendrier(this)" title="Choisir une semaine dans le calendrier"></button>
@@ -1558,7 +1558,7 @@ function assurerSemaine(){
     const d=new Date(dim);d.setDate(dim.getDate()+i);
     const key=fmt(d),dw=d.getDay();
     if(!jours.find(j=>j.key===key)){
-      jours.push({key,date:new Date(d),lbl:JF[dw]+' '+d.getDate()+' '+MO[d.getMonth()],isDim:dw===0,isSam:dw===6,repas:{dej:false,din:false,sou:false,jou:false}});
+      jours.push({key,date:new Date(d),lbl:JF[dw]+' '+d.getDate()+' '+MO[d.getMonth()],isDim:dw===0,isSam:dw===6});
     }
   }
   jours.sort((a,b)=>a.date-b.date);
@@ -1711,6 +1711,9 @@ function optC(ci){return CODES.map((c,i)=>actAffichee(c,ci,i)?`<option value="${
 // repas sont sur des lignes différentes du même projet, primesDuJour les
 // regroupe aussi en RPJOU à l'envoi. Données: e.repas = {dej, din, sou, jou, peloi}.
 const REPAS_CLES=['dej','din','sou','jou','peloi'];
+// Samedi et dimanche: taux Double par défaut (demande de Gabriel, déc. 2026;
+// samedi « comme le dimanche »). La paie ajuste au besoin, comme pour le dimanche.
+const jourDouble=j=>!!(j&&(j.isDim||j.isSam));
 const TROIS_REPAS=['dej','din','sou'];
 // Montant de la journée complète: déduit par addition (20 + 23 + 40), à confirmer avec la paie
 const MONT_JOU=83;
@@ -1816,12 +1819,12 @@ function buildH(){
     if(!entr[j.key])entr[j.key]=[]; // journee vide: l'employe ajoute ses lignes lui-meme
     const sec=document.createElement('div');sec.className='jsec';
     sec.innerHTML=`
-      <div class="jshd${j.isDim?' idim':j.isSam?' isam':''}">
+      <div class="jshd${jourDouble(j)?' idim':''}">
         <span class="jsdate">${j.lbl}</span>
-        ${j.isDim?'<span class="bpill pdbl">Dimanche — Taux Double</span>':j.isSam?'<span class="bpill psam">Samedi — Taux supplémentaire</span>':''}
-        <button class="btnbal" onclick="balanceJour('${j.key}')" title="${j.isDim?'Remettre la journée en ordre, tout en taux Double (dimanche)':'Répartir automatiquement : 8 h en Simple, le surplus en Demi'}">⚖ Balancer</button>
+        ${jourDouble(j)?`<span class="bpill pdbl">${j.isSam?'Samedi':'Dimanche'} — Taux Double</span>`:''}
+        <button class="btnbal" onclick="balanceJour('${j.key}')" title="${jourDouble(j)?'Remettre la journée en ordre, tout en taux Double ('+(j.isSam?'samedi':'dimanche')+')':'Répartir automatiquement : 8 h en Simple, le surplus en Demi'}">⚖ Balancer</button>
       </div>
-      ${j.isDim?'<div class="astrip adbl">Taux Double appliqué automatiquement. Modifiez si nécessaire.</div>':''}
+      ${jourDouble(j)?'<div class="astrip adbl">Taux Double appliqué automatiquement. Modifiez si nécessaire.</div>':''}
       <div class="rhdr" id="rhdr-${j.key}" style="display:${(entr[j.key]||[]).length?'grid':'none'}">
         <span style="text-align:left">Type d'activité</span><span>No projet</span>
         <span>Début</span><span>Fin</span><span>Taux</span><span>Banque</span>
@@ -2088,7 +2091,7 @@ function addR(key){
   // Reprendre l'activité de la ligne précédente (comme le projet)
   const ci=last&&CODES[last.ci]?last.ci:premierCiAffiche();
   const cd=CODES[ci];
-  entr[key].push({ci,proj:last?last.proj:'',act:cd.act,prime:cd.prime||'',grp:cd.grp,taux:j.isDim?'Double':'Simple',deb,fin,bq:false,com:'',repas:{}});
+  entr[key].push({ci,proj:last?last.proj:'',act:cd.act,prime:cd.prime||'',grp:cd.grp,taux:jourDouble(j)?'Double':'Simple',deb,fin,bq:false,com:'',repas:{}});
   rRows(key);
 }
 function delR(k,i){entr[k].splice(i,1);rRows(k);updTot(k);}
@@ -2100,9 +2103,9 @@ function balanceJour(key){
   // Les 8 h se comptent dans l'ordre de la journée: trier AVANT de cumuler,
   // sinon la coupure Simple/Demi tombe sur la mauvaise ligne.
   const rows=trierLignes(entr[key]||[]);
-  // Dimanche: tout est payé en Double, il n'y a pas de barre des 8 h.
+  // Samedi et dimanche: tout est payé en Double, il n'y a pas de barre des 8 h.
   // Balancer remet la journée en ordre et en Double (lignes en banque intouchées).
-  if(j.isDim){
+  if(jourDouble(j)){
     rows.forEach(e=>{ if(!e.bq)e.taux='Double'; });
     rRows(key);
     return;
