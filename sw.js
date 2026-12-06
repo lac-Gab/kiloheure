@@ -1,6 +1,7 @@
-// KiloHeure — service worker (généré par scripts/construire-mobile.ps1, ne pas modifier à la main)
-// Version 2.15.0-beta : changer de version renouvelle toute la copie hors ligne.
-const CACHE = 'kiloheure-2.15.0-beta';
+// KiloHeure — service worker, canal stable (généré par scripts/construire-mobile.ps1, ne pas modifier à la main)
+// Version 2.14.0 : changer de version renouvelle toute la copie hors ligne.
+// Préfixe « kiloheure- » : chaque canal n'efface que ses propres copies.
+const CACHE = 'kiloheure-2.14.0';
 const FICHIERS = [
   './',
   './index.html',

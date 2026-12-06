@@ -116,25 +116,6 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
 .wnbtn:hover{background:var(--marine-lt);border-color:var(--marine-mid);}
 /* Options > Sauvegarde */
 .sauv-btns{display:flex;gap:10px;flex-wrap:wrap;}
-/* Carte de dépense: codes Maestro déduits du type (grille de Karl) */
-/* Commentaire + bouton voiture (km de la ligne) dans la même case */
-.saisie-opt{margin-bottom:12px;font-size:13px;}
-.saisie-opt label{display:block;margin:5px 0;cursor:pointer;}
-.saisie-titre{font-weight:700;margin-bottom:4px;}
-.saisie-apercu{font-size:12px;color:var(--gris-mid);background:var(--gris-bg);border-radius:4px;padding:8px 10px;line-height:1.8;}
-.comcell{display:flex;gap:6px;align-items:center;min-width:0;}
-.comcell input{flex:1;min-width:0;}
-.btn-km{flex:none;border:1.5px solid var(--gris-brd);background:var(--card-bg);color:var(--texte);border-radius:5px;padding:6px 8px;font-size:14px;cursor:pointer;white-space:nowrap;opacity:.65;}
-.btn-km:hover{opacity:1;border-color:var(--marine);}
-.btn-km.on{opacity:1;background:var(--marine);color:#fff;border-color:var(--marine);font-size:12px;font-weight:700;}
-.dep-codes{margin-top:6px;font-size:12px;color:var(--gris-mid);}
-.dep-codes b{color:var(--marine);}
-.dep-manque{color:var(--or);font-weight:700;}
-/* Carte « Autre » : hors fichier Maestro, justification obligatoire */
-.dep-autre{margin-top:8px;padding:8px 12px;border-radius:4px;background:#FFF3B0;color:#5c4a00;font-size:12px;border-left:4px solid #E8A020;}
-body.dark .dep-autre{background:#4a3f12;color:#ffe9a6;}
-input.champ-requis{border-color:var(--or)!important;background:#FFF8E1;}
-body.dark input.champ-requis{background:#3a3110;}
 /* Ligne de 0 h (début = fin): avertissement, pas le vert des heures valides */
 .hcalc.hcalc-zero{color:var(--or)!important;}
 /* Textes propres à l'ordinateur ou au téléphone (body.web = téléphone) */
@@ -930,22 +911,6 @@ body.dark .btnbal{background:var(--marine);}
           <button class="btn bgh" onclick="fermerMenu();go(1)">Modifier mon profil</button>
           <button class="btn bdanger" onclick="effacerProfil()">Effacer le profil</button>
         </div>
-        <div class="mnu-lbl" style="margin-top:22px;">Saisie des heures</div>
-        <div style="font-size:12px;color:var(--gris-mid);margin-bottom:10px;line-height:1.6;">
-          Comment KiloHeure lit une heure tapée au clavier dans les champs Début et Fin.
-        </div>
-        <div class="saisie-opt">
-          <div class="saisie-titre">Un point ou une virgule (ex. <code>9.3</code>, <code>9,25</code>) veut dire :</div>
-          <label><input type="radio" name="saisie-point" value="hm" onchange="setSaisie('point',this.value)"> heures et minutes — <code>9.3</code> = 9 h 30, <code>9.25</code> = 9 h 25, <code>9.03</code> = 9 h 03</label>
-          <label><input type="radio" name="saisie-point" value="dec" onchange="setSaisie('point',this.value)"> heures décimales — <code>9.5</code> = 9 h 30, <code>9.25</code> = 9 h 15, <code>9.3</code> = 9 h 18</label>
-        </div>
-        <div class="saisie-opt">
-          <div class="saisie-titre">Arrondir l'heure :</div>
-          <label><input type="radio" name="saisie-arrondi" value="15" onchange="setSaisie('arrondi',this.value)"> au quart d'heure le plus proche (recommandé)</label>
-          <label><input type="radio" name="saisie-arrondi" value="5" onchange="setSaisie('arrondi',this.value)"> aux 5 minutes</label>
-          <label><input type="radio" name="saisie-arrondi" value="1" onchange="setSaisie('arrondi',this.value)"> pas d'arrondi (minute exacte)</label>
-        </div>
-        <div id="saisie-apercu" class="saisie-apercu"></div>
       </div>
       <div class="mnu-sec" id="mnu-hheures">
         <div class="mnu-lbl">Semaines enregistrées</div>
@@ -1334,40 +1299,17 @@ function sauverListes(){stSet(LISTES_KEY,JSON.stringify(listes()));}
 // (les lignes qui l'utilisent s'affichent encore) et revient au besoin au
 // démarrage suivant par ciActivite().
 let CODES_BASE=0;
-// Un même code peut avoir plusieurs descriptions selon le type de projet
-// (ex. G1403 = « Analyse d'huile » en entretien, « Étude court-circuit » en
-// ingénierie) : avec une description, on cherche le couple code + description
-// (alias), sinon le code seul. Maestro ne reçoit que le code.
 function ajouterActiviteCodes(code,lbl){
-  let i=lbl?CODES.findIndex(c=>c.act===code&&c.label===lbl):CODES.findIndex(c=>c.act===code);
+  let i=CODES.findIndex(c=>c.act===code);
   if(i<0){CODES.push({label:lbl||code,act:code,grp:'L',prime:''});i=CODES.length-1;}
   return i;
 }
 function chargerActivitesPerso(){
   if(!CODES_BASE)CODES_BASE=CODES.length;
   (listes().actPerso||[]).forEach(a=>ajouterActiviteCodes(a.code,a.lbl));
-  // Codes connus seulement par un projet (ex. G1409 « Jeux de barres » sur G7274)
-  Object.values(listes().actProj||{}).forEach(m=>Object.keys(m||{}).forEach(ajouterCodeParProjet));
 }
-// ── Descriptions par projet (vu dans Maestro le 5 déc 2026) ──
-// Dans Maestro, chaque projet a SA liste d'activités : G1403 = « Disjoncteur »
-// sur G7274, « Ingénierie » sur G7361, « Analyse d'huile » en entretien.
-// listes().actProj = { G7361: { G1403:'Ingénierie', … } }. Sur un projet décrit,
-// la ligne d'heures affiche cette description; ailleurs, celle de la liste.
-// Seul le libellé change : Maestro reçoit toujours le code.
-const normProjDesc=p=>normProj(String(p||'').trim().toUpperCase());
-function descsProjet(proj){const p=normProjDesc(proj);return (p&&(listes().actProj||{})[p])||null;}
-// Un code absent de la liste générale n'est offert que sur les projets qui le décrivent
-function ajouterCodeParProjet(code){
-  if(!CODES.some(c=>c.act===code))CODES.push({label:code+' — selon le projet',act:code,grp:'L',prime:'',parProjet:true});
-}
-// Position d'une activité dans CODES (code + description retenue sur la ligne),
-// ajoutée si elle n'y est plus
-const ciActivite=(act,lbl)=>{
-  if(!act)return 0;
-  if(lbl){const i=CODES.findIndex(c=>c.act===act&&c.label===lbl);if(i>=0)return i;return ajouterActiviteCodes(act,lbl);}
-  return ajouterActiviteCodes(act);
-};
+// Position d'une activité dans CODES, ajoutée si elle n'y est plus
+const ciActivite=act=>act?ajouterActiviteCodes(act):0;
 const projParDefaut=()=>PROJETS_MAESTRO.filter(p=>!/^G\d/.test(p.code)&&!/^\d/.test(p.code)).map(p=>p.code);
 // Tout ce qu'on peut choisir d'afficher: projets Maestro + projets ajoutés
 function projetsCatalogue(){
@@ -1381,8 +1323,7 @@ function projetsHeures(){
 }
 // Une activité ajoutée puis retirée reste dans CODES pour la séance, mais n'est
 // plus offerte (sauf sur la ligne qui l'utilise déjà)
-const actOfferte=(c,i)=>i<CODES_BASE||!CODES_BASE||(listes().actPerso||[]).some(a=>a.code===c.act&&a.lbl===c.label)
-  ||(c.parProjet&&Object.values(listes().actProj||{}).some(m=>m&&m[c.act]));
+const actOfferte=(c,i)=>i<CODES_BASE||!CODES_BASE||(listes().actPerso||[]).some(a=>a.code===c.act);
 const actAffichee=(c,ci,i)=>{if(i===ci)return true;if(!actOfferte(c,i))return false;const a=listes().act;return !a||a.includes(c.act)||ACT_TOUJOURS.includes(c.act);};
 const activitesCatalogue=()=>CODES.filter(actOfferte).map(c=>({code:c.act,lbl:c.label}));
 function premierCiAffiche(){const i=CODES.findIndex((c,i)=>actAffichee(c,-1,i));return i<0?0:i;}
@@ -1506,115 +1447,6 @@ const ACT_PAR_PRIME={
   LOCAT:'72000',PLAN:'89100',INFOR:'89050',STAT:'73200',
   TRANS:'61000',TRANF:'61000',TRANZ:'61000',
 };
-
-// ── Grille des dépenses (Karl-Andrew Francoeur, comptabilité, Teams 2 déc 2026)
-// Le même type de dépense change d'activité selon qu'il est porté à un PROJET
-// (G####) ou à l'ADMIN de la région. La carte de dépense demande ce type; la
-// prime, l'activité, le groupe et le côté du projet en découlent. Karl entrait
-// déjà ces lignes à la main dans Maestro à partir du PDF (vérifié pour tout
-// novembre 2026); depuis la 2.15, elles partent dans le Excel (exporterFactures).
-//  - Projet : toujours G9121 (hôtel) et G8101 groupe M (tout autre achat, y
-//    compris l'essence propre au projet : génératrice, outils).
-//  - Essence : toujours sur ADMIN (les clients sont facturés au km).
-//  - 77250 = atelier, 77750 = outils perso / bottes (deux choses différentes).
-// Groupes de l'atelier et des outils : non précisés par Karl; on suit la règle
-// de toutes les autres primes (groupe = code de prime). À valider par import.
-const DEP_TYPES={
-  hotelProj: {cote:'proj', lbl:'Hôtel — travail sur le chantier',               prime:'HOTEL', act:'G9121', grp:'HOTEL', court:'Hôtel'},
-  achatProj: {cote:'proj', lbl:'Achat pour le projet (matériel, essence de génératrice…)', prime:'ACHJB', act:'G8101', grp:'M', court:'Achat projet'},
-  hotelAdmin:{cote:'admin',lbl:'Hôtel (travail admin hors région, formation)',   prime:'HOTEL', act:'73050', grp:'HOTEL', court:'Hôtel'},
-  essence:   {cote:'admin',lbl:'Essence',                                        prime:'ESSEN', act:'73000', grp:'ESSEN', court:'Essence'},
-  auto:      {cote:'admin',lbl:'Dépense auto (balai à neige, lave-vitre…)',      prime:'AUTO',  act:'75000', grp:'AUTO',  court:'Dépense auto'},
-  atelier:   {cote:'admin',lbl:'Atelier (canisse de gaz, rack, meuble…)',        prime:'ATELI', act:'77250', grp:'ATELI', court:'Atelier'},
-  outils:    {cote:'admin',lbl:'Outils perso / bottes de sécurité',              prime:'OUTIL', act:'77750', grp:'OUTIL', court:'Outils'},
-  bureau:    {cote:'admin',lbl:'Frais de bureau',                                prime:'BURO',  act:'89000', grp:'BURO',  court:'Frais de bureau'},
-};
-const estProjetG=p=>/^G\d/.test(normProj(p||''));
-const estProjetAdmin=p=>/^ADM/.test(String(p||'').toUpperCase());
-// ADMIN de la région de l'employé (même réglage que le cellulaire)
-const adminRegion=()=>telRegion();
-// Premier chantier G#### de la journée, sinon de la semaine
-function chantierPour(dateKey){
-  const g=rows=>(rows||[]).map(e=>normProj(e.proj)).find(p=>/^G\d/.test(p));
-  return g(entr[dateKey])||jours.map(j=>g(entr[j.key])).find(Boolean)||'';
-}
-// Type d'une carte des versions précédentes (sans f.cat), deviné de sa prime
-// et de son activité. 'autre' = prime et activité choisies à la main.
-function devinerCatDep(f){
-  const p=String(f.prime||'').toUpperCase(),a=String(f.act||'');
-  const proj=estProjetG(f.proj);
-  // La prime dit ce qui a été acheté : elle passe avant l'activité (une vieille
-  // carte OUTIL pouvait porter 77250, l'ancienne valeur de PRIME_CFG).
-  if(/^HOTE/.test(p))return proj?'hotelProj':'hotelAdmin';
-  if(/^(ESSE|DIES)/.test(p))return 'essence';
-  if(/^ACHJ/.test(p))return 'achatProj';
-  if(/^AUTO/.test(p))return 'auto';
-  if(/^ATEL/.test(p))return 'atelier';
-  if(/^OUTI/.test(p))return 'outils';
-  if(/^BURO/.test(p))return 'bureau';
-  if(p)return 'autre';
-  if(a==='73050'||a==='G9121')return proj?'hotelProj':'hotelAdmin';
-  if(a==='73000')return 'essence';
-  if(a==='G8101'||(a==='60000'&&proj))return 'achatProj';
-  if(a==='75000')return 'auto';
-  if(a==='77250')return 'atelier';
-  if(a==='77750')return 'outils';
-  if(a==='89000')return 'bureau';
-  return 'autre';
-}
-// Remet prime, activité et côté du projet d'accord avec le type de la carte
-function appliquerCatDep(f){
-  const t=DEP_TYPES[f.cat];if(!t)return;
-  f.prime=t.prime;f.act=t.act;f._primeAutre=false;f._actAutre=false;
-  if(t.cote==='admin'&&!estProjetAdmin(f.proj))f.proj=adminRegion();
-  if(t.cote==='proj'&&!estProjetG(f.proj))f.proj=chantierPour(f.date);
-}
-function normaliserFacture(f){
-  if(f.isKm)return;
-  if(f.cat===undefined){f.cat=devinerCatDep(f);appliquerCatDep(f);}
-}
-// Commentaire Maestro, au format que Karl utilisait : « Petro-Canada - Essence - #593575 »
-function commentaireFacture(f){
-  const t=DEP_TYPES[f.cat];
-  return [String(f.four||'').trim(),String(f.desc||'').trim()||(t?t.court:''),f.noF?'#'+String(f.noF).trim():'']
-    .filter(Boolean).join(' - ');
-}
-function optsCatDep(val){
-  const o=k=>`<option value="${k}"${val===k?' selected':''}>${DEP_TYPES[k].lbl}</option>`;
-  const ks=c=>Object.keys(DEP_TYPES).filter(k=>DEP_TYPES[k].cote===c).map(o).join('');
-  return `<option value=""${!val?' selected':''}>— Choisir le type de dépense —</option>
-    <optgroup label="Sur un projet (G####)">${ks('proj')}</optgroup>
-    <optgroup label="Sur l'ADMIN de la région">${ks('admin')}</optgroup>
-    <optgroup label="Autre"><option value="autre"${val==='autre'?' selected':''}>Autre — hors grille, traité à la main (justification obligatoire)</option></optgroup>`;
-}
-// Cartes « Autre » (idée de Gabriel, 2 déc 2026) : une dépense hors de la
-// grille de Karl ne va PAS dans le fichier Maestro (KiloHeure ne connaît pas
-// son groupe : ESSEZ a été refusé à l'import test). L'employé doit la
-// justifier; elle part seulement dans le PDF, surlignée en jaune, et la
-// comptabilité la traite à la main comme avant.
-const estAutre=f=>!f.isKm&&f.cat==='autre';
-// Factures qui vont dans le Excel (types de la grille, avec un montant)
-function factsMaestro(){
-  return facts.filter(f=>{if(f.isKm||!parseFloat(f.mont))return false;normaliserFacture(f);return f.cat!=='autre';});
-}
-// Factures « Autre » avec un montant : PDF seulement
-function factsAutres(){
-  return facts.filter(f=>{if(f.isKm||!parseFloat(f.mont))return false;normaliserFacture(f);return f.cat==='autre';});
-}
-// Phrase du courriel à la paie : les dépenses sont déjà dans le fichier Maestro
-function ligneFactures(){
-  const l=factsMaestro(),a=factsAutres();
-  if(!l.length&&!a.length)return '';
-  const somme=x=>x.reduce((s,f)=>s+(parseFloat(f.mont)||0),0).toFixed(2);
-  let t='';
-  if(l.length)t+=`\n\nDépenses : ${l.length} facture(s), total ${somme(l)} $. Elles sont incluses dans le fichier Maestro en lignes de prime (date du reçu, montant, fournisseur et no de facture en commentaire); le PDF joint contient les pièces justificatives pour vérification.`;
-  if(a.length)t+=`\n\n${a.length} dépense(s) « Autre » (total ${somme(a)} $) ne sont PAS dans le fichier Maestro : elles sont surlignées en jaune dans le PDF, avec leur justification, pour être traitées à la main.`;
-  return t;
-}
-function choisirCatDep(id,val){
-  const f=facts.find(x=>x.id===id);if(!f)return;
-  f.cat=val;appliquerCatDep(f);rFacts();
-}
 
 // ── État global ───────────────────────────────────────────────────────────────
 let stp=1,offS=0,jours=[],entr={},facts=[],fid=0;
@@ -1870,29 +1702,7 @@ function ouvrirCalendrier(ancre){
 
 // ── Step 3 — Heures ───────────────────────────────────────────────────────────
 // ci: activité déjà choisie sur la ligne (gardée même si masquée dans Options)
-// proj: projet de la ligne. S'il a ses propres descriptions (Options > Listes),
-// chaque code décrit n'apparaît qu'une fois, avec la description du projet.
-function optC(ci,proj){
-  const d=descsProjet(proj);
-  const garde={}; // position retenue pour chaque code décrit (celle de la ligne d'abord)
-  if(d)CODES.forEach((c,i)=>{if(d[c.act]&&actAffichee(c,ci,i)&&(garde[c.act]===undefined||i===ci))garde[c.act]=i;});
-  return CODES.map((c,i)=>{
-    if(!actAffichee(c,ci,i))return '';
-    if(d&&d[c.act])return garde[c.act]===i?`<option value="${i}">${echapHtml(c.act+' — '+d[c.act])}</option>`:'';
-    if(c.parProjet&&i!==ci)return ''; // code propre à un autre projet
-    return `<option value="${i}">${c.label}</option>`;
-  }).join('');
-}
-// Le projet de la ligne a changé : reconstruire le menu d'activités si l'ancien
-// ou le nouveau projet a ses propres descriptions.
-function rafraichirActProjet(key,i){
-  const e=entr[key]&&entr[key][i];if(!e)return;
-  const row=document.querySelectorAll('#rows-'+key.replace(/([:.])/g,'\\$1')+' .erow')[i];
-  const sel=row&&row.querySelector('select[data-actproj]');
-  const avant=sel?sel.dataset.actproj:'';
-  if(normProjDesc(avant)===normProjDesc(e.proj))return;
-  if(descsProjet(avant)||descsProjet(e.proj))rRows(key);
-}
+function optC(ci){return CODES.map((c,i)=>actAffichee(c,ci,i)?`<option value="${i}">${c.label}</option>`:'').join('');}
 
 // ══ PERDIEM SUR LES LIGNES D'HEURES (2.13) ══════════════════════════════════
 // Les primes repas et d'éloignement se cochent sur la ligne d'heures, et non
@@ -2052,51 +1862,16 @@ function champHeure(k,i,champ,val){
 }
 // Retourne "HH:MM" arrondi au quart d'heure le plus proche (00, 15, 30, 45),
 // ou null si la saisie n'est pas une heure valide. 7:52 → 07:45, 7:53 → 08:00.
-// Réglages de saisie des heures (Options > Utilisateur, demande de Gabriel) :
-//  point  : 'hm'  → le point/la virgule sépare heures et minutes (9.3 = 9 h 30,
-//                   un seul chiffre après le séparateur = dizaines de minutes)
-//           'dec' → heures décimales (9.5 = 9 h 30, 9.25 = 9 h 15)
-//  arrondi: 15 (quart d'heure, défaut), 5 ou 1 minute(s)
-const SAISIE_KEY='kiloheure_saisie_heures';
-function reglagesSaisie(){
-  let r={};try{r=JSON.parse(stGet(SAISIE_KEY)||'{}')||{};}catch(e){}
-  return {point:r.point==='dec'?'dec':'hm',arrondi:[1,5,15].includes(+r.arrondi)?+r.arrondi:15};
-}
-function setSaisie(champ,val){
-  const r=reglagesSaisie();r[champ]=champ==='arrondi'?+val:val;
-  stSet(SAISIE_KEY,JSON.stringify(r));majSaisieOptions();
-}
-function majSaisieOptions(){
-  const r=reglagesSaisie();
-  document.querySelectorAll('input[name=saisie-point]').forEach(x=>x.checked=x.value===r.point);
-  document.querySelectorAll('input[name=saisie-arrondi]').forEach(x=>x.checked=+x.value===r.arrondi);
-  const ap=document.getElementById('saisie-apercu');
-  if(ap)ap.innerHTML='Aperçu : '+['9.3','9,25','9h25','9h03','745','1630'].map(s=>`<code>${s}</code> → <b>${lireHeure(s)||'?'}</b>`).join(' · ');
-}
 function lireHeure(saisie){
-  const R=reglagesSaisie();
-  let s=String(saisie||'').trim().toLowerCase().replace(/\s+/g,'');
+  const s=String(saisie||'').trim().replace(/[hH\.]/g,':');
   if(!s)return null;
   let hh,mm;
-  const dec=s.match(/^(\d{1,2})[.,](\d{1,2})$/);
-  if(dec&&R.point==='dec'){
-    hh=parseInt(dec[1],10); mm=Math.round(parseFloat('0.'+dec[2])*60);
-  } else {
-    s=s.replace(/[h.,]/g,':');
-    if(s.includes(':')){
-      const p=s.split(':'); hh=parseInt(p[0],10);
-      const m=p[1]||'';
-      // Un seul chiffre après le séparateur = dizaines de minutes (9.3 → 9 h 30)
-      mm=m===''?0:(m.length===1?parseInt(m,10)*10:parseInt(m,10));
-    }
-    else if(/^\d{3,4}$/.test(s)){ hh=parseInt(s.slice(0,s.length-2),10); mm=parseInt(s.slice(-2),10); }
-    else if(/^\d{1,2}$/.test(s)){ hh=parseInt(s,10); mm=0; }
-    else return null;
-  }
-  if(mm===60){hh+=1;mm=0;}
+  if(s.includes(':')){ const p=s.split(':'); hh=parseInt(p[0],10); mm=parseInt(p[1]||'0',10); }
+  else if(/^\d{3,4}$/.test(s)){ hh=parseInt(s.slice(0,s.length-2),10); mm=parseInt(s.slice(-2),10); }
+  else if(/^\d{1,2}$/.test(s)){ hh=parseInt(s,10); mm=0; }
+  else return null;
   if(isNaN(hh)||isNaN(mm)||hh<0||hh>23||mm<0||mm>59)return null;
-  const pas=R.arrondi;
-  const t=(Math.round((hh*60+mm)/pas)*pas)%1440;   // 23:53 → 00:00 au quart d'heure
+  const t=(Math.round((hh*60+mm)/15)*15)%1440;   // 23:53 → 00:00
   return p2(Math.floor(t/60))+':'+p2(t%60);
 }
 // Liste déroulante des 96 quarts d'heure, à côté du champ texte
@@ -2244,12 +2019,12 @@ function rRows(key){
     const projLibre=!projEstListe; // saisie libre par défaut (projet vide inclus)
     const row=document.createElement('div');row.className='erow';
     row.innerHTML=`
-      <select data-actproj="${echapHtml(e.proj||'')}" onchange="onCC('${key}',${i},this.value)">${optC(e.ci,e.proj)}</select>
+      <select onchange="onCC('${key}',${i},this.value)">${optC(e.ci)}</select>
       <div style="display:flex;flex-direction:column;gap:4px;">
         <select id="proj-sel-${key}-${i}" onchange="onProjH('${key}',${i},this.value)">${optsProjetsMaestro(projEstListe?e.proj:'',projLibre)}</select>
         <input type="text" id="proj-libre-${key}-${i}" placeholder="Saisir le code projet (ex: G7298)" value="${projLibre&&e.proj?e.proj:''}"
           style="display:${projLibre?'block':'none'};" oninput="upE('${key}',${i},'proj',this.value)"
-          onblur="this.value=normProj(this.value);upE('${key}',${i},'proj',this.value);rafraichirActProjet('${key}',${i});">
+          onblur="this.value=normProj(this.value);upE('${key}',${i},'proj',this.value);">
       </div>
       <div class="hsel"><label>Début</label>${champHeure(key,i,'deb',e.deb)}</div>
       <div class="hsel"><label>Fin</label>${champHeure(key,i,'fin',e.fin)}</div>
@@ -2257,8 +2032,7 @@ function rRows(key){
         ${['Simple','Demi','Double'].map(t=>`<option${e.taux===t?' selected':''}>${t}</option>`).join('')}
       </select>
       <div class="bqcell"><input type="checkbox" ${e.bq?'checked':''} onchange="upE('${key}',${i},'bq',this.checked);updTot('${key}')"><span class="bql">Banque</span></div>
-      <div class="comcell"><input type="text" placeholder="Commentaire" value="${e.com}" oninput="upE('${key}',${i},'com',this.value)">
-        <button type="button" class="btn-km${kmDeLigne(e)?' on':''}" title="Kilomètres parcourus pendant ces heures (registre KM)" onclick="kmLigne('${key}',${i})">🚗${kmDeLigne(e)?' '+kmDeLigne(e).km+' km':''}</button></div>
+      <input type="text" placeholder="Commentaire" value="${e.com}" oninput="upE('${key}',${i},'com',this.value)">
       <button class="btndel" onclick="delR('${key}',${i})">✕</button>
       <div class="hcalc${e.deb&&e.deb===e.fin?' hcalc-zero':''}" id="hcalc-${key}-${i}">${texteCalc(key,e.deb,e.fin)}</div>
       ${htmlPerdiem(key,i,e)}`;
@@ -2277,7 +2051,6 @@ function onCC(k,i,val){
   const cd=CODES[+val],e=entr[k][i];
   const avant=actPerdiem(e.act);
   e.ci=+val;e.act=cd.act;e.prime=cd.prime||'';e.grp=cd.grp;
-  e.actLbl=cd.label; // garde la description choisie (alias d'un même code)
   // Ne pas écraser le projet si l'employé en a déjà choisi un.
   // L'activité donne (ou ne donne plus) droit au perdiem: afficher/retirer les boutons
   if(avant!==actPerdiem(e.act))rRows(k);
@@ -2310,7 +2083,6 @@ function onProjH(key,i,val){
   }
   const libre=document.getElementById('proj-libre-'+key+'-'+i);
   if(libre)libre.style.display=val==='__libre__'?'block':'none';
-  rafraichirActProjet(key,i);
 }
 function upE(k,i,f,v){entr[k][i][f]=v;}
 // Ajoute des minutes à une heure HH:MM (reste sur 24h)
@@ -2332,46 +2104,7 @@ function addR(key){
   entr[key].push({ci,proj:last?last.proj:'',act:cd.act,prime:cd.prime||'',grp:cd.grp,taux:jourDouble(j)?'Double':'Simple',deb,fin,bq:false,com:'',repas:{}});
   rRows(key);
 }
-function delR(k,i){
-  // Supprimer la ligne retire aussi le trajet qu'elle avait ajouté au registre KM
-  const e=entr[k][i];
-  if(e&&e.kmId){registre.entrees=registre.entrees.filter(x=>x.id!==e.kmId);rkSauver();if(rkActif())rkRender();}
-  entr[k].splice(i,1);rRows(k);updTot(k);
-}
-// ── Kilomètres d'une ligne d'heures (icône de voiture, demande de Gabriel) ──
-// Les km parcourus pendant la plage vont au registre KM de la semaine (trajet
-// lié à la ligne par e.kmId : le modifier ou le retirer ici le change là-bas).
-// Le registre KM est activé au besoin.
-const kmDeLigne=e=>{const x=e&&e.kmId&&registre.entrees.find(r=>r.id===e.kmId);return x?x:null;};
-async function kmLigne(k,i){
-  const e=(entr[k]||[])[i];if(!e)return;
-  const ex=kmDeLigne(e);
-  const plage=(e.deb&&e.fin?e.deb+' à '+e.fin:'heures non saisies')+(e.proj?' · '+echapHtml(normProj(e.proj)):'');
-  const html=`<p style="margin-bottom:10px;">Kilomètres parcourus pendant cette plage (${plage}).<br>Ils sont ajoutés au <b>registre KM</b> de la semaine.</p>
-    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Kilomètres</label>
-    <input type="number" name="km" min="0" step="0.1" inputmode="decimal" value="${ex?ex.km:''}" style="width:100%;padding:9px 10px;font-size:16px;">
-    <div style="margin-top:10px;display:flex;gap:18px;">
-      <label><input type="radio" name="type" value="pro" ${!ex||ex.type!=='perso'?'checked':''}> Professionnel</label>
-      <label><input type="radio" name="type" value="perso" ${ex&&ex.type==='perso'?'checked':''}> Personnel</label>
-    </div>`;
-  const btns=[{texte:'Enregistrer',valeur:'ok',principal:true}];
-  if(ex)btns.push({texte:'Retirer les km',valeur:'retirer'});
-  btns.push({texte:'Annuler',valeur:'non'});
-  const r=await dialogue('🚗 Kilométrage de la ligne',html,btns);
-  if(r.valeur==='retirer'){
-    registre.entrees=registre.entrees.filter(x=>x.id!==e.kmId);delete e.kmId;rkSauver();
-  } else if(r.valeur==='ok'){
-    const km=parseFloat(String(r.choix.km||'').replace(',','.'));
-    if(!(km>0)){alert('Entrez un nombre de kilomètres plus grand que 0.');return;}
-    if(!rkActif())rkToggle(true);
-    const desc=[normProj(e.proj),e.deb&&e.fin?e.deb+'-'+e.fin:'',String(e.com||'').trim()].filter(Boolean).join(' — ');
-    if(ex){ex.km=String(km);ex.type=r.choix.type||'pro';ex.date=k;if(!ex.desc)ex.desc=desc;}
-    else{const id=Date.now()+Math.floor(Math.random()*1000);
-      registre.entrees.push({id,date:k,km:String(km),type:r.choix.type||'pro',desc,note:'Ligne d’heures'});e.kmId=id;}
-    rkSauver();
-  } else return;
-  rRows(k);if(rkActif())rkRender();
-}
+function delR(k,i){entr[k].splice(i,1);rRows(k);updTot(k);}
 
 // ── Balancer une journée : 8 premières heures en Simple, le reste en Demi ──
 function balanceJour(key){
@@ -2401,7 +2134,7 @@ function balanceJour(key){
     const pt=addMin(e.deb,Math.round(hSimple*60));
     out.push({...e,fin:pt,taux:'Simple'});
     // Les primes restent sur la première moitié (sinon elles seraient comptées deux fois)
-    out.push({...e,deb:pt,taux:'Demi',com:e.com,repas:{},kmId:undefined}); // les km restent sur la 1re moitié
+    out.push({...e,deb:pt,taux:'Demi',com:e.com,repas:{}});
     cum+=h;
   });
   entr[key]=out;
@@ -2492,8 +2225,6 @@ function onProjChange(fid,val){
   const f=facts.find(x=>x.id===fid);if(!f)return;
   f._projAutre=val==='__autre__';f.proj=val==='__autre__'?'':val;
   const el=document.getElementById('proj-libre-'+fid);if(el)el.style.display=val==='__autre__'?'block':'none';
-  // Rafraîchir la ligne « Prime · Activité · sur le projet » de la carte
-  if(DEP_TYPES[f.cat]&&val!=='__autre__')rFacts();
 }
 function onPrimeChange(fid,val){
   const f=facts.find(x=>x.id===fid);if(!f)return;
@@ -2527,7 +2258,7 @@ function addFact(type){
   const dd=jours.find(j=>j.key===auj)?auj:(jours[1]||jours[0]||{key:auj}).key;
   const isKm=type==='kmperso'||type==='kmcie';
   const projDef=type==='kmperso'?'ADMIN':getPD();
-  facts.push({id,type,date:dd,proj:projDef,prime:isKm?'KM':'',act:isKm?'75000':'',noF:'',mont:'',desc:'',four:'',cat:isKm?undefined:'',fichiers:[],isKm,kmType:type==='kmcie'?'cie':type==='kmperso'?'perso':null,_projAutre:false,_primeAutre:false,_actAutre:false});
+  facts.push({id,type,date:dd,proj:projDef,prime:isKm?'KM':'',act:isKm?'75000':'',noF:'',mont:'',desc:'',fichiers:[],isKm,kmType:type==='kmcie'?'cie':type==='kmperso'?'perso':null,_projAutre:false,_primeAutre:false,_actAutre:false});
   rFacts();swTab('f');
 }
 
@@ -2537,8 +2268,6 @@ function rFacts(){
   const dOpts=jours.map(j=>`<option value="${j.key}">${j.lbl} (${j.key})</option>`).join('');
   facts.forEach((f,i)=>{
     const isKm=f.isKm;
-    normaliserFacture(f);
-    const t=DEP_TYPES[f.cat];
     const projEstListe=!!LST.facProj.catalogue().find(p=>p.code===f.proj);
     const projSelVal=projEstListe?f.proj:(f.proj?'__autre__':'');
     const projLibre=f._projAutre||(f.proj&&!projEstListe);
@@ -2571,17 +2300,6 @@ function rFacts(){
         <input type="text" value="${f.desc}" placeholder="${f.kmType==='cie'?'Ex: Trajet résidence — chantier G7196, semaine du 23 juin':'Ex: Trajet Sherbrooke — chantier G7196, aller-retour'}" oninput="upF(${f.id},'desc',this.value)">
       </div></div>`:''}
       ${!isKm?`
-      <div class="fdrow" style="margin-top:8px;"><div class="fld"><label>Type de dépense</label>
-        <select onchange="choisirCatDep(${f.id},this.value)">${optsCatDep(f.cat)}</select>
-        ${t?`<div class="dep-codes">Prime <b>${t.prime}</b> · Activité <b>${t.act}</b> · ${t.cote==='proj'
-          ?(estProjetG(f.proj)?'sur le projet <b>'+echapHtml(normProj(f.proj))+'</b>':'<span class="dep-manque">choisissez le projet (G####) ci-dessus</span>')
-          :'sur <b>'+echapHtml(f.proj||adminRegion())+'</b>'}</div>`:''}
-        ${f.cat==='autre'?`<div class="dep-autre">Cette dépense <b>n'ira pas</b> dans le fichier Maestro : elle sera surlignée en jaune dans le PDF pour que la comptabilité la traite à la main.</div>
-        <label style="margin-top:8px;">Justification (obligatoire)</label>
-        <input type="text" class="${String(f.justif||'').trim()?'':'champ-requis'}" value="${echapHtml(f.justif||'')}" placeholder="Ex: stationnement au chantier, aucune case de la grille ne convient"
-          oninput="upF(${f.id},'justif',this.value);this.classList.toggle('champ-requis',!this.value.trim())">`:''}
-      </div></div>
-      ${t?'':`
       <div class="fgrid" style="margin-top:8px;">
         <div class="fld"><label>Prime</label>
           <select onchange="onPrimeChange(${f.id},this.value)">${optsPrimes(primeSelVal)}</select>
@@ -2591,15 +2309,10 @@ function rFacts(){
           <select id="act-sel-${f.id}" onchange="onActChange(${f.id},this.value)">${optsActivites(actSelVal)}</select>
           <input type="text" id="act-libre-${f.id}" placeholder="Code activité" value="${actLibre?f.act:''}" style="margin-top:6px;display:${actLibre?'block':'none'};" oninput="upF(${f.id},'act',this.value)">
         </div>
-      </div>`}
-      <div class="fgrid" style="margin-top:8px;">
-        <div class="fld"><label>Fournisseur</label>
-          <input type="text" value="${echapHtml(f.four||'')}" placeholder="Ex: Petro-Canada" oninput="upF(${f.id},'four',this.value)">
-        </div>
-        <div class="fld" style="grid-column:span 2;"><label>Description</label>
-          <input type="text" value="${echapHtml(f.desc||'')}" placeholder="${t?t.court:'Ex: Hôtel — Sherbrooke — 23 juin 2026'}" oninput="upF(${f.id},'desc',this.value)">
-        </div>
       </div>
+      <div class="fdrow"><div class="fld"><label>Description</label>
+        <input type="text" value="${f.desc}" placeholder="Ex: Hôtel — Sherbrooke — 23 juin 2026" oninput="upF(${f.id},'desc',this.value)">
+      </div></div>
       <div class="fact-upload-zone" onclick="document.getElementById('file-${f.id}').click()"
         ondragover="event.preventDefault();this.classList.add('survol');"
         ondragleave="this.classList.remove('survol');"
@@ -2765,7 +2478,6 @@ function retirerFichierSource(fid,nom){
 function badgeColor(b){return{bh:'#1B2A4A',be:'#B84A00',bk:'#1B2A4A',bm:'#6A4A00',ba:'#8898AA'}[b]||'#1B2A4A';}
 
 function construireHtmlPDF(){
-    facts.forEach(normaliserFacture); // mêmes codes que le Excel (grille de Karl)
     const pr=gv('emp-prenom'),nm=gv('emp-nom'),nu=gv('emp-num');
     const semDeb=jours.length>0?jours[0].key:'\u2014';
     const semFin=jours.length>0?jours[jours.length-1].key:'\u2014';
@@ -2773,14 +2485,14 @@ function construireHtmlPDF(){
     const factsAvec=facts.filter(f=>!f.isKm&&(f.fichiers||[]).length>0);
     const totalFich=factsAvec.reduce((s,f)=>s+(f.fichiers||[]).length,0);
     const lignes=facts.filter(f=>!f.isKm).map(f=>{
-      const m=parseFloat(f.mont)||0,nb=(f.fichiers||[]).length,au=estAutre(f);
-      return `<tr${au?' style="background:#FFF3B0;"':''}><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;white-space:nowrap;">${f.date}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;"><span style="background:${au?'#B8860B':'#1B2A4A'};color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:2px;text-transform:uppercase;">${au?'Autre':(f.prime||'\u2014')}</span></td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${f.proj||'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${f.act||'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${f.noF||'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;font-weight:700;">${m?m.toFixed(2)+' $':'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${echapHtml(f.desc||'')}${au?`<div style="margin-top:4px;font-size:11px;color:#5c4a00;"><b>Hors fichier Maestro, à traiter à la main.</b><br>Justification : ${echapHtml(String(f.justif||'').trim()||'(manquante)')}</div>`:''}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;color:#888;font-size:11px;">${nb?nb+' fichier(s)':'\u2014'}</td></tr>`;
+      const m=parseFloat(f.mont)||0,nb=(f.fichiers||[]).length;
+      return `<tr><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;white-space:nowrap;">${f.date}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;"><span style="background:#1B2A4A;color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:2px;text-transform:uppercase;">${f.prime||'\u2014'}</span></td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${f.proj||'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${f.act||'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${f.noF||'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;font-weight:700;">${m?m.toFixed(2)+' $':'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${f.desc||''}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;color:#888;font-size:11px;">${nb?nb+' fichier(s)':'\u2014'}</td></tr>`;
     }).join('');
     let sectHtml='';
     for(const f of factsAvec){
       const m=parseFloat(f.mont)||0,primeLbl=f.prime||'D\u00e9pense';
       for(const fi of (f.fichiers||[])){
-        sectHtml+=`<div class="pgx" style="padding:28px 36px;">${estAutre(f)?`<div style="background:#FFF3B0;border:2px solid #E8A020;border-radius:4px;padding:10px 14px;margin-bottom:14px;color:#5c4a00;"><div style="font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;">Autre — à traiter à la main</div><div style="font-size:12px;margin-top:3px;">Cette dépense n'est pas dans le fichier Maestro. Justification : ${echapHtml(String(f.justif||'').trim()||'(manquante)')}</div></div>`:''}<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid #1B2A4A;"><span style="background:#1B2A4A;color:#fff;font-size:11px;font-weight:800;padding:3px 12px;border-radius:2px;text-transform:uppercase;">${primeLbl}</span><span style="font-size:13px;font-weight:700;color:#1B2A4A;">${f.date}</span>${f.noF?`<span style="font-size:12px;color:#666;background:#f0f2f5;padding:2px 8px;border-radius:2px;">No&nbsp;${f.noF}</span>`:''}${m?`<span style="font-size:14px;font-weight:800;color:#1B2A4A;margin-left:auto;">${m.toFixed(2)}&nbsp;$</span>`:''}</div>${f.desc?`<p style="font-size:12px;color:#555;margin-bottom:14px;font-style:italic;">${f.desc}</p>`:''}<div style="font-size:11px;color:#aaa;margin-bottom:10px;">${fi.isPdfPage?`PDF : ${fi.pdfName}`:fi.name}</div><div class="imgbox"><img src="${srcPiece(fi)}"></div><div style="margin-top:14px;font-size:10px;color:#ccc;display:flex;justify-content:space-between;"><span>${pr} ${nm} \u2014 No&nbsp;${nu}</span><span>Semaine du ${semDeb} au ${semFin}</span></div></div>`;
+        sectHtml+=`<div class="pgx" style="padding:28px 36px;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid #1B2A4A;"><span style="background:#1B2A4A;color:#fff;font-size:11px;font-weight:800;padding:3px 12px;border-radius:2px;text-transform:uppercase;">${primeLbl}</span><span style="font-size:13px;font-weight:700;color:#1B2A4A;">${f.date}</span>${f.noF?`<span style="font-size:12px;color:#666;background:#f0f2f5;padding:2px 8px;border-radius:2px;">No&nbsp;${f.noF}</span>`:''}${m?`<span style="font-size:14px;font-weight:800;color:#1B2A4A;margin-left:auto;">${m.toFixed(2)}&nbsp;$</span>`:''}</div>${f.desc?`<p style="font-size:12px;color:#555;margin-bottom:14px;font-style:italic;">${f.desc}</p>`:''}<div style="font-size:11px;color:#aaa;margin-bottom:10px;">${fi.isPdfPage?`PDF : ${fi.pdfName}`:fi.name}</div><div class="imgbox"><img src="${srcPiece(fi)}"></div><div style="margin-top:14px;font-size:10px;color:#ccc;display:flex;justify-content:space-between;"><span>${pr} ${nm} \u2014 No&nbsp;${nu}</span><span>Semaine du ${semDeb} au ${semFin}</span></div></div>`;
       }
     }
     const htmlDoc=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Factures \u2014 ${pr} ${nm}</title><style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'Segoe UI',Arial,sans-serif;color:#1B2A4A;font-size:14px;}@page{size:Letter;margin:0;}
@@ -3152,7 +2864,7 @@ async function preparerCourriel(){
     }
     const dest=PAIE_EMAILS[cie]||'paie@groupesge.ca';
     const sujet=`Feuille de temps — ${pr} ${nm} — Semaine du ${libSemaine()}`;
-    const corps=`Bonjour,\n\nVeuillez trouver ci-joint ma feuille de temps ainsi que les pièces justificatives pour la semaine du ${libSemaine()}.${ligneFactures()}${ligneKm}${ligneRk}\n\nMerci,\n${pr} ${nm}\nNo employé : ${gv('emp-num')}`;
+    const corps=`Bonjour,\n\nVeuillez trouver ci-joint ma feuille de temps ainsi que les pièces justificatives pour la semaine du ${libSemaine()}.${ligneKm}${ligneRk}\n\nMerci,\n${pr} ${nm}\nNo employé : ${gv('emp-num')}`;
     const res=await window.kiloheureAPI.preparerCourriel({
       sem,
       excelNom:`KiloHeure_${nm}_${sem}.xlsx`,
@@ -3204,8 +2916,6 @@ function pdfDepuisImages(titre,pages){
   });
   toutes.forEach((p,i)=>{
     if(i>0)doc.addPage();
-    // Dépense « Autre » : bandeau jaune derrière le titre (hors fichier Maestro)
-    if(p.jaune){doc.setFillColor(255,243,176);doc.setDrawColor(232,160,32);doc.rect(M-6,M-6,L-2*M+12,p.lignes.length?44:22,'FD');}
     doc.setFontSize(9); doc.setTextColor(136,152,170);
     doc.text(titre,M,M-12);
     doc.setFontSize(11); doc.setTextColor(27,42,74);
@@ -3226,9 +2936,7 @@ async function pdfFacturesWeb(nom,sem){
   if(!liste.length)return null;
   // 1re page: sommaire des dépenses (comme le PDF de l'ordinateur)
   const {jsPDF}=window.jspdf;
-  liste.forEach(normaliserFacture);
-  // « Autre » : hors fichier Maestro, signalée (le sommaire jsPDF est du texte)
-  const lignes=liste.map(f=>`${f.date}   ${(estAutre(f)?'AUTRE':(f.prime||'Dépense')).padEnd(6)}   ${(f.proj||'—')}   ${(parseFloat(f.mont)||0).toFixed(2)} $   ${f.noF?'Fact. '+f.noF+'  ':''}${f.desc||''}${estAutre(f)?'   [HORS MAESTRO — à traiter à la main. Justification : '+(String(f.justif||'').trim()||'manquante')+']':''}`);
+  const lignes=liste.map(f=>`${f.date}   ${(f.prime||'Dépense').padEnd(6)}   ${(f.proj||'—')}   ${(parseFloat(f.mont)||0).toFixed(2)} $   ${f.noF?'Fact. '+f.noF+'  ':''}${f.desc||''}`);
   const tot=liste.reduce((s,f)=>s+(parseFloat(f.mont)||0),0);
   const pages=[{titre:`Sommaire des dépenses — total ${tot.toFixed(2)} $`,sous:lignes.join('\n')}];
   for(const f of liste){
@@ -3236,9 +2944,8 @@ async function pdfFacturesWeb(nom,sem){
       const img=await lireDataPiece(fi);
       if(!img)continue;
       const m=parseFloat(f.mont)||0;
-      const au=estAutre(f);
-      pages.push({titre:`${au?'AUTRE — À TRAITER À LA MAIN — ':(f.prime||'DÉPENSE')+' — '}${f.date} — ${m.toFixed(2)} $`,
-        sous:(au?'Hors fichier Maestro. Justification : '+(String(f.justif||'').trim()||'manquante')+' — ':'')+(f.noF?'Fact. '+f.noF+' — ':'')+(f.desc||''),img,jaune:au});
+      pages.push({titre:`${f.prime||'DÉPENSE'} — ${f.date} — ${m.toFixed(2)} $`,
+        sous:(f.noF?'Fact. '+f.noF+' — ':'')+(f.desc||''),img});
     }
   }
   return pdfDepuisImages(`Pièces justificatives — ${nom} — ${sem}`,pages);
@@ -3292,7 +2999,7 @@ async function preparerCourrielWeb(){
     }
     const dest=PAIE_EMAILS[cie]||'paie@groupesge.ca';
     const sujet=`Feuille de temps — ${pr} ${nm} — Semaine du ${libSemaine()}`;
-    const corps=`Bonjour,\n\nVeuillez trouver ci-joint ma feuille de temps ainsi que les pièces justificatives pour la semaine du ${libSemaine()}.${ligneFactures()}\n\nMerci,\n${pr} ${nm}\nNo employé : ${gv('emp-num')}\n\nÀ envoyer à : ${dest}`;
+    const corps=`Bonjour,\n\nVeuillez trouver ci-joint ma feuille de temps ainsi que les pièces justificatives pour la semaine du ${libSemaine()}.\n\nMerci,\n${pr} ${nm}\nNo employé : ${gv('emp-num')}\n\nÀ envoyer à : ${dest}`;
     if(navigator.canShare&&navigator.canShare({files:fichiers})){
       await navigator.share({files:fichiers,title:sujet,text:corps});
     } else {
@@ -3330,19 +3037,6 @@ function buildRes(){
     primesDuJour(j.key).forEach(ri=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${j.key}</td><td>${ri.prime}</td><td>${ri.proj}</td><td>${ri.surAdmin?'73150':(PRIME_ACT_REV[ri.prime]||'—')}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>${ri.desc}</td>`;tb.appendChild(tr);});
   });
   if(tl){const tr=document.createElement('tr');tr.innerHTML=`<td>${fmt(lundiSemaine())}</td><td>TELEC</td><td>${telRegion()}</td><td>87000</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>Remboursement cellulaire</td>`;tb.appendChild(tr);}
-  // Factures (2.15) : m\u00eames lignes que le Excel, montant \u00e0 la place des heures
-  factsMaestro().forEach(f=>{
-    const t=DEP_TYPES[f.cat];
-    const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${f.date}</td><td>${echapHtml(t?t.prime:f.prime||'\u2014')}</td><td>${echapHtml(normProj(f.proj)||'\u2014')}</td><td>${echapHtml(t?t.act:f.act||'\u2014')}</td><td>\u2014</td><td>\u2014</td><td><strong>${(parseFloat(f.mont)||0).toFixed(2)} $</strong></td><td>Prime</td><td>\u2014</td><td>${echapHtml(commentaireFacture(f))}</td>`;
-    tb.appendChild(tr);
-  });
-  // \u00ab Autre \u00bb : montr\u00e9es en jaune, mais elles ne sont pas dans le fichier Maestro
-  factsAutres().forEach(f=>{
-    const tr=document.createElement('tr');tr.style.background='#FFF3B0';tr.style.color='#5c4a00';
-    tr.innerHTML=`<td>${f.date}</td><td>AUTRE</td><td>${echapHtml(f.proj||'\u2014')}</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td><strong>${(parseFloat(f.mont)||0).toFixed(2)} $</strong></td><td colspan="2">Hors fichier Maestro</td><td>${echapHtml(String(f.justif||'').trim()||'\u26a0 justification manquante')}</td>`;
-    tb.appendChild(tr);
-  });
   document.getElementById('rth').textContent=totH.toFixed(2)+' h';
   // Récap par type de taux
   const recap={Simple:0,Demi:0,Double:0,Banque:0};
@@ -3434,17 +3128,6 @@ function construireClasseur(){
       if(!e.act||!String(e.act).trim())erreurs.push(`${j.lbl} — ligne ${idx+1} : activité manquante`);
     });
   });
-  // Factures (2.15) : chacune devient une ligne de prime, elle doit donc avoir
-  // ses codes et un projet du bon côté (grille de Karl).
-  facts.filter(f=>!f.isKm&&parseFloat(f.mont)).forEach(f=>{
-    normaliserFacture(f);
-    const no=`Dépense No ${facts.indexOf(f)+1} (${f.date}, ${f.mont} $)`;
-    const t=DEP_TYPES[f.cat];
-    if(!f.cat)erreurs.push(`${no} : type de dépense à choisir`);
-    else if(t&&t.cote==='proj'&&!estProjetG(f.proj))erreurs.push(`${no} : un ${t.court.toLowerCase()} sur un projet demande un numéro de projet G####`);
-    else if(t&&t.cote==='admin'&&!estProjetAdmin(f.proj))erreurs.push(`${no} : ${t.court.toLowerCase()} va sur l'ADMIN de la région (ADMIN, ADMINSHERB, ADMINMTL)`);
-    else if(f.cat==='autre'&&!String(f.justif||'').trim())erreurs.push(`${no} : dépense « Autre » — la justification est obligatoire`);
-  });
   if(erreurs.length){
     alert('Impossible d\u2019exporter — corrigez d\u2019abord :\n\n'+erreurs.join('\n'));
     return null;
@@ -3459,7 +3142,7 @@ function construireClasseur(){
     });
   });
   if(suspectes.length&&!confirm('Durées inhabituelles détectées :\n\n'+suspectes.join('\n')+
-      '\n\nContinuer quand même?')){
+      '\n\nUne heure de fin identique à l\u2019heure de début compte 24 h.\n\nContinuer quand même?')){
     return null;
   }
 
@@ -3532,30 +3215,8 @@ function construireClasseur(){
     rows.push(r);
   }
 
-  // Factures et remboursements (2.15, accord de Karl-Andrew Francoeur, 2 déc
-  // 2026). Avant, ils partaient seulement par le PDF et Karl les recopiait à la
-  // main dans Maestro (écran Heures), une ligne de prime par facture : c'est
-  // exactement ce qu'on produit ici. Le PDF reste joint pour qu'il confirme.
-  // Date = celle de la carte (date du reçu), montant en quantité (comme le
-  // cellulaire), commentaire « Fournisseur - Description - #no ». Les cartes KM
-  // n'y vont pas (traitées par le registre et le courriel).
-  // Banque (col. 20) vide, comme toutes les lignes de prime validées.
-  // Les cartes « Autre » n'y vont pas (PDF seulement, surlignées en jaune).
-  factsMaestro().forEach(f=>{
-    const t=DEP_TYPES[f.cat];
-    const r=new Array(26).fill('');
-    r[0]=toDate(f.date); r[1]=ci; r[2]=nu; r[3]=nc;
-    r[4]=t?t.prime:String(f.prime||'').trim();
-    r[6]=normProj(f.proj);
-    r[7]=t?t.act:String(f.act||'').trim();
-    r[8]=t?t.grp:String(f.prime||'').trim();
-    r[10]=metier;
-    r[18]='P';
-    // Arrondi au cent: EPSILON évite 1.005 → 1.00 (erreur de virgule flottante)
-    { const m=parseFloat(f.mont); r[19]=Math.sign(m)*Math.round((Math.abs(m)+Number.EPSILON)*100)/100; }
-    r[24]=bo; r[25]=commentaireFacture(f);
-    rows.push(r);
-  });
+  // Les factures et remboursements ne vont JAMAIS dans le fichier Maestro.
+  // Ils sont transmis a la paie via le PDF des pieces justificatives.
 
 
 
@@ -3710,7 +3371,7 @@ function chargerSauvegarde(){
     Object.values(sems).forEach(s=>{
       Object.values(s.entr||{}).forEach(rows=>{
         (rows||[]).forEach(e=>{
-          if(e.ci>=CODES_BASE){e.ci=ciActivite(e.act,e.actLbl);return;}
+          if(e.ci>=CODES_BASE){e.ci=ciActivite(e.act);return;}
           const cd=CODES[e.ci];
           if(cd&&e.act!==cd.act){e.act=cd.act;e.grp=cd.grp;e.prime=cd.prime||'';}
         });
@@ -3818,17 +3479,6 @@ function lstConstruire(){
         <input type="text" id="lst-act-ajout-code" placeholder="Code d'activité (ex. G3105)" maxlength="12">
         <input type="text" id="lst-act-ajout-lbl" placeholder="Description (ex. Ingénierie)" maxlength="60">
         <button class="btn bgh" onclick="lstAjouterActivite()">Ajouter</button>
-      </div>
-      <div class="mnu-lbl" style="margin:20px 0 4px;">Descriptions par projet <span id="lst-actproj-nb" class="lst-nb"></span></div>
-      <div style="font-size:12px;color:var(--gris-mid);line-height:1.45;margin-bottom:6px;">Dans Maestro, chaque projet a sa propre liste d'activités :
-        le même code peut vouloir dire autre chose (G1403 = Disjoncteur sur un projet, Ingénierie sur un autre).
-        La description inscrite ici remplace celle de la liste, pour ce projet seulement. Maestro reçoit toujours le code.</div>
-      <div class="lst-liste" id="lst-actproj"></div>
-      <div class="lst-ajout">
-        <input type="text" id="lst-ap-proj" placeholder="No projet (ex. G7361)" maxlength="20">
-        <input type="text" id="lst-ap-code" placeholder="Code (ex. G1403)" maxlength="12" style="flex:0 0 110px;">
-        <input type="text" id="lst-ap-lbl" placeholder="Description (ex. Ingénierie)" maxlength="60">
-        <button class="btn bgh" onclick="lstAjouterActProj()">Ajouter</button>
       </div>`:s.ajout?`<div class="lst-ajout">
         <input type="text" id="lst-${t}-ajout-code" placeholder="No projet (ex. G7298)" maxlength="20">
         <input type="text" id="lst-${t}-ajout-lbl" placeholder="Description (optionnel)" maxlength="60">
@@ -3836,47 +3486,7 @@ function lstConstruire(){
       </div>`:''}`;
   });
 }
-function lstRendreTout(){lstConstruire();Object.keys(LST).forEach(lstRendre);lstRendreActProj();}
-// Descriptions d'activités par projet (voir descsProjet)
-function lstRendreActProj(){
-  const el=document.getElementById('lst-actproj');if(!el)return;
-  const ap=listes().actProj||{};
-  const items=[];
-  Object.keys(ap).sort().forEach(p=>Object.keys(ap[p]||{}).sort().forEach(code=>items.push({p,code,lbl:ap[p][code]})));
-  el.innerHTML=items.length?items.map(it=>`<div class="lst-o" style="cursor:default;">
-      <span class="lst-tag" style="flex:0 0 96px;">${echapHtml(it.p)}</span>
-      <span class="lst-t">${echapHtml(it.code+' — '+it.lbl)}</span>
-      <button class="lst-sup" title="Retirer cette description" data-p="${echapHtml(it.p)}" data-code="${echapHtml(it.code)}" onclick="lstRetirerActProj(this.dataset.p,this.dataset.code)">×</button>
-    </div>`).join(''):'<div class="mnu-vide" style="padding:10px;">Aucune. Les lignes affichent la description de la liste ci-dessus.</div>';
-  const nb=document.getElementById('lst-actproj-nb');if(nb)nb.textContent=items.length?'('+items.length+')':'';
-}
-function lstAjouterActProj(){
-  const elP=document.getElementById('lst-ap-proj'),elC=document.getElementById('lst-ap-code'),elL=document.getElementById('lst-ap-lbl');
-  const p=normProjDesc(elP.value),code=String(elC.value||'').trim().toUpperCase(),lbl=String(elL.value||'').trim();
-  if(!p||!/^[A-Z0-9 .]+$/.test(p)){alert('Entrez un numéro de projet valide (ex. G7361).');return;}
-  if(!/^[A-Z]?\d{3,6}$/.test(code)){alert("Entrez un code d'activité valide (ex. G1403).");return;}
-  if(!lbl){alert('Entrez la description de cette activité sur ce projet (ex. Ingénierie).');return;}
-  const L=listes();
-  L.actProj=L.actProj||{};
-  L.actProj[p]=Object.assign({},L.actProj[p],{[code]:lbl});
-  ajouterCodeParProjet(code);
-  // Un code coché dans la liste restreinte des types d'activité reste offert
-  if(L.act){const choix=new Set(L.act);choix.add(code);L.act=[...choix];}
-  sauverListes();
-  elC.value='';elL.value=''; // le projet reste : on en ajoute souvent plusieurs d'affilée
-  elC.focus();
-  lstRendreActProj();lstRendre('act');lstRendre('perdiem');
-  lstAppliquer();
-}
-function lstRetirerActProj(p,code){
-  const L=listes();
-  if(!L.actProj||!L.actProj[p])return;
-  delete L.actProj[p][code];
-  if(!Object.keys(L.actProj[p]).length)delete L.actProj[p];
-  sauverListes();
-  lstRendreActProj();lstRendre('act');lstRendre('perdiem');
-  lstAppliquer();
-}
+function lstRendreTout(){lstConstruire();Object.keys(LST).forEach(lstRendre);}
 // Redessiner ce qui est ouvert pour que les menus suivent tout de suite
 function lstAppliquer(){if(stp===3){buildH();rFacts();}}
 function lstRendre(type){
@@ -3884,10 +3494,10 @@ function lstRendre(type){
   const filtre=(document.getElementById('lst-'+type+'-filtre').value||'').trim().toLowerCase();
   const choix=lstChoix(type);
   const perso=new Set((listes().perso||[]).map(p=>p.code));
-  const actPerso=new Set((listes().actPerso||[]).map(a=>a.code+'|'+a.lbl)); // code + description (alias)
+  const actPerso=new Set((listes().actPerso||[]).map(a=>a.code));
   const toujours=LST[type].toujours||[];
   const items=LST[type].catalogue().map(p=>({code:p.code,lbl:p.lbl,
-    perso:LST[type].projets&&perso.has(p.code),actPerso:type==='act'&&actPerso.has(p.code+'|'+p.lbl),fixe:toujours.includes(p.code)}));
+    perso:LST[type].projets&&perso.has(p.code),actPerso:type==='act'&&actPerso.has(p.code),fixe:toujours.includes(p.code)}));
   const vus=items.filter(it=>!filtre||it.lbl.toLowerCase().includes(filtre)||it.code.toLowerCase().includes(filtre));
   const defil=el.scrollTop; // garder la position en cochant au milieu de la liste
   setTimeout(()=>{el.scrollTop=defil;},0);
@@ -3897,7 +3507,7 @@ function lstRendre(type){
       <span class="lst-t">${echapHtml(it.lbl)}</span>
       ${it.fixe?'<span class="lst-tag" title="Requis par la règle des projets PAIE / FORMATION">Toujours offert</span>':''}
       ${it.perso?`<span class="lst-tag">Ajouté</span><button class="lst-sup" title="Retirer ce projet ajouté (heures et factures)" data-code="${echapHtml(it.code)}" onclick="event.preventDefault();lstRetirerPerso(this.dataset.code)">×</button>`:''}
-      ${it.actPerso?`<span class="lst-tag">Ajoutée</span><button class="lst-sup" title="Retirer cette activité ajoutée" data-code="${echapHtml(it.code)}" data-lbl="${echapHtml(it.lbl)}" onclick="event.preventDefault();lstRetirerActivite(this.dataset.code,this.dataset.lbl)">×</button>`:''}
+      ${it.actPerso?`<span class="lst-tag">Ajoutée</span><button class="lst-sup" title="Retirer cette activité ajoutée" data-code="${echapHtml(it.code)}" onclick="event.preventDefault();lstRetirerActivite(this.dataset.code)">×</button>`:''}
     </label>`).join(''):'<div class="mnu-vide" style="padding:10px;">Aucun résultat.</div>';
   const nb=document.getElementById('lst-'+type+'-nb');
   if(nb)nb.textContent='('+items.filter(it=>choix.has(it.code)||it.fixe).length+' sur '+items.length+')';
@@ -3965,15 +3575,11 @@ function lstAjouterActivite(){
   const connu=CODES.find(c=>c.act===code);
   const lbl=desc?code+' — '+desc:(connu?connu.label:code);
   const L=listes();
-  // Un code déjà connu avec une AUTRE description devient un alias (ex. G1403
-  // « Étude court-circuit » à côté de G1403 « Analyse d'huile ») : les deux
-  // s'affichent, Maestro reçoit le même code. Même code + même description :
-  // rien de nouveau, on le coche seulement.
-  const memeLibelle=CODES.some(c=>c.act===code&&c.label===lbl);
-  if(!connu||!memeLibelle){
-    L.actPerso=(L.actPerso||[]).filter(a=>!(a.code===code&&a.lbl===lbl));
+  if(!connu||(L.actPerso||[]).some(a=>a.code===code)){
+    L.actPerso=(L.actPerso||[]).filter(a=>a.code!==code);
     L.actPerso.push({code,lbl});
-    ajouterActiviteCodes(code,lbl);
+    const i=ajouterActiviteCodes(code,lbl);
+    if(i>=CODES_BASE)CODES[i].label=lbl;
   }
   if(L.act){const choix=new Set(L.act);choix.add(code);L.act=[...choix];}
   sauverListes();
@@ -3982,12 +3588,10 @@ function lstAjouterActivite(){
   lstRendre('act');lstRendre('perdiem');
   lstAppliquer();
 }
-function lstRetirerActivite(code,lbl){
+function lstRetirerActivite(code){
   const L=listes();
-  L.actPerso=(L.actPerso||[]).filter(a=>!(a.code===code&&(!lbl||a.lbl===lbl)));
-  // Le code reste coché s'il est encore offert ailleurs (activité Maestro ou autre alias)
-  const encore=CODES.some((c,i)=>c.act===code&&i<CODES_BASE)||(L.actPerso||[]).some(a=>a.code===code);
-  if(!encore)['act','perdiem'].forEach(t=>{if(L[t])L[t]=L[t].filter(c=>c!==code);});
+  L.actPerso=(L.actPerso||[]).filter(a=>a.code!==code);
+  ['act','perdiem'].forEach(t=>{if(L[t])L[t]=L[t].filter(c=>c!==code);});
   sauverListes();lstRendre('act');lstRendre('perdiem');
   lstAppliquer();
 }
@@ -4171,11 +3775,7 @@ function fusionnerSauvegarde(localStore,doc,choix){
     const actPerso=[...(ll.actPerso||[])];(lf.actPerso||[]).forEach(a=>{if(!actPerso.some(x=>x.code===a.code))actPerso.push(a);});
     if(perso.length)ll.perso=perso;
     if(actPerso.length)ll.actPerso=actPerso;
-    // Descriptions par projet: réunies, celles de cet appareil gagnent
-    const actProj={};
-    [lf.actProj||{},ll.actProj||{}].forEach(src=>Object.keys(src).forEach(p=>{actProj[p]=Object.assign(actProj[p]||{},src[p]);}));
-    if(Object.keys(actProj).length)ll.actProj=actProj;
-    if(perso.length||actPerso.length||ll.actProj)store[LISTES_KEY]=JSON.stringify(ll);
+    if(perso.length||actPerso.length)store[LISTES_KEY]=JSON.stringify(ll);
   }catch(e){}
   // Registre KM manuel: trajets réunis, véhicule de cet appareil gardé
   try{
@@ -4201,8 +3801,6 @@ function dialogue(titre,html,boutons){
     fond.addEventListener('click',ev=>{
       const b=ev.target.closest('[data-i]');if(!b)return;
       const choix={};fond.querySelectorAll('input[type=radio]:checked').forEach(r=>{choix[r.name]=r.value;});
-      // Champs texte ou nombre nommés (ex. km de la ligne d'heures)
-      fond.querySelectorAll('input[name]:not([type=radio]):not([type=checkbox])').forEach(c=>{choix[c.name]=c.value;});
       fond.remove();res({valeur:boutons[+b.dataset.i].valeur,choix});
     });
     document.body.appendChild(fond);
@@ -4331,7 +3929,6 @@ function utiliserVersion(id,dejaConfirme){
 }
 function mnuRefresh(){
   dnChargerCle();
-  majSaisieOptions();
   const rkt=document.getElementById('rk-tog'); if(rkt)rkt.checked=rkActif();
   // Thème
   const dark=document.body.classList.contains('dark');
@@ -4441,7 +4038,7 @@ function ouvrirSemaine(wk){
 }
 
 // ══ VÉRIFICATION DE MISE À JOUR ══════════════════════════════════════════════
-const APP_VERSION='2.15.0-beta';
+const APP_VERSION='2.14.0';
 const UPDATE_URL='https://lac-gab.github.io/kiloheure/version.json';
 const DOWNLOAD_URL='https://github.com/lac-Gab/kiloheure/releases/latest';
 function verifierMAJ(){
