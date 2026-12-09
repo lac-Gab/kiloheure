@@ -35,18 +35,49 @@
   --card-bg:#FFFFFF;--input-bg:#FFFFFF;
 }
 /* ── Mode sombre ── */
+/* Refait le 6 déc 2026 (Gabriel n'aimait pas l'ancien, tout en bleu vif) :
+   fond graphite neutre, en-tête sombre, bleu adouci réservé aux accents.
+   --marine sert à la fois de couleur de texte (titres, étiquettes) et de fond
+   de bouton : en sombre, le texte prend un bleu pâle lisible et les fonds
+   pleins prennent --plein (liste plus bas). */
 body.dark{
-  --marine:#4A6EB5;--marine-mid:#5A7EC5;--marine-lt:#1E2A42;
-  --rouge:#E85A3F;--rouge-lt:#3A2320;
-  --gris-bg:#12161F;--gris-brd:#2C3648;--gris-mid:#7A8699;
-  --blanc:#1A2030;--texte:#D8DEE9;
-  --succes:#3FAF6F;--succes-lt:#1A2E22;
-  --double:#A66FD8;--double-lt:#2A1F38;
-  --facture:#4A9EC8;--facture-lt:#1A2A38;
-  --or:#D8A94A;--accent:#E8A020;
-  --card-bg:#1A2030;--input-bg:#12161F;
-  background:#0D1017;color:var(--texte);
+  --marine:#9DB8E3;--marine-mid:#2C4C7E;--marine-lt:#222833;
+  --plein:#33598F;--plein-hover:#3D67A3;
+  --rouge:#EF6A4F;--rouge-lt:#3A2420;
+  --gris-bg:#121417;--gris-brd:#30353E;--gris-mid:#959DA8;
+  --blanc:#1A1D22;--texte:#E3E6EA;
+  --succes:#4CBF7E;--succes-lt:#18291F;
+  --double:#B78BE6;--double-lt:#2A2135;
+  --facture:#5FB0D8;--facture-lt:#17262F;
+  --or:#E0B45A;--accent:#E8A020;
+  --card-bg:#1A1D22;--input-bg:#121417;
+  background:#0F1114;color:var(--texte);color-scheme:dark;
 }
+body.dark header{background:#16191E;border-bottom:1px solid #262A31;}
+/* Fonds pleins (texte blanc) : bleu moyen, pas le bleu pâle du texte */
+body.dark .bpr,body.dark .bcta,body.dark .btnbal,body.dark .jtot,body.dark .rtbl th,
+body.dark .repas-check.on,body.dark .eperdiem .pd.on,body.dark .btn-km.on,body.dark .lst-vue-btn.active,
+body.dark .kcal-j.choisie,body.dark .kcal-j.envoyee.choisie,body.dark .btn-selsem:hover,body.dark .dbtn.snrm,
+body.dark .jtag-n,body.dark .klist-o.sel,body.dark .tgsw input:checked+.tgsl,body.dark .mnu-item button,body.dark .bk{
+  background:var(--plein);border-color:var(--plein);color:#fff;}
+body.dark .bpr:hover,body.dark .bcta:hover,body.dark .btnbal:hover,body.dark .mnu-item button:hover{background:var(--plein-hover);}
+body.dark .jtot-per,body.dark .pbnq{background:#27466F;}
+body.dark .bh{background:#2A3345;}
+body.dark textarea,body.dark input[type=date],body.dark input[type=password],body.dark input[type=email],body.dark input[type=tel]{background:var(--input-bg);color:var(--texte);border-color:var(--gris-brd);}
+body.dark input::placeholder,body.dark textarea::placeholder{color:#6E7681;}
+body.dark .chd{border-bottom-color:var(--gris-brd);}
+/* Textes qui prenaient --marine-mid (un fond, en sombre) : bleu pâle lisible */
+body.dark .wnbtn,body.dark .btnadd,body.dark .bgh{color:var(--marine);}
+body.dark .wnbtn:hover,body.dark .btnadd:hover,body.dark .bgh:hover,body.dark .sem-btn:hover,body.dark .eperdiem .pd:hover{border-color:var(--marine);}
+body.dark .rtx.rtx-bq{border-top-color:var(--marine);}
+/* Fonds blancs écrits en dur dans le thème clair */
+body.dark .ftbtn{background:var(--card-bg);}
+body.dark .ftbtn.tkc{border-color:var(--or);color:var(--or);}
+body.dark .ftbtn.tkc:hover{background:#2B2414;}
+body.dark .trh td{background:#1F2A3B;}
+body.dark .dbtn.wknd{background:#16191D;}
+body.dark .kcal-j.choisie.donnees::after{background:#fff;}
+body.dark input[type=time]{background:var(--input-bg);color:var(--texte);border-color:var(--gris-brd);}
 body.dark .card{background:var(--card-bg);border-color:var(--gris-brd);}
 body.dark input[type=text],body.dark input[type=number],body.dark select{background:var(--input-bg);color:var(--texte);border-color:var(--gris-brd);}
 body.dark .erow{border-bottom-color:var(--gris-brd);}
@@ -90,6 +121,9 @@ header{background:var(--marine);box-shadow:0 2px 8px rgba(0,0,0,.3);}
 .stepper{display:flex;align-items:center;padding:32px 0 8px;margin-bottom:4px;}
 .si{display:flex;align-items:center;gap:10px;flex:1;}
 .si:last-child{flex:none;}
+.si[role=button]{cursor:pointer;border-radius:20px;padding:2px 8px 2px 2px;margin:-2px -8px -2px -2px;}
+.si[role=button]:hover .sl{color:var(--marine);text-decoration:underline;}
+.si[role=button]:focus-visible{outline:2px solid var(--rouge);outline-offset:2px;}
 .sc{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:var(--blanc);border:2px solid var(--gris-brd);color:var(--gris-mid);transition:all .2s;flex-shrink:0;}
 .sc.active{background:var(--rouge);border-color:var(--rouge);color:#fff;box-shadow:0 2px 8px rgba(212,55,28,.35);}
 .sc.done{background:var(--succes);border-color:var(--succes);color:#fff;}
@@ -109,6 +143,14 @@ input[type=text],input[type=number],input[type=time],select{width:100%;padding:9
 input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212,55,28,.09);}
 .r2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
 .r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.aide-champ{font-size:11px;color:var(--gris-txt,#6b7280);margin-top:4px;line-height:1.3;}
+/* Téléphone : listes natives (pas de Tom Select, donc pas de clavier) sur toute la largeur de la carte */
+.erow>select.sel-natif{grid-column:1/3;}
+/* Le texte d'une case se fait défiler au doigt; il n'est jamais coupé par des « … » */
+input[type=text],input[type=number],input:not([type]){text-overflow:clip;overflow-x:auto;touch-action:pan-x pan-y;}
+.btn-photo{display:none;}
+body.web .btn-photo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:12px;font-size:15px;font-weight:700;border:1.5px solid var(--marine);color:var(--marine);background:transparent;border-radius:6px;cursor:pointer;}
+.btn-photo input{display:none;}
 
 .wnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
 .wnav .wlbl{font-size:14px;font-weight:700;color:var(--marine);}
@@ -116,6 +158,25 @@ input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212
 .wnbtn:hover{background:var(--marine-lt);border-color:var(--marine-mid);}
 /* Options > Sauvegarde */
 .sauv-btns{display:flex;gap:10px;flex-wrap:wrap;}
+/* Carte de dépense: codes Maestro déduits du type (grille de Karl) */
+/* Commentaire + bouton voiture (km de la ligne) dans la même case */
+.saisie-opt{margin-bottom:12px;font-size:13px;}
+.saisie-opt label{display:block;margin:5px 0;cursor:pointer;}
+.saisie-titre{font-weight:700;margin-bottom:4px;}
+.saisie-apercu{font-size:12px;color:var(--gris-mid);background:var(--gris-bg);border-radius:4px;padding:8px 10px;line-height:1.8;}
+.comcell{display:flex;gap:6px;align-items:center;min-width:0;}
+.comcell input{flex:1;min-width:0;}
+.btn-km{flex:none;border:1.5px solid var(--gris-brd);background:var(--card-bg);color:var(--texte);border-radius:5px;padding:6px 8px;font-size:14px;cursor:pointer;white-space:nowrap;opacity:.65;}
+.btn-km:hover{opacity:1;border-color:var(--marine);}
+.btn-km.on{opacity:1;background:var(--marine);color:#fff;border-color:var(--marine);font-size:12px;font-weight:700;}
+.dep-codes{margin-top:6px;font-size:12px;color:var(--gris-mid);}
+.dep-codes b{color:var(--marine);}
+.dep-manque{color:var(--or);font-weight:700;}
+/* Carte « Autre » : hors fichier Maestro, justification obligatoire */
+.dep-autre{margin-top:8px;padding:8px 12px;border-radius:4px;background:#FFF3B0;color:#5c4a00;font-size:12px;border-left:4px solid #E8A020;}
+body.dark .dep-autre{background:#4a3f12;color:#ffe9a6;}
+input.champ-requis{border-color:var(--or)!important;background:#FFF8E1;}
+body.dark input.champ-requis{background:#3a3110;}
 /* Ligne de 0 h (début = fin): avertissement, pas le vert des heures valides */
 .hcalc.hcalc-zero{color:var(--or)!important;}
 /* Textes propres à l'ordinateur ou au téléphone (body.web = téléphone) */
@@ -162,6 +223,11 @@ body.dark .rappel-sauv{background:#2E2614;color:var(--texte);}
 .lst-liste{max-height:220px;overflow-y:auto;border:1px solid var(--gris-brd);border-radius:4px;background:var(--input-bg);}
 .lst-o{display:flex;align-items:center;gap:10px;padding:6px 10px;font-size:13px;border-bottom:1px solid var(--gris-bg);cursor:pointer;color:var(--texte);}
 .lst-o:last-child{border-bottom:none;}
+.lst-liste.lst-fam{max-height:380px;}
+.lst-fam-t{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:6px 10px;font-size:12.5px;font-weight:800;
+  color:var(--texte);background:var(--gris-bg);border-bottom:1px solid var(--gris-brd);}
+.lst-fam-t>span:first-child{flex:1;}
+.lst-fam-a button{font-size:11px;padding:1px 7px;margin-left:4px;border:1px solid var(--gris-brd);border-radius:3px;background:var(--input-bg);color:var(--texte);cursor:pointer;}
 .lst-o:hover{background:var(--marine-lt);}
 .lst-o input{margin:0;flex-shrink:0;}
 .lst-o .lst-t{flex:1;}
@@ -170,6 +236,66 @@ body.dark .rappel-sauv{background:#2E2614;color:var(--texte);}
 .lst-ajout{display:flex;gap:6px;margin-top:8px;}
 .lst-ajout input{flex:1;min-width:0;padding:8px 10px;font-size:13px;border:1.5px solid var(--gris-brd);border-radius:3px;background:var(--input-bg);color:var(--texte);font-family:inherit;}
 .lst-ajout input:first-child{flex:0 0 150px;}
+/* Factures : lecture automatique */
+.btn-lire{margin-top:8px;background:var(--card-bg);border:1.5px solid var(--marine);border-radius:3px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--marine);cursor:pointer;font-family:inherit;}
+.btn-lire:disabled{opacity:.6;cursor:wait;}
+/* Options : recherche et tableau de bord */
+.rech-item{cursor:pointer;}
+.rech-item:hover{border-color:var(--marine);}
+.rech-type{display:inline-block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;padding:2px 6px;border-radius:3px;background:var(--marine-lt);color:var(--marine);margin-right:4px;}
+.rech-facture{background:var(--facture-lt);color:var(--facture);}
+.rech-trajet,.rech-km{background:var(--succes-lt);color:var(--succes);}
+.bord-tete{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;}
+.bord-sec{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--marine);margin:18px 0 8px;}
+.bord-note{font-size:11px;color:var(--gris-mid);margin-top:8px;line-height:1.5;}
+.bord-mois{display:flex;flex-direction:column;gap:4px;}
+.bm-l{display:grid;grid-template-columns:40px 1fr 62px 70px 70px;align-items:center;gap:8px;font-size:12px;}
+.bm-m{font-weight:700;color:var(--gris-mid);text-transform:capitalize;}
+.bm-barre{height:10px;background:var(--gris-bg);border-radius:5px;overflow:hidden;}
+.bm-barre span{display:block;height:100%;background:var(--marine);border-radius:5px;}
+body.dark .bm-barre span{background:var(--plein);}
+.bm-v{text-align:right;font-weight:700;}
+.bm-v2{color:var(--gris-mid);font-size:11px;text-align:right;}
+.bm-tete{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--gris-mid);border-bottom:1px solid var(--gris-brd);padding-bottom:4px;}
+.bq-form{display:flex;flex-direction:column;gap:8px;margin:4px 0 6px;}
+.bq-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.bq-ligne input{padding:6px 8px;font-size:13px;border:1px solid var(--gris-brd);border-radius:3px;background:var(--input-bg);color:var(--texte);font-family:inherit;}
+.bq-ligne input[type=text]{width:110px;}
+.bq-ligne input[type=date]{width:150px;}
+.bq-ligne input#bq-ret-note{flex:1;min-width:140px;}
+.bq-ligne .btn{font-size:12px;padding:6px 10px;}
+.bq-tit{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--marine);width:100%;}
+.bq-liste{display:flex;flex-direction:column;gap:3px;}
+.bq-ret{display:grid;grid-template-columns:90px 70px 1fr 28px;align-items:center;gap:6px;font-size:12px;padding:3px 0;border-bottom:1px solid var(--gris-brd);}
+.copie-sem{display:flex;justify-content:flex-end;margin:8px 0 2px;}
+.copie-sem .btn{font-size:12px;padding:7px 12px;}
+.bm-tete>span{font-size:inherit;font-weight:inherit;color:inherit;}
+.bm-zero{opacity:.55;}
+.bm-total{border-top:1px solid var(--gris-brd);padding-top:5px;margin-top:2px;}
+.bm-total .bm-m,.bm-total .bm-v,.bm-total .bm-v2{color:var(--marine);font-weight:800;}
+.bm-total .bm-barre{background:none;}
+.bm-vide{padding:14px 16px;border:1px dashed var(--gris-brd);border-radius:5px;color:var(--gris-mid);font-size:13px;line-height:1.5;}
+@media(max-width:600px){.bm-l{grid-template-columns:34px 1fr 50px 52px 56px;gap:5px;}.bm-tete{font-size:9px;letter-spacing:0;}.bm-tete span:nth-child(2){visibility:hidden;}}
+/* Révision : vérifications avant l'envoi */
+.rev-verifs{border-left-color:var(--accent)!important;background:#FFF8E7!important;color:#5c4a00!important;margin-bottom:10px;}
+.rev-verifs ul{margin:6px 0 0 18px;font-size:12px;line-height:1.6;}
+body.dark .rev-verifs{background:#2E2614!important;color:#F1DDA8!important;}
+/* Tutoriel de première ouverture */
+.tuto-overlay{position:fixed;inset:0;z-index:10000;background:rgba(10,14,22,.62);display:flex;align-items:center;justify-content:center;padding:16px;}
+.tuto-carte{position:relative;background:var(--card-bg);color:var(--texte);border-radius:10px;max-width:520px;width:100%;padding:28px 28px 20px;box-shadow:0 12px 40px rgba(0,0,0,.35);border-top:4px solid var(--rouge);max-height:calc(100vh - 32px);overflow-y:auto;}
+.tuto-passer{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--gris-mid);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;padding:6px;}
+.tuto-ico{font-size:38px;line-height:1;margin-bottom:10px;}
+.tuto-titre{font-size:19px;font-weight:800;color:var(--marine);margin-bottom:10px;}
+.tuto-txt{font-size:14px;line-height:1.6;}
+.tuto-txt p{margin-bottom:10px;}
+.tuto-txt code{background:var(--gris-bg);padding:1px 5px;border-radius:3px;font-size:13px;}
+.tuto-points{display:flex;justify-content:center;gap:7px;margin:14px 0;}
+.tuto-points span{width:8px;height:8px;border-radius:50%;background:var(--gris-brd);}
+.tuto-points span.on{background:var(--rouge);width:20px;border-radius:4px;}
+.tuto-nav{display:flex;justify-content:space-between;gap:10px;}
+/* Factures: retour en haut de la page */
+.btn-haut{display:block;margin:18px auto 4px;background:none;border:1.5px solid var(--gris-brd);border-radius:20px;padding:9px 20px;font-size:13px;font-weight:700;color:var(--marine);cursor:pointer;font-family:inherit;}
+.btn-haut:hover{border-color:var(--marine);background:var(--marine-lt);}
 /* Options > Version: zone de dépôt d'un .asar */
 .ver-depot{border:2px dashed var(--gris-brd);border-radius:4px;padding:16px;text-align:center;font-size:12px;color:var(--gris-mid);margin-bottom:12px;}
 body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine-lt);color:var(--marine);}
@@ -322,7 +448,6 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
 .jshd .jsdate{font-size:14px;font-weight:700;color:var(--marine);}
 .btnbal{margin-left:auto;background:var(--marine);color:#fff;border:none;border-radius:3px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.2px;}
 .btnbal:hover{background:var(--marine-mid);}
-body.dark .btnbal{background:var(--marine);}
 .jshd.idim .jsdate{color:var(--double);}
 .bpill{font-size:10px;font-weight:800;letter-spacing:.4px;padding:2px 8px;border-radius:2px;color:#fff;text-transform:uppercase;display:inline-block;}
 .pdbl{background:var(--double);}
@@ -331,6 +456,7 @@ body.dark .btnbal{background:var(--marine);}
 .jshd.isam{background:rgba(154,107,0,.10);border-left-color:var(--or);}
 .jshd.isam .jsdate{color:var(--or);}
 /* Perdiem sur la ligne d'heures: grisé tant qu'il n'est pas choisi */
+.note-filtre{grid-column:1/3;font-size:11.5px;font-style:italic;color:var(--gris-mid);line-height:1.3;cursor:help;}
 .eperdiem{grid-column:5/-1;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;align-items:center;}
 .eperdiem .pd{border:1.5px solid var(--gris-brd);background:var(--gris-bg);color:var(--gris-mid);opacity:.75;border-radius:20px;padding:6px 13px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;}
 .eperdiem .pd:hover{opacity:1;border-color:var(--marine-mid);}
@@ -470,11 +596,27 @@ body.dark .btnbal{background:var(--marine);}
 .rk-type{display:flex;gap:10px;font-size:12px;font-weight:700;color:var(--texte);}
 .rk-type label{display:flex;align-items:center;gap:4px;cursor:pointer;}
 .rk-vide{font-size:13px;color:var(--gris-mid);font-style:italic;padding:12px 0;}
+/* Plusieurs véhicules et relevés d'odomètre (2.15) */
+.rk-vbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;}
+.rk-vbar select{padding:8px 10px;font-size:13px;font-weight:700;border:1.5px solid var(--marine);border-radius:3px;background:var(--input-bg);color:var(--texte);font-family:inherit;min-width:200px;}
+.rk-vbtn{background:var(--card-bg);border:1.5px solid var(--gris-brd);border-radius:3px;padding:8px 12px;font-size:12px;font-weight:700;color:var(--marine);cursor:pointer;font-family:inherit;}
+.rk-vbtn:hover{border-color:var(--marine);}
+.rk-vbtn-del{color:var(--rouge);}
+#rk-releves{margin-top:14px;padding-top:12px;border-top:1px dashed var(--gris-brd);}
+.rk-rels{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.rk-rel{display:flex;align-items:center;gap:8px;background:var(--card-bg);border:1px solid var(--gris-brd);border-radius:4px;padding:4px 4px 4px 10px;font-size:12px;color:var(--texte);}
+.rk-rel .btndel{width:24px;height:24px;font-size:13px;}
+.rk-aide{font-size:12px;color:var(--gris-mid);margin-top:8px;line-height:1.5;}
+.rk-multi .rk-row{grid-template-columns:150px 90px 150px minmax(160px,1fr) minmax(130px,1fr) 150px 34px;}
+.rk-row select.rk-vtrajet{padding:0 8px;height:38px;font-size:12px;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rk-vbar #rk-vsel{width:340px!important;max-width:100%;flex:0 1 auto;}
 @media(max-width:900px){
   .rk-row{grid-template-columns:1fr 1fr;gap:8px;background:var(--card-bg);border:1px solid var(--gris-brd);border-radius:6px;padding:12px;margin-bottom:10px;}
   .rk-row>input[type=text]{grid-column:1/3;}
   .rk-row>.rk-type{grid-column:1/3;}
   .rk-row>.btndel{grid-column:1/3;justify-self:end;width:auto;padding:7px 20px;}
+  .rk-multi .rk-row{grid-template-columns:1fr 1fr;}
+  .rk-row>.rk-vtrajet{grid-column:1/3;}
 }
 
 .rev-sem{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--gris-brd);}
@@ -629,8 +771,11 @@ body.dark .btnbal{background:var(--marine);}
   .card{padding:16px 12px;border-radius:4px;}
 
   /* Header simplifié */
-  .hdr{padding:10px 12px;}
+  .hdr{padding:10px 12px;gap:8px;}
   .hdr img{height:30px;}
+  /* 4 boutons dans l'en-tête (🔎 📊 ⚙ 🌙) : le titre cède sa place sur un petit écran */
+  .hdr-ttl{display:none;}
+  .dark-toggle{padding:6px 9px;}
   .hdr-usr{display:none;} /* cacher sur très petit écran */
 
   /* Champs plus grands pour les doigts */
@@ -684,6 +829,8 @@ body.dark .btnbal{background:var(--marine);}
     <div class="hdr-div"></div>
     <div class="hdr-ttl"><div class="ht1">KiloHeure</div><div class="ht2">Feuille de temps — Export Maestro</div></div>
     <div class="hdr-sep"></div>
+    <button class="dark-toggle" id="rech-btn" onclick="ouvrirRecherche()" title="Rechercher dans toutes vos semaines">🔎</button>
+    <button class="dark-toggle" id="bord-btn" onclick="ouvrirBord()" title="Tableau de bord">📊</button>
     <button class="dark-toggle" id="menu-btn" onclick="ouvrirMenu()" title="Options">⚙</button>
     <button class="dark-toggle" id="dark-btn" onclick="togDark()" title="Mode sombre / clair">🌙</button>
     <div class="hdr-usr" id="badge-emp">Non identifié</div>
@@ -693,11 +840,12 @@ body.dark .btnbal{background:var(--marine);}
 
 <div class="pg">
   <div class="stepper">
-    <div class="si"><div class="sc active" id="sn1">1</div><div class="sl active" id="sl1">Identification</div></div>
+    <!-- Chaque étape se clique (2.18) : go() refuse encore de quitter l'Identification incomplète -->
+    <div class="si" role="button" tabindex="0" onclick="go(1)" onkeydown="if(event.key==='Enter')go(1)" title="Aller à l'identification"><div class="sc active" id="sn1">1</div><div class="sl active" id="sl1">Identification</div></div>
     <div class="sln" id="ln1"></div>
-    <div class="si"><div class="sc" id="sn3">2</div><div class="sl" id="sl3">Heures & Factures</div></div>
+    <div class="si" role="button" tabindex="0" onclick="go(3)" onkeydown="if(event.key==='Enter')go(3)" title="Aller aux heures et factures"><div class="sc" id="sn3">2</div><div class="sl" id="sl3">Heures & Factures</div></div>
     <div class="sln" id="ln3"></div>
-    <div class="si"><div class="sc" id="sn4">3</div><div class="sl" id="sl4">Révision & Export</div></div>
+    <div class="si" role="button" tabindex="0" onclick="go(4)" onkeydown="if(event.key==='Enter')go(4)" title="Aller à la révision"><div class="sc" id="sn4">3</div><div class="sl" id="sl4">Révision & Export</div></div>
   </div>
 
   <!-- ÉTAPE 1 -->
@@ -705,7 +853,7 @@ body.dark .btnbal{background:var(--marine);}
     <div class="card">
       <div class="chd"><div><div class="ct">Identification de l'employé</div><div class="cs">Remplissez une fois et sauvegardez — vos informations seront mémorisées pour les prochaines fois.</div></div></div>
       <div class="r2">
-        <div class="fld"><label>Numéro d'employé</label><input type="text" id="emp-num" placeholder="Ex: 123"></div>
+        <div class="fld"><label>Numéro d'employé</label><input type="text" id="emp-num" placeholder="Ex: 123" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></div>
         <div class="fld"><label>Compagnie</label>
           <select id="emp-cie">
             <option value="">— Sélectionner une compagnie —</option>
@@ -724,7 +872,14 @@ body.dark .btnbal{background:var(--marine);}
         <div class="fld"><label>Métier</label>
           <select id="emp-grp"><option value="L">— Sélectionner un métier —</option></select>
         </div>
-        <div class="fld"><label>Bon de travail</label><input type="text" id="emp-bon" placeholder="Optionnel"></div>
+        <!-- Le bon de travail part sur CHAQUE ligne du Excel (col. 24) : utile seulement
+             à l'employé qui travaille presque toujours sur le même projet (ex. ADMIN). -->
+        <div class="fld"><label>Bon de travail</label><input type="text" id="emp-bon" maxlength="10"
+          placeholder="Optionnel"
+          title="Optionnel. Le bon de travail est inscrit sur toutes vos lignes d'heures : remplissez-le seulement si vous travaillez presque toujours sur le même projet (ex. ADMIN).">
+          <!-- Sous la case plutôt que dans la case : sur un téléphone, un long texte
+               d'aide était coupé et ne se faisait pas défiler (demande de Gabriel, 6 déc 2026). -->
+          <div class="aide-champ">Seulement si presque toujours le même projet (ex. ADMIN)</div></div>
         <div class="fld"><label>Véhicule (no GV)</label><input type="text" id="emp-gv" placeholder="GV-1234" maxlength="12"
           onblur="this.value=normGV(this.value);majVehiculeRegistre();" style="text-transform:uppercase;"></div>
 
@@ -751,6 +906,7 @@ body.dark .btnbal{background:var(--marine);}
       </div>
       <div id="bandeau-envoi"></div>
       <div id="rappel-sauv"></div>
+      <div class="copie-sem"><button type="button" class="btn bgh" id="btn-copier-sem" onclick="copierSemainePrec()" title="Reprend les lignes d'heures de la dernière semaine saisie dans les journées encore vides">📋 Copier la semaine précédente</button></div>
       <div class="tabs">
         <button class="tabbtn active" id="tbh" onclick="swTab('h')">Heures travaillées <span class="tcnt" id="cnh">0</span></button>
         <button class="tabbtn" id="tbf" onclick="swTab('f')">Factures &amp; Remboursements <span class="tcnt" id="cnf">0</span></button>
@@ -762,12 +918,14 @@ body.dark .btnbal{background:var(--marine);}
       <div class="tpanel" id="pnk">
         <div class="rk-veh">
           <div class="rk-vtit">Véhicule</div>
+          <div class="rk-vbar" id="rk-vbar"></div>
           <div class="rk-vgrid">
             <div class="fld"><label>Véhicule</label><input type="text" id="rk-nom" placeholder="Ex: F-150" oninput="rkVeh('nom',this.value)"></div>
             <div class="fld"><label>No GV</label><input type="text" id="rk-gv" placeholder="Ex: GV-123" oninput="rkVeh('gv',this.value)"></div>
-            <div class="fld"><label>Odomètre initial (km)</label><input type="number" id="rk-odo" min="0" step="1" placeholder="Ex: 14250" oninput="rkVeh('odo',this.value)"></div>
+            <div class="fld"><label>Odomètre initial (km)</label><input type="number" inputmode="numeric" id="rk-odo" min="0" step="1" placeholder="Ex: 14250" oninput="rkVeh('odo',this.value)"></div>
             <div class="fld"><label>Date de l'odomètre initial</label><input type="date" id="rk-odod" oninput="rkVeh('odoDate',this.value)"></div>
           </div>
+          <div id="rk-releves"></div>
         </div>
         <div class="stit">Trajets de la semaine <span id="rk-sem" style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--gris-mid);"></span></div>
         <div id="rk-rows"></div>
@@ -775,9 +933,10 @@ body.dark .btnbal{background:var(--marine);}
         <div id="rk-tot"></div>
         <div class="stit">Bilan annuel <span id="rk-an" style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--gris-mid);"></span></div>
         <div class="rk-vgrid" style="margin-bottom:12px;">
-          <div class="fld"><label>Odomètre du véhicule en fin d'année (km)</label><input type="number" id="rk-odofin" min="0" step="1" placeholder="Relevé au 31 décembre" oninput="rkOdoFin(this.value)"></div>
+          <div class="fld"><label>Odomètre du véhicule en fin d'année (km)</label><input type="number" inputmode="numeric" id="rk-odofin" min="0" step="1" placeholder="Relevé au 31 décembre" oninput="rkOdoFin(this.value)"></div>
         </div>
         <div id="rk-bilan"></div>
+        <button class="rk-vbtn" style="margin-top:12px;" onclick="rkTelechargerPdf()">📄 Rapport annuel du registre (PDF)</button>
       </div>
       <div class="tpanel" id="pnf"
         ondragover="survolFactures(event)" ondragleave="quitterFactures(event)"
@@ -809,13 +968,19 @@ body.dark .btnbal{background:var(--marine);}
           </div>
           <div id="telmont-wrap" style="display:none;margin-top:12px;max-width:240px;">
             <label style="font-size:11px;font-weight:800;color:var(--marine);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px;">Montant hebdomadaire ($)</label>
-            <input type="number" id="tval" min="0" step="0.01" value="15" placeholder="Ex: 15.00"
+            <input type="number" inputmode="decimal" id="tval" min="0" step="0.01" value="15" placeholder="Ex: 15.00"
               style="width:100%;padding:10px 12px;font-size:15px;font-weight:700;border:1.5px solid var(--marine);border-radius:3px;">
           </div>
         </div>
+        <!-- Avec plusieurs dépenses, la liste est longue : retour en haut d'un clic -->
+        <button class="btn-haut" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Retour en haut de la page</button>
       </div>
       <div class="navbtns">
         <button class="btn bgh" onclick="go(1)">Retour</button>
+        <button class="btn bsave" id="btn-save3" onclick="sauvegarder(this)">
+          <span class="exp-icon">💾</span>
+          <span class="exp-txt"><span class="exp-lbl">Enregistrer la feuille</span><span class="exp-sub">Continuer plus tard</span></span>
+        </button>
         <button class="btn bpr" onclick="go(4)">Réviser</button>
       </div>
     </div>
@@ -831,6 +996,7 @@ body.dark .btnbal{background:var(--marine);}
         <button class="btn bgh" onclick="naviguerSemaine(1)">Semaine suivante ▶</button>
       </div>
       <div id="rev-envoi"></div>
+      <div id="rev-verifs"></div>
       <div class="astrip ai" id="rinfo"></div>
       <!-- Récap heures par type de taux -->
       <div class="recap-taux" id="recap-taux"></div>
@@ -852,7 +1018,7 @@ body.dark .btnbal{background:var(--marine);}
       </div>
       <div class="navbtns">
         <button class="btn bgh" onclick="go(3)">Modifier</button>
-        <button class="btn bsave" onclick="sauvegarder()">
+        <button class="btn bsave" onclick="sauvegarder(this)">
           <span class="exp-icon">💾</span>
           <span class="exp-txt"><span class="exp-lbl">Enregistrer</span><span class="exp-sub">Continuer plus tard</span></span>
         </button>
@@ -878,6 +1044,29 @@ body.dark .btnbal{background:var(--marine);}
 
 </div>
 
+<!-- ══ RECHERCHE et TABLEAU DE BORD : fenêtres à part, ouvertes par l'en-tête
+     (sortis des Options le 6 déc 2026, demande de Gabriel) ══ -->
+<div id="rech-overlay" class="mnu-overlay" onclick="if(event.target===this)fermerFenetre('rech')">
+  <div class="mnu-panel">
+    <div class="mnu-head"><span class="mnu-titre">🔎 Rechercher dans toutes vos semaines</span>
+      <button class="mnu-close" onclick="fermerFenetre('rech')">✕</button></div>
+    <div class="mnu-body">
+        <input type="text" id="rech-txt" placeholder="Ex: Petro-Canada, G7274, hôtel, Coaticook…" oninput="rechercher(this.value)"
+          style="width:100%;padding:11px 12px;font-size:14px;border:1.5px solid var(--gris-brd);border-radius:3px;margin-bottom:10px;background:var(--input-bg);color:var(--texte);font-family:inherit;">
+        <div style="font-size:11px;color:var(--gris-mid);margin-bottom:10px;">Heures (projet, activité, commentaire), factures (fournisseur, description, numéro, montant) et trajets du registre KM. Cliquez un résultat pour ouvrir sa semaine.</div>
+        <div id="rech-res"></div>
+    </div>
+  </div>
+</div>
+<div id="bord-overlay" class="mnu-overlay" onclick="if(event.target===this)fermerFenetre('bord')">
+  <div class="mnu-panel">
+    <div class="mnu-head"><span class="mnu-titre">📊 Tableau de bord</span>
+      <span style="display:flex;gap:8px;align-items:center;"><select id="bord-an" data-sans-ts="1" onchange="mnuBord()" style="width:auto;padding:6px 10px;font-size:13px;"></select>
+      <button class="mnu-close" onclick="fermerFenetre('bord')">✕</button></span></div>
+    <div class="mnu-body"><div id="bord-contenu"></div></div>
+  </div>
+</div>
+
 <!-- ══ MODAL OPTIONS ══ -->
 <div id="menu-overlay" class="mnu-overlay" onclick="if(event.target===this)fermerMenu()">
   <div class="mnu-panel">
@@ -893,7 +1082,6 @@ body.dark .btnbal{background:var(--marine);}
       <button class="mnu-tab" data-tab="registrekm" onclick="mnuTab('registrekm')">Registre KM</button>
       <button class="mnu-tab" data-tab="driversnote" onclick="mnuTab('driversnote')">Driversnote</button>
       <button class="mnu-tab" data-tab="listes" onclick="mnuTab('listes')">Listes</button>
-      <button class="mnu-tab" data-tab="version" onclick="mnuTab('version')">Version</button>
       <button class="mnu-tab" data-tab="copies" onclick="mnuTab('copies')">Sauvegarde</button>
     </div>
     <div class="mnu-body">
@@ -909,8 +1097,25 @@ body.dark .btnbal{background:var(--marine);}
         <div id="mnu-user-info" class="mnu-user-card"></div>
         <div class="mnu-actions">
           <button class="btn bgh" onclick="fermerMenu();go(1)">Modifier mon profil</button>
+          <button class="btn bgh" onclick="fermerMenu();tutoOuvrir()">Revoir le tutoriel</button>
           <button class="btn bdanger" onclick="effacerProfil()">Effacer le profil</button>
         </div>
+        <div class="mnu-lbl" style="margin-top:22px;">Saisie des heures</div>
+        <div style="font-size:12px;color:var(--gris-mid);margin-bottom:10px;line-height:1.6;">
+          Comment KiloHeure lit une heure tapée au clavier dans les champs Début et Fin.
+        </div>
+        <div class="saisie-opt">
+          <div class="saisie-titre">Un point ou une virgule (ex. <code>9.3</code>, <code>9,25</code>) veut dire :</div>
+          <label><input type="radio" name="saisie-point" value="hm" onchange="setSaisie('point',this.value)"> heures et minutes — <code>9.3</code> = 9 h 30, <code>9.25</code> = 9 h 25, <code>9.03</code> = 9 h 03</label>
+          <label><input type="radio" name="saisie-point" value="dec" onchange="setSaisie('point',this.value)"> heures décimales — <code>9.5</code> = 9 h 30, <code>9.25</code> = 9 h 15, <code>9.3</code> = 9 h 18</label>
+        </div>
+        <div class="saisie-opt">
+          <div class="saisie-titre">Arrondir l'heure :</div>
+          <label><input type="radio" name="saisie-arrondi" value="15" onchange="setSaisie('arrondi',this.value)"> au quart d'heure le plus proche (recommandé)</label>
+          <label><input type="radio" name="saisie-arrondi" value="5" onchange="setSaisie('arrondi',this.value)"> aux 5 minutes</label>
+          <label><input type="radio" name="saisie-arrondi" value="1" onchange="setSaisie('arrondi',this.value)"> pas d'arrondi (minute exacte)</label>
+        </div>
+        <div id="saisie-apercu" class="saisie-apercu"></div>
       </div>
       <div class="mnu-sec" id="mnu-hheures">
         <div class="mnu-lbl">Semaines enregistrées</div>
@@ -989,6 +1194,14 @@ body.dark .btnbal{background:var(--marine);}
           <input type="file" id="sauv-fichier" accept=".kiloheure,.json,application/json" style="display:none" onchange="importerDonnees(this.files[0]);this.value='';">
         </div>
         <div id="sauv-derniere" class="sauv-derniere"></div>
+        <div class="seul-tel">
+          <div class="mnu-lbl" style="margin-top:22px;">Copies faites avant chaque nouvelle version</div>
+          <div style="font-size:12px;color:var(--gris-mid);margin-bottom:12px;line-height:1.6;">
+            Quand KiloHeure se met à jour, une copie de vos données est faite sur ce téléphone avant tout changement
+            (3 dernières gardées). Si quelque chose manque après une mise à jour, restaurez la copie.
+          </div>
+          <div id="mnu-copies-web"></div>
+        </div>
         <div id="mnu-copies-electron">
           <div class="mnu-lbl" style="margin-top:22px;">Copies automatiques sur cet ordinateur</div>
           <div style="font-size:12px;color:var(--gris-mid);margin-bottom:12px;line-height:1.6;">
@@ -1002,19 +1215,9 @@ body.dark .btnbal{background:var(--marine);}
           </div>
         </div>
       </div>
-      <div class="mnu-sec" id="mnu-version">
-        <div class="mnu-lbl">Version utilisée</div>
-        <div style="font-size:12px;color:var(--gris-mid);margin-bottom:12px;line-height:1.6;">
-          Pour ajouter une version, glissez son fichier <strong>.asar</strong> dans la fenêtre de KiloHeure.
-          L'application redémarre sur la version choisie. Toutes les versions utilisent les mêmes données.
-          Dans une version qui n'a pas cet onglet (2.11 et avant), <strong>Ctrl+Maj+V</strong> ouvre ce même choix.
-        </div>
-        <div class="ver-depot" id="ver-depot">Glissez un fichier <strong>.asar</strong> ici</div>
-        <div id="mnu-ver-list"></div>
-        <div class="mnu-actions" style="margin-top:12px;">
-          <button class="btn bgh" onclick="window.kiloheureAPI.versionsOuvrirDossier()">Ouvrir le dossier Versions</button>
-        </div>
-      </div>
+      <!-- Onglet « Version » retiré (6 déc 2026, demande de Gabriel : ne sert plus).
+           Un .asar glissé dans la fenêtre s'installe encore (installerVersionGlissee),
+           et Ctrl+Maj+V du lanceur (main.js) permet toujours de changer de version. -->
       <div class="mnu-sec" id="mnu-hfactures">
         <div class="mnu-lbl">Toutes les factures &amp; remboursements</div>
         <div id="mnu-hf-list"></div>
@@ -1039,7 +1242,13 @@ body.dark .btnbal{background:var(--marine);}
 const IS_ELECTRON = !!(window.kiloheureAPI);
 let __store = {};
 let __saveTimer = null;
-const IDB_NOM='kiloheure', IDB_MAG='donnees', IDB_CLE='store', IDB_PIECES='pieces';
+// Canal TEST (6 déc 2026) : la version d'essai vit à lac-gab.github.io/kiloheure-test,
+// la stable à lac-gab.github.io/kiloheure. Même site (même « origine ») = même
+// IndexedDB et même localStorage pour le navigateur : sans un nom de base à part,
+// une bêta lirait, migrerait et écraserait les données de la version stable des
+// employés. Le canal test a donc sa propre base et ne reprend rien du localStorage.
+const CANAL_TEST = !IS_ELECTRON && /\/kiloheure-test(\/|$)/.test(location.pathname);
+const IDB_NOM=CANAL_TEST?'kiloheure-test':'kiloheure', IDB_MAG='donnees', IDB_CLE='store', IDB_PIECES='pieces';
 function idbOuvrir(){
   return new Promise((res,rej)=>{
     // Version 2: ajoute le magasin des pièces justificatives (photos, PDF)
@@ -1064,6 +1273,7 @@ async function idbFaire(mag,mode,action){
 const idbLire=()=>idbFaire(IDB_MAG,'readonly',m=>m.get(IDB_CLE)).catch(()=>null);
 const idbEcrire=obj=>idbFaire(IDB_MAG,'readwrite',m=>m.put(obj,IDB_CLE)).then(()=>true,()=>false);
 function persister(){
+  if(window.__figer)return; // restauration d'une copie en cours (rechargement)
   clearTimeout(__saveTimer);
   __saveTimer=setTimeout(()=>{
     if(IS_ELECTRON)window.kiloheureAPI.saveAll(JSON.stringify(__store)).catch(()=>{});
@@ -1080,6 +1290,61 @@ if(IS_ELECTRON&&window.kiloheureAPI.activerFenetre){
   window.confirm=m=>{const r=_confirm(m);reactiver();return r;};
 }
 
+// ── Copie de sécurité du téléphone avant une nouvelle version (6 déc 2026) ──
+// L'ordinateur copie déjà son fichier (main.js, « avant-version »). Le téléphone,
+// lui, n'avait que la sauvegarde manuelle : si une migration de la nouvelle
+// version tournait mal, l'employé perdait ce qu'il avait saisi depuis.
+// On garde donc, dans la même base IndexedDB (magasin « donnees », autre clé),
+// une copie intégrale du store AVANT toute migration, quand la version change.
+// Les photos (magasin « pieces ») ne sont jamais effacées : pas besoin de les copier.
+// Les 3 dernières copies sont gardées. Options > Sauvegarde permet d'y revenir.
+const VER_KEY='kiloheure_version_derniere', COPIE_PREFIXE='copie-avant-version-';
+async function copieAvantVersionWeb(d){
+  try{
+    const av=d[VER_KEY]||'';
+    if(av===APP_VERSION)return;
+    // Rien à protéger sur un appareil neuf
+    if(Object.keys(d).some(k=>k!==VER_KEY)){
+      const ts=Date.now();
+      await idbFaire(IDB_MAG,'readwrite',m=>m.put({ts,de:av||'version antérieure',vers:APP_VERSION,store:d},COPIE_PREFIXE+ts));
+      const cles=(await idbFaire(IDB_MAG,'readonly',m=>m.getAllKeys())||[]).filter(k=>String(k).startsWith(COPIE_PREFIXE)).sort();
+      for(const k of cles.slice(0,Math.max(0,cles.length-3)))await idbFaire(IDB_MAG,'readwrite',m=>m.delete(k));
+    }
+    __store[VER_KEY]=APP_VERSION;
+    await idbEcrire({...__store});
+  }catch(e){}
+}
+async function copiesAvantVersionWeb(){
+  try{
+    const cles=(await idbFaire(IDB_MAG,'readonly',m=>m.getAllKeys())||[]).filter(k=>String(k).startsWith(COPIE_PREFIXE)).sort().reverse();
+    const out=[];
+    for(const k of cles){const c=await idbFaire(IDB_MAG,'readonly',m=>m.get(k));if(c)out.push({cle:k,ts:c.ts,de:c.de,vers:c.vers});}
+    return out;
+  }catch(e){return [];}
+}
+async function mnuCopiesWeb(){
+  const el=document.getElementById('mnu-copies-web'); if(!el||IS_ELECTRON)return;
+  const l=await copiesAvantVersionWeb();
+  el.innerHTML=l.length?l.map(c=>`<div class="mnu-item"><div class="mi-main">Avant le passage à la ${echapHtml(c.vers)}
+      <div class="mi-sub">${libEnvoi(c.ts)} — vos données en ${echapHtml(c.de)}</div></div>
+      <button onclick="restaurerCopieWeb('${c.cle}')">Restaurer</button></div>`).join('')
+    :'<div class="mnu-vide">Aucune copie pour l\'instant : une copie est faite automatiquement à chaque nouvelle version.</div>';
+}
+async function restaurerCopieWeb(cle){
+  const c=await idbFaire(IDB_MAG,'readonly',m=>m.get(cle)).catch(()=>null);
+  if(!c||!c.store){alert('Copie introuvable.');return;}
+  if(!confirm('Remettre vos données telles qu\'elles étaient le '+libEnvoi(c.ts)+'?\n\nCe que vous avez saisi depuis sera remplacé (l\'état actuel est d\'abord mis de côté dans une copie). Les photos ne sont pas touchées.'))return;
+  const ts=Date.now();
+  await idbFaire(IDB_MAG,'readwrite',m=>m.put({ts,de:'état avant restauration',vers:APP_VERSION,store:{...__store}},COPIE_PREFIXE+ts));
+  // La copie est remise sous la version actuelle : pas de nouvelle copie au redémarrage
+  const s={...c.store,[VER_KEY]:APP_VERSION};
+  // Plus aucune écriture avant le rechargement : la sauvegarde automatique
+  // réécrirait par-dessus la semaine encore en mémoire
+  window.__figer=true; clearTimeout(__saveTimer);
+  __store=s; await idbEcrire(s);
+  location.reload();
+}
+
 function stGet(k){ return __store[k] !== undefined ? __store[k] : null; }
 function stSet(k,v){ __store[k]=String(v); persister(); }
 function stRemove(k){ delete __store[k]; persister(); }
@@ -1089,12 +1354,12 @@ async function stInit(){
     try{ if(window.kiloheureAPI.piecesBase)PIECES_BASE=await window.kiloheureAPI.piecesBase(); }catch(e){}
   } else {
     const d=await idbLire();
-    if(d){ __store=d; }
+    if(d){ __store=d; await copieAvantVersionWeb(d); }
     else {
       // Première ouverture sur ce téléphone: reprendre les données d'une ancienne
       // version mobile (localStorage, même adresse) si elles existent.
       __store={};
-      try{
+      if(!CANAL_TEST)try{
         for(let i=0;i<localStorage.length;i++){
           const k=localStorage.key(i);
           if(/^(gemitech_|kiloheure_|driversnote_)/.test(k))__store[k]=localStorage.getItem(k);
@@ -1299,17 +1564,202 @@ function sauverListes(){stSet(LISTES_KEY,JSON.stringify(listes()));}
 // (les lignes qui l'utilisent s'affichent encore) et revient au besoin au
 // démarrage suivant par ciActivite().
 let CODES_BASE=0;
+// Un même code peut avoir plusieurs descriptions selon le type de projet
+// (ex. G1403 = « Analyse d'huile » en entretien, « Étude court-circuit » en
+// ingénierie) : avec une description, on cherche le couple code + description
+// (alias), sinon le code seul. Maestro ne reçoit que le code.
 function ajouterActiviteCodes(code,lbl){
-  let i=CODES.findIndex(c=>c.act===code);
+  let i=lbl?CODES.findIndex(c=>c.act===code&&c.label===lbl):CODES.findIndex(c=>c.act===code);
   if(i<0){CODES.push({label:lbl||code,act:code,grp:'L',prime:''});i=CODES.length-1;}
   return i;
 }
 function chargerActivitesPerso(){
   if(!CODES_BASE)CODES_BASE=CODES.length;
   (listes().actPerso||[]).forEach(a=>ajouterActiviteCodes(a.code,a.lbl));
+  // Codes connus seulement par un projet (ex. G1409 « Jeux de barres » sur G7274)
+  Object.values(listes().actProj||{}).forEach(m=>Object.keys(m||{}).forEach(ajouterCodeParProjet));
+  codesMaestro.forEach(ajouterCodeParProjet); // ex. G1404-G1409, 73050, 73200 (relevé Maestro)
 }
-// Position d'une activité dans CODES, ajoutée si elle n'y est plus
-const ciActivite=act=>act?ajouterActiviteCodes(act):0;
+// ── Descriptions par projet (vu dans Maestro le 5 déc 2026) ──
+// Dans Maestro, chaque projet a SA liste d'activités : G1403 = « Disjoncteur »
+// sur G7274, « Ingénierie » sur G7361, « Analyse d'huile » en entretien.
+// listes().actProj = { G7361: { G1403:'Ingénierie', … } }. Sur un projet décrit,
+// la ligne d'heures affiche cette description; ailleurs, celle de la liste.
+// Seul le libellé change : Maestro reçoit toujours le code.
+const normProjDesc=p=>normProj(String(p||'').trim().toUpperCase());
+// ── Activités de chaque projet actif, relevées dans Maestro (2.19) ──
+// Lues le 7 déc 2026 dans Heures > Valeurs par défaut > Activité « … », projet
+// par projet (G7361 à G7435, GDDA, GDDAMTL), en ne gardant que les activités
+// « A - Active ». Karl-Andrew Francoeur : les activités des projets actuels ne
+// changeront plus; les projets futurs auront UNE liste commune (à venir).
+// Seulement des numéros et des codes : aucun nom de projet ni de client (page publique).
+// Les activités de dépense (G0111 Revenus, G91xx repas/hôtel/km/avion, G9201
+// Extras) ne sont pas offertes sur une ligne d'heures : elles passent par les
+// primes et les cartes de dépense.
+// Un projet absent de cette table (futur, G9999, ADMIN, PAIE…) garde le menu complet.
+const ACT_BASE={G1101:'Temps de transport',G1201:'Gestion',G1301:'Formation/Accueil',G2901:'Rapport',G8101:'Matériel et services'};
+const ACT_GABARITS={
+  INSTALLATION:{G1202:'Préparation en atelier',G1204:'Commande matériaux',G1401:'Préparation en chantier',G1402:'Dessins',
+    G1403:'Ingénierie',G1404:'Installation',G1405:'Essais électriques'},
+  ENTRETIEN:{G1202:'Préparation en atelier',G1401:'Entretien',G1402:'Thermographie',G1403:"Analyse d'huile"},
+  VPO:{G1202:'Préparation en atelier',G1401:'Transformateur de puissance',G1402:'Transformateur de mesure',G1403:'Disjoncteur',
+    G1404:'Relais',G1405:'Sectionneur',G1406:'Malt',G1407:'Parafoudre',G1408:'Banc de batteries',G1409:'Jeux de barres'},
+  APPEL:{G1401:'Transformateur',G1402:'Disjoncteur',G1403:'Sectionneur',G1404:'Relais divers',G1405:'Câble',G1406:'Autres équipements'},
+  ETUDES:{G1401:'Relevés au chantier',G1402:'Modélisation Easy Power',G1403:'Étude court-circuit',G1404:'Étude de coordination',
+    G1405:'Étude arc-flash',G1406:'Fabrication des étiquettes',G1407:'Pose des étiquettes',G1408:'Prise de données HQ'},
+  MESURAGE:{G1401:'Prise de données client',G1402:'Programmation',G1403:'Travaux chantier',G1404:'Extraction données'},
+};
+// Projet → gabarit, ou [gabarit, écarts] (null = activité fermée sur ce projet),
+// ou un objet = liste complète propre au projet.
+const ACT_PROJETS=(()=>{
+  const t={},g=(liste,gab)=>liste.split(' ').forEach(p=>t[p]=gab);
+  g('G7361 G7363 G7376 G7384 G7399 G7403 G7407 G7408 G7409 G7414 G7431','INSTALLATION');
+  g('G7364 G7365 G7366 G7367 G7369 G7371 G7372 G7374 G7375 G7378 G7379 G7380 G7381 G7382 G7383 G7386 G7389 G7390 '+
+    'G7393 G7394 G7401 G7402 G7410 G7411 G7412 G7413 G7416 G7417 G7418 G7419 G7420 G7422 G7424 G7425 G7426 G7427 G7428 G7429','ENTRETIEN');
+  g('G7368 G7373 G7385 G7387 G7388 G7406','VPO');
+  g('G7395 G7396 G7400 G7404 G7405','APPEL');
+  g('G7397 G7398','ETUDES');
+  g('G7421','MESURAGE');
+  t.G7391=['ENTRETIEN',{G1402:'Thermographie 2026',G1403:'Thermographie 2027'}];
+  t.G7432=['ETUDES',{G1408:null}];
+  t.G7435=['ENTRETIEN',{G1201:null}];
+  t.G7415={G8101:'Matériel et services'};   // toutes les activités de main-d'œuvre sont fermées
+  t.GDDA={70009:'Salaires - Administration',73050:"Frais d'hébergement",73150:'Frais de repas',73200:'Frais de déplacement'};
+  t.GDDAMTL={70009:'Salaires - Administration',73150:'Frais de représentation',73200:'Frais de déplacement'};
+  // 2e passe (7 déc 2026, soir) : projets plus anciens encore ouverts, tirés des
+  // dossiers de contrats modifiés en 2025-2026 et vérifiés un par un dans Maestro.
+  // Mêmes gabarits; écarts notés. G7208 et G5276 (anciennes chartes de 40+
+  // activités) ne sont PAS ici : ils gardent le menu complet.
+  g('G7359 G7358 G7356 G7350 G7338 G7332 G7327 G7326 G7314 G7289 G7288 G7282 G7265 G7263 G7262 G7254 G7233 G7231 '+
+    'G7215 G7214 G7213 G7166 G7156 G7004 G6960','INSTALLATION');
+  g('G7360 G7355 G7354 G7352 G7351 G7349 G7347 G7345 G7343 G7342 G7339 G7336 G7331 G7325 G7319 G7317 G7316 G7309 '+
+    'G7306 G7303 G7302 G7301 G7300 G7298 G7297 G7296 G7293 G7284 G7280 G7276 G7273 G7272 G7270 G7259 G7235 G7234 '+
+    'G7230 G7221 G7219 G7209 G7165 G7154 G7153 G7135 G7124 G7068 G6964 G6800','ENTRETIEN');
+  g('G7357 G7329 G7324 G7323 G7322 G7311 G7310 G7294 G7291 G7277 G7274 G7271 G7258 G7257 G7255 G7251 G7248 G7243 '+
+    'G7242 G7241 G7239 G7228 G7227 G7198 G7163 G7162 G7147 G7143 G7138 G7131 G7118 G7074 G7071 G7054 G7024 '+
+    'G6974 G6959 G6850 G6824','VPO');
+  g('G7340','APPEL');
+  g('G6920','ETUDES');
+  g('G7344 G7260','MESURAGE');
+  'G7341 G7334 G7333 G7318 G7308 G7299 G7269 G7267 G7266 G7224 G7200 G7150 G7149 G7085 G7082'.split(' ')
+    .forEach(p=>t[p]=['ETUDES',{G1408:null}]);
+  t.G6834=['ETUDES',{G1408:null,G1401:'Étude de mise en service'}];
+  t.G7132=t.G7057=['VPO',{G1410:'Autres'}];
+  t.G7148=['VPO',{G1401:'Transformateur de courant',G1402:'Transformateur de tension'}];
+  t.G6884=['VPO',{G1410:'Armoire',G1411:'CT/PT',G1412:'Run de câble',G1413:'Installation'}];
+  t.G7250={G1201:'Gestion',G8101:'Matériel et services'};
+  // G7195 : une activité par usine du client. Leurs noms dans Maestro sont des
+  // noms de lieux : libellé neutre ici (page publique). Pas de G8101 (complétée).
+  t.G7195={G1201:'Gestion',G1401:'Entretien',G1402:'Usine (site 1)',G1403:'Usine (site 2)',G1404:'Usine (site 3)',
+    G1405:'Usine (site 4)',G1406:'Usine (site 5)',G1407:'Usine (site 6)'};
+  t.G7115={...ACT_BASE,G1202:'Préparation en atelier',G1203:'Préparation de MES',G1401:'Transformateur de puissance',
+    G1402:'Transformateur de mesure',G1403:'Disjoncteur',G1404:'Modélisation Easy Power',G1405:'Fabrication étiquettes',
+    G1406:'Prise de données HQ',G1407:'Étude Arc-Flash',G1408:'Étude Court-Circuit',G1409:'Étude Coordination'};
+  t.G6793={...ACT_BASE,G1202:'Commande matériaux',G1401:'Relevés en chantier',G1402:'Étude protection & réglages',
+    G1403:'Programmation',G1404:'Travaux en chantier',G1405:'Essais électriques',G1406:'Dessins et ingénierie'};
+  t.G6743={...ACT_BASE,G1101:'Mobilisation/Démobilisation (transport)',G1801:'Relevés',G1802:'Analyse de faisabilité',
+    G1803:'Dessiner unifilaire préliminaire',G1804:"Plan d'implantation préliminaire",G1805:'Dimensionnement appareillages',
+    G1806:'Étude de court-circuit',G1807:"Étude d'écoulement de puissance",G1808:'Évaluation budgétaire des scénarios',
+    G1809:'Évaluation des délais de réalisation'};
+  t.G6015={G1101:'Mobilisation/Démobilisation (transport)',G8101:'Matériel et services'};
+  return t;
+})();
+// Liste commune des PROJETS FUTURS, reçue de Karl-Andrew Francoeur (Excel
+// « Activités Maestro », 7 déc 2026). Numérotation différente des projets actuels
+// (ex. G1204 = « Préparation en chantier » ici, « Commande matériaux » sur les
+// projets d'installation actuels) : elle ne s'applique qu'à un chantier G####
+// absent de ACT_PROJETS. Toutes ne sont pas ouvertes sur chaque projet (selon son
+// gabarit), mais G1401 Entretien l'est toujours (Gabriel). G8101 ajouté : valide
+// sur tous les projets (achats).
+const ACT_KARL={G1101:'Temps de transport',G1201:'Gestion',G1202:'Préparation en atelier',G1203:'Commande matériaux',
+  G1204:'Préparation en chantier',G1301:'Formation',G1401:'Entretien',G1402:'Thermographie',G1403:"Analyse d'huile",
+  G1404:'Installation',G1405:'Dessins',G1406:'Ingénierie',G1407:'Essais électriques',G1408:'Relevés au chantier',
+  G1409:'Modélisation Easy Power',G1410:'Étude court-circuit',G1411:'Étude de coordination',G1412:'Étude arc-flash',
+  G1413:'Fabrication des étiquettes',G1414:'Pose des étiquettes',G1415:'Transformateur de puissance',
+  G1416:'Transformateur de mesure',G1417:'Disjoncteur',G1418:'Relais',G1419:'Sectionneur',G1420:'Malt',
+  G1421:'Parafoudre',G1422:'Banc de batteries',G1423:'Jeux de barres',G1424:'Câbles',G1425:'Autres équipements',
+  G1426:'Prise de données client',G1427:'Programmation',G1428:'Extraction données',G1429:'Étude protection & réglages',
+  G1430:'Réception transformateur',G1431:'Investigation',G1432:'Essais électriques préliminaires',G1433:'Réparations',
+  G1434:'Essais finaux',G1435:"Traitement de l'huile",G1436:'Renvoi équipement',G2901:'Rapport',G8101:'Matériel et services',
+  G9201:'Extras'};
+// Projet futur = numéro plus grand que le dernier projet relevé (G7435 le 7 déc
+// 2026). PAS « tout G#### absent du relevé » : des projets plus anciens sont
+// encore ouverts dans Maestro (ex. G7274, G7200, G6800) avec l'ANCIENNE
+// numérotation : ceux relevés à la 2e passe sont dans ACT_PROJETS, les autres
+// gardent le menu complet. G9999 = « Projets divers ».
+const DERNIER_PROJET_RELEVE=7435;
+const projetFutur=p=>/^G\d{4}$/.test(p)&&p!=='G9999'&&+p.slice(1)>DERNIER_PROJET_RELEVE&&!ACT_PROJETS[p];
+// { code: description } des activités Maestro du projet, ou null si inconnu
+function actsMaestro(proj){
+  const p=normProjDesc(proj);
+  if(projetFutur(p))return {...ACT_KARL};
+  const def=ACT_PROJETS[p];
+  if(!def)return null;
+  if(typeof def==='object'&&!Array.isArray(def))return {...def};
+  const [gab,ecarts]=Array.isArray(def)?def:[def,null];
+  const r={...ACT_BASE,...ACT_GABARITS[gab]};
+  Object.entries(ecarts||{}).forEach(([c,d])=>{if(d===null)delete r[c];else r[c]=d;});
+  return r;
+}
+// ── Filtre d'activité par famille de projets (2.19.2, demande de Gabriel) ──
+// Le même code ne veut pas dire la même chose d'un projet à l'autre (G1401 =
+// « Préparation en chantier » en installation, « Transformateur de puissance » en
+// VPO). Une coche par code ne peut donc pas filtrer les projets relevés : la coche
+// porte sur le couple code + description de Maestro, dans une famille.
+// Famille = le gabarit du projet (INSTALLATION, ENTRETIEN…), 'P:<projet>' pour un
+// projet à liste propre, 'KARL' pour un projet futur (coches de listes().act),
+// null pour un projet inconnu (ADMIN, PAIE, G9999, ancien hors relevé : pas de filtre).
+// Mémoire : listes().actMasq = { FAMILLE: ['G1402|Thermographie', …] }, les couples
+// MASQUÉS (une activité nouvelle reste donc offerte). Maestro reçoit toujours le code.
+const FAM_TITRES={INSTALLATION:'Installation',ENTRETIEN:'Entretien',VPO:'VPO',APPEL:'Appel de service',
+  ETUDES:'Études & coordination',MESURAGE:'Mesurage'};
+function familleProjet(proj){
+  const p=normProjDesc(proj);if(!p)return null;
+  if(projetFutur(p))return 'KARL';
+  const def=ACT_PROJETS[p];
+  if(!def)return null;
+  if(typeof def==='string')return def;
+  if(Array.isArray(def))return def[0];
+  return 'P:'+p;
+}
+const titreFamille=f=>f.startsWith('P:')?'Projet '+f.slice(2):(FAM_TITRES[f]||f);
+const cleAct=(code,desc)=>code+'|'+desc;
+const actMasquee=(fam,code,desc)=>{const m=(listes().actMasq||{})[fam];return !!m&&m.includes(cleAct(code,desc));};
+// [{fam, titre, items:[{code, desc, projets:[…] si le couple n'est pas sur tous les projets}]}]
+function famillesCatalogue(){
+  const fams={};
+  Object.keys(ACT_PROJETS).forEach(p=>{
+    const f=familleProjet(p),m=actsMaestro(p);if(!f||!m)return;
+    const F=fams[f]=fams[f]||{fam:f,projets:[],couples:{}};
+    F.projets.push(p);
+    Object.entries(m).forEach(([code,desc])=>{const k=cleAct(code,desc);(F.couples[k]=F.couples[k]||{code,desc,projets:[]}).projets.push(p);});
+  });
+  const ordre=[...Object.keys(FAM_TITRES)];
+  return Object.values(fams)
+    .sort((a,b)=>{const ia=ordre.indexOf(a.fam),ib=ordre.indexOf(b.fam);return (ia<0?99:ia)-(ib<0?99:ib)||a.fam.localeCompare(b.fam);})
+    .map(F=>({fam:F.fam,titre:titreFamille(F.fam),projets:F.projets,
+      items:Object.values(F.couples).sort((a,b)=>a.code.localeCompare(b.code)||a.desc.localeCompare(b.desc))
+        .map(c=>({code:c.code,desc:c.desc,projets:c.projets.length<F.projets.length?c.projets.sort():null}))}));
+}
+const codesMaestro=new Set([...Object.keys(ACT_PROJETS).flatMap(p=>Object.keys(actsMaestro(p))),...Object.keys(ACT_KARL)]);
+// Descriptions du projet : celles de Maestro, puis celles ajoutées à la main
+// dans Options > Listes (elles ont le dernier mot sur le libellé).
+function descsProjet(proj){
+  const p=normProjDesc(proj);if(!p)return null;
+  const m=actsMaestro(p),u=(listes().actProj||{})[p];
+  return (m||u)?{...(m||{}),...(u||{})}:null;
+}
+// Un code absent de la liste générale n'est offert que sur les projets qui le décrivent
+function ajouterCodeParProjet(code){
+  if(!CODES.some(c=>c.act===code))CODES.push({label:code+' — selon le projet',act:code,grp:'L',prime:'',parProjet:true});
+}
+// Position d'une activité dans CODES (code + description retenue sur la ligne),
+// ajoutée si elle n'y est plus
+const ciActivite=(act,lbl)=>{
+  if(!act)return 0;
+  if(lbl){const i=CODES.findIndex(c=>c.act===act&&c.label===lbl);if(i>=0)return i;return ajouterActiviteCodes(act,lbl);}
+  return ajouterActiviteCodes(act);
+};
 const projParDefaut=()=>PROJETS_MAESTRO.filter(p=>!/^G\d/.test(p.code)&&!/^\d/.test(p.code)).map(p=>p.code);
 // Tout ce qu'on peut choisir d'afficher: projets Maestro + projets ajoutés
 function projetsCatalogue(){
@@ -1323,14 +1773,32 @@ function projetsHeures(){
 }
 // Une activité ajoutée puis retirée reste dans CODES pour la séance, mais n'est
 // plus offerte (sauf sur la ligne qui l'utilise déjà)
-const actOfferte=(c,i)=>i<CODES_BASE||!CODES_BASE||(listes().actPerso||[]).some(a=>a.code===c.act);
+const actOfferte=(c,i)=>i<CODES_BASE||!CODES_BASE||(listes().actPerso||[]).some(a=>a.code===c.act&&a.lbl===c.label)
+  ||(c.parProjet&&(codesMaestro.has(c.act)||Object.values(listes().actProj||{}).some(m=>m&&m[c.act])));
 const actAffichee=(c,ci,i)=>{if(i===ci)return true;if(!actOfferte(c,i))return false;const a=listes().act;return !a||a.includes(c.act)||ACT_TOUJOURS.includes(c.act);};
 const activitesCatalogue=()=>CODES.filter(actOfferte).map(c=>({code:c.act,lbl:c.label}));
+const activitesKarlCatalogue=()=>{
+  const perso=new Set((listes().actPerso||[]).map(a=>a.code+'|'+a.lbl));
+  return [...Object.entries(ACT_KARL).map(([code,d])=>({code,lbl:code+' — '+d})),
+    ...activitesCatalogue().filter(c=>perso.has(c.code+'|'+c.lbl))];
+};
 function premierCiAffiche(){const i=CODES.findIndex((c,i)=>actAffichee(c,-1,i));return i<0?0:i;}
+// Projets déjà utilisés dans les lignes d'heures de la semaine affichée (2.18,
+// demande de Gabriel : « seulement pour la semaine actuelle »), du plus utilisé
+// au moins utilisé. Ils sont offerts en haut du menu Projet : un chantier G####
+// tapé une fois n'a plus à être retapé sur les autres lignes de la semaine.
+function projetsSemaine(){
+  const n={};
+  Object.values(entr||{}).forEach(l=>(l||[]).forEach(e=>{const p=normProj(e.proj||'');if(p)n[p]=(n[p]||0)+1;}));
+  return Object.keys(n).sort((a,b)=>n[b]-n[a]||a.localeCompare(b));
+}
 function optsProjetsMaestro(val,libre){
-  const liste=projetsHeures();
-  const opts=liste.map(p=>`<option value="${p.code}"${p.code===val?' selected':''}>${p.lbl}</option>`).join('');
-  return `<option value="">— Sélectionner un projet —</option>${opts}<option value="__libre__"${libre?' selected':''}>PROJET — Numéro de projet</option>`;
+  const liste=projetsHeures(), sem=projetsSemaine();
+  const o=(code,lbl)=>`<option value="${echapHtml(code)}"${code===val?' selected':''}>${echapHtml(lbl)}</option>`;
+  const lblDe=c=>{const p=liste.find(x=>x.code===c);return p?p.lbl:c;};
+  const haut=sem.length?`<optgroup label="Cette semaine">${sem.map(c=>o(c,lblDe(c))).join('')}</optgroup>`:'';
+  const reste=liste.filter(p=>!sem.includes(p.code)).map(p=>o(p.code,p.lbl)).join('');
+  return `<option value="">— Sélectionner un projet —</option>${haut}${sem.length&&reste?`<optgroup label="Tous les projets">${reste}</optgroup>`:reste}<option value="__libre__"${libre?' selected':''}>PROJET — Numéro de projet</option>`;
 }
 
 // ── Métiers ───────────────────────────────────────────────────────────────────
@@ -1447,6 +1915,115 @@ const ACT_PAR_PRIME={
   LOCAT:'72000',PLAN:'89100',INFOR:'89050',STAT:'73200',
   TRANS:'61000',TRANF:'61000',TRANZ:'61000',
 };
+
+// ── Grille des dépenses (Karl-Andrew Francoeur, comptabilité, Teams 2 déc 2026)
+// Le même type de dépense change d'activité selon qu'il est porté à un PROJET
+// (G####) ou à l'ADMIN de la région. La carte de dépense demande ce type; la
+// prime, l'activité, le groupe et le côté du projet en découlent. Karl entrait
+// déjà ces lignes à la main dans Maestro à partir du PDF (vérifié pour tout
+// novembre 2026); depuis la 2.15, elles partent dans le Excel (exporterFactures).
+//  - Projet : toujours G9121 (hôtel) et G8101 groupe M (tout autre achat, y
+//    compris l'essence propre au projet : génératrice, outils).
+//  - Essence : toujours sur ADMIN (les clients sont facturés au km).
+//  - 77250 = atelier, 77750 = outils perso / bottes (deux choses différentes).
+// Groupes de l'atelier et des outils : non précisés par Karl; on suit la règle
+// de toutes les autres primes (groupe = code de prime). À valider par import.
+const DEP_TYPES={
+  hotelProj: {cote:'proj', lbl:'Hôtel — travail sur le chantier',               prime:'HOTEL', act:'G9121', grp:'HOTEL', court:'Hôtel'},
+  achatProj: {cote:'proj', lbl:'Achat pour le projet (matériel, essence de génératrice…)', prime:'ACHJB', act:'G8101', grp:'M', court:'Achat projet'},
+  hotelAdmin:{cote:'admin',lbl:'Hôtel (travail admin hors région, formation)',   prime:'HOTEL', act:'73050', grp:'HOTEL', court:'Hôtel'},
+  essence:   {cote:'admin',lbl:'Essence',                                        prime:'ESSEN', act:'73000', grp:'ESSEN', court:'Essence'},
+  auto:      {cote:'admin',lbl:'Dépense auto (balai à neige, lave-vitre…)',      prime:'AUTO',  act:'75000', grp:'AUTO',  court:'Dépense auto'},
+  atelier:   {cote:'admin',lbl:'Atelier (canisse de gaz, rack, meuble…)',        prime:'ATELI', act:'77250', grp:'ATELI', court:'Atelier'},
+  outils:    {cote:'admin',lbl:'Outils perso / bottes de sécurité',              prime:'OUTIL', act:'77750', grp:'OUTIL', court:'Outils'},
+  bureau:    {cote:'admin',lbl:'Frais de bureau',                                prime:'BURO',  act:'89000', grp:'BURO',  court:'Frais de bureau'},
+};
+const estProjetG=p=>/^G\d/.test(normProj(p||''));
+const estProjetAdmin=p=>/^ADM/.test(String(p||'').toUpperCase());
+// ADMIN de la région de l'employé (même réglage que le cellulaire)
+const adminRegion=()=>telRegion();
+// Premier chantier G#### de la journée, sinon de la semaine
+function chantierPour(dateKey){
+  const g=rows=>(rows||[]).map(e=>normProj(e.proj)).find(p=>/^G\d/.test(p));
+  return g(entr[dateKey])||jours.map(j=>g(entr[j.key])).find(Boolean)||'';
+}
+// Type d'une carte des versions précédentes (sans f.cat), deviné de sa prime
+// et de son activité. 'autre' = prime et activité choisies à la main.
+function devinerCatDep(f){
+  const p=String(f.prime||'').toUpperCase(),a=String(f.act||'');
+  const proj=estProjetG(f.proj);
+  // La prime dit ce qui a été acheté : elle passe avant l'activité (une vieille
+  // carte OUTIL pouvait porter 77250, l'ancienne valeur de PRIME_CFG).
+  if(/^HOTE/.test(p))return proj?'hotelProj':'hotelAdmin';
+  if(/^(ESSE|DIES)/.test(p))return 'essence';
+  if(/^ACHJ/.test(p))return 'achatProj';
+  if(/^AUTO/.test(p))return 'auto';
+  if(/^ATEL/.test(p))return 'atelier';
+  if(/^OUTI/.test(p))return 'outils';
+  if(/^BURO/.test(p))return 'bureau';
+  if(p)return 'autre';
+  if(a==='73050'||a==='G9121')return proj?'hotelProj':'hotelAdmin';
+  if(a==='73000')return 'essence';
+  if(a==='G8101'||(a==='60000'&&proj))return 'achatProj';
+  if(a==='75000')return 'auto';
+  if(a==='77250')return 'atelier';
+  if(a==='77750')return 'outils';
+  if(a==='89000')return 'bureau';
+  return 'autre';
+}
+// Remet prime, activité et côté du projet d'accord avec le type de la carte
+function appliquerCatDep(f){
+  const t=DEP_TYPES[f.cat];if(!t)return;
+  f.prime=t.prime;f.act=t.act;f._primeAutre=false;f._actAutre=false;
+  if(t.cote==='admin'&&!estProjetAdmin(f.proj))f.proj=adminRegion();
+  if(t.cote==='proj'&&!estProjetG(f.proj))f.proj=chantierPour(f.date);
+}
+function normaliserFacture(f){
+  if(f.isKm)return;
+  if(f.cat===undefined){f.cat=devinerCatDep(f);appliquerCatDep(f);}
+}
+// Commentaire Maestro, au format que Karl utilisait : « Petro-Canada - Essence - #593575 »
+function commentaireFacture(f){
+  const t=DEP_TYPES[f.cat];
+  return [String(f.four||'').trim(),String(f.desc||'').trim()||(t?t.court:''),f.noF?'#'+String(f.noF).trim():'']
+    .filter(Boolean).join(' - ');
+}
+function optsCatDep(val){
+  const o=k=>`<option value="${k}"${val===k?' selected':''}>${DEP_TYPES[k].lbl}</option>`;
+  const ks=c=>Object.keys(DEP_TYPES).filter(k=>DEP_TYPES[k].cote===c).map(o).join('');
+  return `<option value=""${!val?' selected':''}>— Choisir le type de dépense —</option>
+    <optgroup label="Sur un projet (G####)">${ks('proj')}</optgroup>
+    <optgroup label="Sur l'ADMIN de la région">${ks('admin')}</optgroup>
+    <optgroup label="Autre"><option value="autre"${val==='autre'?' selected':''}>Autre — hors grille, traité à la main (justification obligatoire)</option></optgroup>`;
+}
+// Cartes « Autre » (idée de Gabriel, 2 déc 2026) : une dépense hors de la
+// grille de Karl ne va PAS dans le fichier Maestro (KiloHeure ne connaît pas
+// son groupe : ESSEZ a été refusé à l'import test). L'employé doit la
+// justifier; elle part seulement dans le PDF, surlignée en jaune, et la
+// comptabilité la traite à la main comme avant.
+const estAutre=f=>!f.isKm&&f.cat==='autre';
+// Factures qui vont dans le Excel (types de la grille, avec un montant)
+function factsMaestro(){
+  return facts.filter(f=>{if(f.isKm||!parseFloat(f.mont))return false;normaliserFacture(f);return f.cat!=='autre';});
+}
+// Factures « Autre » avec un montant : PDF seulement
+function factsAutres(){
+  return facts.filter(f=>{if(f.isKm||!parseFloat(f.mont))return false;normaliserFacture(f);return f.cat==='autre';});
+}
+// Phrase du courriel à la paie : les dépenses sont déjà dans le fichier Maestro
+function ligneFactures(){
+  const l=factsMaestro(),a=factsAutres();
+  if(!l.length&&!a.length)return '';
+  const somme=x=>x.reduce((s,f)=>s+(parseFloat(f.mont)||0),0).toFixed(2);
+  let t='';
+  if(l.length)t+=`\n\nDépenses : ${l.length} facture(s), total ${somme(l)} $. Elles sont incluses dans le fichier Maestro en lignes de prime (date du reçu, montant, fournisseur et no de facture en commentaire); le PDF joint contient les pièces justificatives pour vérification.`;
+  if(a.length)t+=`\n\n${a.length} dépense(s) « Autre » (total ${somme(a)} $) ne sont PAS dans le fichier Maestro : elles sont surlignées en jaune dans le PDF, avec leur justification, pour être traitées à la main.`;
+  return t;
+}
+function choisirCatDep(id,val){
+  const f=facts.find(x=>x.id===id);if(!f)return;
+  f.cat=val;appliquerCatDep(f);rFacts();
+}
 
 // ── État global ───────────────────────────────────────────────────────────────
 let stp=1,offS=0,jours=[],entr={},facts=[],fid=0;
@@ -1612,6 +2189,47 @@ function chgSem(d){
   rSem();
   if(rkActif())rkRender(); // le registre suit la semaine affichée
 }
+// ── Copier la semaine précédente (2.18) ──────────────────────────────────────
+// Reprend les lignes d'heures de la dernière semaine qui en a (jusqu'à 8
+// semaines en arrière, pour sauter des vacances), jour pour jour (lundi → lundi).
+// Seules les journées encore VIDES sont remplies : rien de déjà saisi n'est
+// écrasé. Ne sont PAS copiés : repas/perdiem, banque, km (lien au registre) —
+// une prime ou un dépôt en banque doit correspondre à ce qui a vraiment eu lieu.
+// Les factures non plus.
+function semaineSource(){
+  for(let d=1;d<=8;d++){
+    const wk=weekKey(offS-d), s=sems[wk];
+    if(s&&Object.values(s.entr||{}).some(l=>(l||[]).some(e=>hCalc(e.deb,e.fin))))return {wk,s};
+  }
+  return null;
+}
+function copierSemainePrec(){
+  if(estVerrouillee()){alert('Cette semaine a été envoyée à la paie : cliquez « Modifier quand même » avant de la changer.');return;}
+  assurerSemaine();
+  const src=semaineSource();
+  if(!src){alert('Aucune des 8 semaines précédentes n\'a d\'heures à copier.');return;}
+  const dimSrc=new Date(src.wk+'T00:00:00');
+  const plan=[];
+  jours.forEach(j=>{
+    const dw=new Date(j.key+'T00:00:00').getDay();
+    const d=new Date(dimSrc);d.setDate(dimSrc.getDate()+dw);
+    const lignes=((src.s.entr||{})[fmt(d)]||[]).filter(e=>hCalc(e.deb,e.fin));
+    if(!lignes.length)return;
+    if((entr[j.key]||[]).length)return; // journée déjà commencée : on n'y touche pas
+    plan.push({key:j.key,lignes});
+  });
+  const [a,m,jr]=src.wk.split('-');
+  const libSrc=`semaine du ${+jr} ${MO[+m-1]} ${a}`;
+  if(!plan.length){alert(`Les journées de la ${libSrc} qui avaient des heures sont déjà remplies cette semaine : rien à copier.`);return;}
+  const nbL=plan.reduce((n,p)=>n+p.lignes.length,0);
+  if(!confirm(`Copier ${nbL} ligne(s) d'heures de la ${libSrc} dans ${plan.length} journée(s) vide(s) de cette semaine?\n\nCopiés : projet, activité, heures, taux, commentaire.\nPas copiés : repas, banque, kilomètres et factures (à refaire selon la semaine réelle).`))return;
+  plan.forEach(p=>{
+    entr[p.key]=p.lignes.map(e=>({ci:e.ci,proj:e.proj||'',act:e.act,prime:e.prime||'',grp:e.grp,actLbl:e.actLbl,
+      taux:e.taux||'Simple',deb:e.deb,fin:e.fin,bq:false,com:e.com||'',repas:{}}));
+  });
+  stockerSemCourante();
+  if(stp===3)buildH();
+}
 // Changer de semaine et redessiner l'étape en cours
 function naviguerSemaine(d){
   if(!d)return;
@@ -1702,7 +2320,46 @@ function ouvrirCalendrier(ancre){
 
 // ── Step 3 — Heures ───────────────────────────────────────────────────────────
 // ci: activité déjà choisie sur la ligne (gardée même si masquée dans Options)
-function optC(ci){return CODES.map((c,i)=>actAffichee(c,ci,i)?`<option value="${i}">${c.label}</option>`:'').join('');}
+// proj: projet de la ligne. S'il a ses propres descriptions (Options > Listes),
+// chaque code décrit n'apparaît qu'une fois, avec la description du projet.
+// Projet relevé dans Maestro (ACT_PROJETS) : SEULEMENT ses activités, peu importe
+// les coches d'Options > Listes (l'employé n'a plus à deviner). L'activité déjà
+// choisie sur la ligne reste affichée même si le projet ne l'a pas (avertissement
+// avant l'envoi).
+// 2.19.1 (Gabriel) : les coches d'Options > Listes > Types d'activité ne filtrent
+// QUE les projets qui suivent la liste de Karl (projets futurs). Un projet relevé
+// a sa liste Maestro; un projet inconnu (ADMIN, PAIE, G9999, ancien hors relevé)
+// offre tout. La ligne le dit à gauche (noteFiltreAct).
+// 2.19.2 : les projets relevés suivent aussi un filtre, par famille et par couple
+// code + description (voir familleProjet). Seul un projet inconnu n'est pas filtré.
+const filtreActSur=proj=>projetFutur(normProjDesc(proj));
+const actChoisie=code=>{const a=listes().act;return !a||a.includes(code)||ACT_TOUJOURS.includes(code);};
+const noteFiltreAct=proj=>!!normProjDesc(proj)&&!familleProjet(proj);
+function optC(ci,proj){
+  const d=descsProjet(proj);
+  const m=actsMaestro(proj),strict=!!m,fam=familleProjet(proj);
+  // Couple masqué : la description de Maestro fait foi (pas celle ajoutée à la main)
+  const permis=code=>fam==='KARL'?actChoisie(code):!fam||!m[code]||!actMasquee(fam,code,m[code]);
+  const visible=(c,i)=>i===ci||(strict?(!!d[c.act]&&actOfferte(c,i)&&permis(c.act)):actOfferte(c,i));
+  const garde={}; // position retenue pour chaque code décrit (celle de la ligne d'abord)
+  if(d)CODES.forEach((c,i)=>{if(d[c.act]&&visible(c,i)&&(garde[c.act]===undefined||i===ci))garde[c.act]=i;});
+  return CODES.map((c,i)=>{
+    if(!visible(c,i))return '';
+    if(d&&d[c.act])return garde[c.act]===i?`<option value="${i}">${echapHtml(c.act+' — '+d[c.act])}</option>`:'';
+    if(c.parProjet&&i!==ci)return ''; // code propre à un autre projet
+    return `<option value="${i}">${c.label}</option>`;
+  }).join('');
+}
+// Le projet de la ligne a changé : reconstruire le menu d'activités si l'ancien
+// ou le nouveau projet a ses propres descriptions.
+function rafraichirActProjet(key,i){
+  const e=entr[key]&&entr[key][i];if(!e)return;
+  const row=document.querySelectorAll('#rows-'+key.replace(/([:.])/g,'\\$1')+' .erow')[i];
+  const sel=row&&row.querySelector('select[data-actproj]');
+  const avant=sel?sel.dataset.actproj:'';
+  if(normProjDesc(avant)===normProjDesc(e.proj))return;
+  if(descsProjet(avant)||descsProjet(e.proj)||noteFiltreAct(avant)!==noteFiltreAct(e.proj))rRows(key);
+}
 
 // ══ PERDIEM SUR LES LIGNES D'HEURES (2.13) ══════════════════════════════════
 // Les primes repas et d'éloignement se cochent sur la ligne d'heures, et non
@@ -1862,16 +2519,51 @@ function champHeure(k,i,champ,val){
 }
 // Retourne "HH:MM" arrondi au quart d'heure le plus proche (00, 15, 30, 45),
 // ou null si la saisie n'est pas une heure valide. 7:52 → 07:45, 7:53 → 08:00.
+// Réglages de saisie des heures (Options > Utilisateur, demande de Gabriel) :
+//  point  : 'hm'  → le point/la virgule sépare heures et minutes (9.3 = 9 h 30,
+//                   un seul chiffre après le séparateur = dizaines de minutes)
+//           'dec' → heures décimales (9.5 = 9 h 30, 9.25 = 9 h 15)
+//  arrondi: 15 (quart d'heure, défaut), 5 ou 1 minute(s)
+const SAISIE_KEY='kiloheure_saisie_heures';
+function reglagesSaisie(){
+  let r={};try{r=JSON.parse(stGet(SAISIE_KEY)||'{}')||{};}catch(e){}
+  return {point:r.point==='dec'?'dec':'hm',arrondi:[1,5,15].includes(+r.arrondi)?+r.arrondi:15};
+}
+function setSaisie(champ,val){
+  const r=reglagesSaisie();r[champ]=champ==='arrondi'?+val:val;
+  stSet(SAISIE_KEY,JSON.stringify(r));majSaisieOptions();
+}
+function majSaisieOptions(){
+  const r=reglagesSaisie();
+  document.querySelectorAll('input[name=saisie-point]').forEach(x=>x.checked=x.value===r.point);
+  document.querySelectorAll('input[name=saisie-arrondi]').forEach(x=>x.checked=+x.value===r.arrondi);
+  const ap=document.getElementById('saisie-apercu');
+  if(ap)ap.innerHTML='Aperçu : '+['9.3','9,25','9h25','9h03','745','1630'].map(s=>`<code>${s}</code> → <b>${lireHeure(s)||'?'}</b>`).join(' · ');
+}
 function lireHeure(saisie){
-  const s=String(saisie||'').trim().replace(/[hH\.]/g,':');
+  const R=reglagesSaisie();
+  let s=String(saisie||'').trim().toLowerCase().replace(/\s+/g,'');
   if(!s)return null;
   let hh,mm;
-  if(s.includes(':')){ const p=s.split(':'); hh=parseInt(p[0],10); mm=parseInt(p[1]||'0',10); }
-  else if(/^\d{3,4}$/.test(s)){ hh=parseInt(s.slice(0,s.length-2),10); mm=parseInt(s.slice(-2),10); }
-  else if(/^\d{1,2}$/.test(s)){ hh=parseInt(s,10); mm=0; }
-  else return null;
+  const dec=s.match(/^(\d{1,2})[.,](\d{1,2})$/);
+  if(dec&&R.point==='dec'){
+    hh=parseInt(dec[1],10); mm=Math.round(parseFloat('0.'+dec[2])*60);
+  } else {
+    s=s.replace(/[h.,]/g,':');
+    if(s.includes(':')){
+      const p=s.split(':'); hh=parseInt(p[0],10);
+      const m=p[1]||'';
+      // Un seul chiffre après le séparateur = dizaines de minutes (9.3 → 9 h 30)
+      mm=m===''?0:(m.length===1?parseInt(m,10)*10:parseInt(m,10));
+    }
+    else if(/^\d{3,4}$/.test(s)){ hh=parseInt(s.slice(0,s.length-2),10); mm=parseInt(s.slice(-2),10); }
+    else if(/^\d{1,2}$/.test(s)){ hh=parseInt(s,10); mm=0; }
+    else return null;
+  }
+  if(mm===60){hh+=1;mm=0;}
   if(isNaN(hh)||isNaN(mm)||hh<0||hh>23||mm<0||mm>59)return null;
-  const t=(Math.round((hh*60+mm)/15)*15)%1440;   // 23:53 → 00:00
+  const pas=R.arrondi;
+  const t=(Math.round((hh*60+mm)/pas)*pas)%1440;   // 23:53 → 00:00 au quart d'heure
   return p2(Math.floor(t/60))+':'+p2(t%60);
 }
 // Liste déroulante des 96 quarts d'heure, à côté du champ texte
@@ -2015,16 +2707,16 @@ function rRows(key){
   if(hd)hd.style.display=entr[key].length?'grid':'none';
   entr[key].forEach((e,i)=>{
     const h=hCalc(e.deb,e.fin);
-    const projEstListe=!!projetsHeures().find(p=>p.code===e.proj);
+    const projEstListe=!!projetsHeures().find(p=>p.code===e.proj)||(!!e.proj&&projetsSemaine().includes(e.proj));
     const projLibre=!projEstListe; // saisie libre par défaut (projet vide inclus)
     const row=document.createElement('div');row.className='erow';
     row.innerHTML=`
-      <select onchange="onCC('${key}',${i},this.value)">${optC(e.ci)}</select>
+      <select data-actproj="${echapHtml(e.proj||'')}" onchange="onCC('${key}',${i},this.value)">${optC(e.ci,e.proj)}</select>
       <div style="display:flex;flex-direction:column;gap:4px;">
         <select id="proj-sel-${key}-${i}" onchange="onProjH('${key}',${i},this.value)">${optsProjetsMaestro(projEstListe?e.proj:'',projLibre)}</select>
         <input type="text" id="proj-libre-${key}-${i}" placeholder="Saisir le code projet (ex: G7298)" value="${projLibre&&e.proj?e.proj:''}"
           style="display:${projLibre?'block':'none'};" oninput="upE('${key}',${i},'proj',this.value)"
-          onblur="this.value=normProj(this.value);upE('${key}',${i},'proj',this.value);">
+          onblur="this.value=normProj(this.value);upE('${key}',${i},'proj',this.value);rafraichirActProjet('${key}',${i});">
       </div>
       <div class="hsel"><label>Début</label>${champHeure(key,i,'deb',e.deb)}</div>
       <div class="hsel"><label>Fin</label>${champHeure(key,i,'fin',e.fin)}</div>
@@ -2032,8 +2724,10 @@ function rRows(key){
         ${['Simple','Demi','Double'].map(t=>`<option${e.taux===t?' selected':''}>${t}</option>`).join('')}
       </select>
       <div class="bqcell"><input type="checkbox" ${e.bq?'checked':''} onchange="upE('${key}',${i},'bq',this.checked);updTot('${key}')"><span class="bql">Banque</span></div>
-      <input type="text" placeholder="Commentaire" value="${e.com}" oninput="upE('${key}',${i},'com',this.value)">
+      <div class="comcell"><input type="text" placeholder="Commentaire" value="${e.com}" oninput="upE('${key}',${i},'com',this.value)">
+        <button type="button" class="btn-km${kmDeLigne(e)?' on':''}" title="Kilomètres parcourus pendant ces heures (registre KM)" onclick="kmLigne('${key}',${i})">🚗${kmDeLigne(e)?' '+kmDeLigne(e).km+' km':''}</button></div>
       <button class="btndel" onclick="delR('${key}',${i})">✕</button>
+      ${noteFiltreAct(e.proj)?`<div class="note-filtre" title="Ce projet n'a pas été relevé dans Maestro (ADMIN, PAIE, G9999 ou ancien projet) : il offre toutes les activités et les coches d'Options &gt; Listes &gt; Types d'activité ne s'y appliquent pas.">Filtre d'activité non fonctionnel dans ce projet</div>`:''}
       <div class="hcalc${e.deb&&e.deb===e.fin?' hcalc-zero':''}" id="hcalc-${key}-${i}">${texteCalc(key,e.deb,e.fin)}</div>
       ${htmlPerdiem(key,i,e)}`;
     row.querySelector('select').value=e.ci;
@@ -2051,6 +2745,7 @@ function onCC(k,i,val){
   const cd=CODES[+val],e=entr[k][i];
   const avant=actPerdiem(e.act);
   e.ci=+val;e.act=cd.act;e.prime=cd.prime||'';e.grp=cd.grp;
+  e.actLbl=cd.label; // garde la description choisie (alias d'un même code)
   // Ne pas écraser le projet si l'employé en a déjà choisi un.
   // L'activité donne (ou ne donne plus) droit au perdiem: afficher/retirer les boutons
   if(avant!==actPerdiem(e.act))rRows(k);
@@ -2083,6 +2778,7 @@ function onProjH(key,i,val){
   }
   const libre=document.getElementById('proj-libre-'+key+'-'+i);
   if(libre)libre.style.display=val==='__libre__'?'block':'none';
+  rafraichirActProjet(key,i);
 }
 function upE(k,i,f,v){entr[k][i][f]=v;}
 // Ajoute des minutes à une heure HH:MM (reste sur 24h)
@@ -2104,7 +2800,54 @@ function addR(key){
   entr[key].push({ci,proj:last?last.proj:'',act:cd.act,prime:cd.prime||'',grp:cd.grp,taux:jourDouble(j)?'Double':'Simple',deb,fin,bq:false,com:'',repas:{}});
   rRows(key);
 }
-function delR(k,i){entr[k].splice(i,1);rRows(k);updTot(k);}
+function delR(k,i){
+  // Supprimer la ligne retire aussi le trajet qu'elle avait ajouté au registre KM
+  const e=entr[k][i];
+  if(e&&e.kmId){registre.entrees=registre.entrees.filter(x=>x.id!==e.kmId);rkSauver();if(rkActif())rkRender();}
+  entr[k].splice(i,1);rRows(k);updTot(k);
+}
+// ── Kilomètres d'une ligne d'heures (icône de voiture, demande de Gabriel) ──
+// Les km parcourus pendant la plage vont au registre KM de la semaine (trajet
+// lié à la ligne par e.kmId : le modifier ou le retirer ici le change là-bas).
+// Le registre KM est activé au besoin.
+const kmDeLigne=e=>{const x=e&&e.kmId&&registre.entrees.find(r=>r.id===e.kmId);return x?x:null;};
+async function kmLigne(k,i){
+  const e=(entr[k]||[])[i];if(!e)return;
+  const ex=kmDeLigne(e);
+  const plage=(e.deb&&e.fin?e.deb+' à '+e.fin:'heures non saisies')+(e.proj?' · '+echapHtml(normProj(e.proj)):'');
+  // Commentaire du trajet (6 déc 2026, demande de Gabriel) : commence par le
+  // projet de la ligne entre parenthèses, l'employé complète (ex. « (G7274) Aller-retour Coaticook »).
+  const prefixe=e.proj?'('+normProj(e.proj)+') ':'';
+  const comKm=ex?(ex.desc||''):prefixe;
+  const html=`<p style="margin-bottom:10px;">Kilomètres parcourus pendant cette plage (${plage}).<br>Ils sont ajoutés au <b>registre KM</b> de la semaine.</p>
+    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Kilomètres</label>
+    <input type="text" name="km" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" autocomplete="off" autofocus value="${ex?ex.km:''}" placeholder="Ex: 84" style="width:100%;padding:9px 10px;font-size:16px;">
+    <div style="margin-top:10px;display:flex;gap:18px;">
+      <label><input type="radio" name="type" value="pro" ${!ex||ex.type!=='perso'?'checked':''}> Professionnel</label>
+      <label><input type="radio" name="type" value="perso" ${ex&&ex.type==='perso'?'checked':''}> Personnel</label>
+    </div>
+    <label style="display:block;font-size:12px;font-weight:700;margin:12px 0 4px;">Commentaire</label>
+    <input type="text" name="com" value="${echapHtml(comKm)}" placeholder="Ex: Aller-retour au chantier" style="width:100%;padding:9px 10px;font-size:15px;">`;
+  const btns=[{texte:'Enregistrer',valeur:'ok',principal:true}];
+  if(ex)btns.push({texte:'Retirer les km',valeur:'retirer'});
+  btns.push({texte:'Annuler',valeur:'non'});
+  const r=await dialogue('🚗 Kilométrage de la ligne',html,btns);
+  if(r.valeur==='retirer'){
+    registre.entrees=registre.entrees.filter(x=>x.id!==e.kmId);delete e.kmId;rkSauver();
+  } else if(r.valeur==='ok'){
+    const km=parseFloat(String(r.choix.km||'').replace(',','.'));
+    if(!(km>0)){alert('Entrez un nombre de kilomètres plus grand que 0.');return;}
+    if(!rkActif())rkToggle(true);
+    const com=String(r.choix.com==null?prefixe:r.choix.com).trim();
+    // La plage horaire reste dans la note du trajet, le commentaire est celui de l'employé
+    const note='Ligne d’heures'+(e.deb&&e.fin?' '+e.deb+'-'+e.fin:'');
+    if(ex){ex.km=String(km);ex.type=r.choix.type||'pro';ex.date=k;ex.desc=com;}
+    else{const id=Date.now()+Math.floor(Math.random()*1000);
+      registre.entrees.push({id,date:k,km:String(km),type:r.choix.type||'pro',desc:com,note,vehId:rkVehCourantId()});e.kmId=id;}
+    rkSauver();
+  } else return;
+  rRows(k);if(rkActif())rkRender();
+}
 
 // ── Balancer une journée : 8 premières heures en Simple, le reste en Demi ──
 function balanceJour(key){
@@ -2134,7 +2877,7 @@ function balanceJour(key){
     const pt=addMin(e.deb,Math.round(hSimple*60));
     out.push({...e,fin:pt,taux:'Simple'});
     // Les primes restent sur la première moitié (sinon elles seraient comptées deux fois)
-    out.push({...e,deb:pt,taux:'Demi',com:e.com,repas:{}});
+    out.push({...e,deb:pt,taux:'Demi',com:e.com,repas:{},kmId:undefined}); // les km restent sur la 1re moitié
     cum+=h;
   });
   entr[key]=out;
@@ -2151,8 +2894,9 @@ function normGV(v){
 // Le registre KM manuel reprend le véhicule du profil s'il n'en a pas déjà un
 function majVehiculeRegistre(){
   const v=gv('emp-gv');
-  if(!v||typeof registre==='undefined'||!registre.vehicule||registre.vehicule.gv)return;
-  registre.vehicule.gv=v; rkSauver();
+  if(!v||typeof registre==='undefined'||!registre.vehicule)return;
+  const vc=rkVehCourant(); if(vc.gv)return;
+  vc.gv=v; rkMiroir(); rkSauver();
   const el=document.getElementById('rk-gv'); if(el)el.value=v;
 }
 
@@ -2225,6 +2969,8 @@ function onProjChange(fid,val){
   const f=facts.find(x=>x.id===fid);if(!f)return;
   f._projAutre=val==='__autre__';f.proj=val==='__autre__'?'':val;
   const el=document.getElementById('proj-libre-'+fid);if(el)el.style.display=val==='__autre__'?'block':'none';
+  // Rafraîchir la ligne « Prime · Activité · sur le projet » de la carte
+  if(DEP_TYPES[f.cat]&&val!=='__autre__')rFacts();
 }
 function onPrimeChange(fid,val){
   const f=facts.find(x=>x.id===fid);if(!f)return;
@@ -2258,7 +3004,7 @@ function addFact(type){
   const dd=jours.find(j=>j.key===auj)?auj:(jours[1]||jours[0]||{key:auj}).key;
   const isKm=type==='kmperso'||type==='kmcie';
   const projDef=type==='kmperso'?'ADMIN':getPD();
-  facts.push({id,type,date:dd,proj:projDef,prime:isKm?'KM':'',act:isKm?'75000':'',noF:'',mont:'',desc:'',fichiers:[],isKm,kmType:type==='kmcie'?'cie':type==='kmperso'?'perso':null,_projAutre:false,_primeAutre:false,_actAutre:false});
+  facts.push({id,type,date:dd,proj:projDef,prime:isKm?'KM':'',act:isKm?'75000':'',noF:'',mont:'',desc:'',four:'',cat:isKm?undefined:'',fichiers:[],isKm,kmType:type==='kmcie'?'cie':type==='kmperso'?'perso':null,_projAutre:false,_primeAutre:false,_actAutre:false});
   rFacts();swTab('f');
 }
 
@@ -2268,6 +3014,8 @@ function rFacts(){
   const dOpts=jours.map(j=>`<option value="${j.key}">${j.lbl} (${j.key})</option>`).join('');
   facts.forEach((f,i)=>{
     const isKm=f.isKm;
+    normaliserFacture(f);
+    const t=DEP_TYPES[f.cat];
     const projEstListe=!!LST.facProj.catalogue().find(p=>p.code===f.proj);
     const projSelVal=projEstListe?f.proj:(f.proj?'__autre__':'');
     const projLibre=f._projAutre||(f.proj&&!projEstListe);
@@ -2292,7 +3040,7 @@ function rFacts(){
         </div>`}
         ${!isKm?`<div class="fld"><label>No facture</label><input type="text" value="${f.noF}" placeholder="INV-2026-001" oninput="upF(${f.id},'noF',this.value)"></div>`:''}
         <div class="fld"><label>${isKm?'Kilomètres':'Montant ($)'}</label>
-          <input type="number" value="${f.mont}" placeholder="${isKm?'120':'0.00'}" step="${isKm?'1':'0.01'}" min="0" oninput="upF(${f.id},'mont',this.value)">
+          <input type="number" inputmode="decimal" value="${f.mont}" placeholder="${isKm?'120':'0.00'}" step="${isKm?'1':'0.01'}" min="0" oninput="upF(${f.id},'mont',this.value)">
         </div>
       </div>
       ${isKm?`
@@ -2300,6 +3048,17 @@ function rFacts(){
         <input type="text" value="${f.desc}" placeholder="${f.kmType==='cie'?'Ex: Trajet résidence — chantier G7196, semaine du 23 juin':'Ex: Trajet Sherbrooke — chantier G7196, aller-retour'}" oninput="upF(${f.id},'desc',this.value)">
       </div></div>`:''}
       ${!isKm?`
+      <div class="fdrow" style="margin-top:8px;"><div class="fld"><label>Type de dépense</label>
+        <select onchange="choisirCatDep(${f.id},this.value)">${optsCatDep(f.cat)}</select>
+        ${t?`<div class="dep-codes">Prime <b>${t.prime}</b> · Activité <b>${t.act}</b> · ${t.cote==='proj'
+          ?(estProjetG(f.proj)?'sur le projet <b>'+echapHtml(normProj(f.proj))+'</b>':'<span class="dep-manque">choisissez le projet (G####) ci-dessus</span>')
+          :'sur <b>'+echapHtml(f.proj||adminRegion())+'</b>'}</div>`:''}
+        ${f.cat==='autre'?`<div class="dep-autre">Cette dépense <b>n'ira pas</b> dans le fichier Maestro : elle sera surlignée en jaune dans le PDF pour que la comptabilité la traite à la main.</div>
+        <label style="margin-top:8px;">Justification (obligatoire)</label>
+        <input type="text" class="${String(f.justif||'').trim()?'':'champ-requis'}" value="${echapHtml(f.justif||'')}" placeholder="Ex: stationnement au chantier, aucune case de la grille ne convient"
+          oninput="upF(${f.id},'justif',this.value);this.classList.toggle('champ-requis',!this.value.trim())">`:''}
+      </div></div>
+      ${t?'':`
       <div class="fgrid" style="margin-top:8px;">
         <div class="fld"><label>Prime</label>
           <select onchange="onPrimeChange(${f.id},this.value)">${optsPrimes(primeSelVal)}</select>
@@ -2309,10 +3068,15 @@ function rFacts(){
           <select id="act-sel-${f.id}" onchange="onActChange(${f.id},this.value)">${optsActivites(actSelVal)}</select>
           <input type="text" id="act-libre-${f.id}" placeholder="Code activité" value="${actLibre?f.act:''}" style="margin-top:6px;display:${actLibre?'block':'none'};" oninput="upF(${f.id},'act',this.value)">
         </div>
+      </div>`}
+      <div class="fgrid" style="margin-top:8px;">
+        <div class="fld"><label>Fournisseur</label>
+          <input type="text" value="${echapHtml(f.four||'')}" placeholder="Ex: Petro-Canada" oninput="upF(${f.id},'four',this.value)">
+        </div>
+        <div class="fld" style="grid-column:span 2;"><label>Description</label>
+          <input type="text" value="${echapHtml(f.desc||'')}" placeholder="${t?t.court:'Ex: Hôtel Sherbrooke'}" oninput="upF(${f.id},'desc',this.value)">
+        </div>
       </div>
-      <div class="fdrow"><div class="fld"><label>Description</label>
-        <input type="text" value="${f.desc}" placeholder="Ex: Hôtel — Sherbrooke — 23 juin 2026" oninput="upF(${f.id},'desc',this.value)">
-      </div></div>
       <div class="fact-upload-zone" onclick="document.getElementById('file-${f.id}').click()"
         ondragover="event.preventDefault();this.classList.add('survol');"
         ondragleave="this.classList.remove('survol');"
@@ -2321,7 +3085,10 @@ function rFacts(){
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--marine);flex-shrink:0"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         <span class="fact-upload-lbl"><span>Glissez ici ou cliquez</span> pour joindre des photos ou des PDF</span>
       </div>
-      <div class="fact-file-preview" id="prev-${f.id}"></div>`:''}
+      <!-- Téléphone : ouvre directement l'appareil photo (capture), sans passer par la galerie -->
+      <label class="btn-photo">📷 Prendre une photo<input type="file" accept="image/*" capture="environment" onchange="ajouterFichiers(${f.id},this.files);this.value='';"></label>
+      <div class="fact-file-preview" id="prev-${f.id}"></div>
+      <button class="btn-lire" onclick="lireFacture(${f.id})" title="Lire le montant, la date, le fournisseur et le numéro sur la photo ou le PDF joint">🔍 Lire la facture</button>`:''}
       ${f.kmType==='cie'?'<div class="kmnote"><strong>Frais personnels sur véhicule de compagnie</strong> — Cette section vous permet de déclarer les kilomètres parcourus à des fins personnelles avec le véhicule de Gémitech. Ces kilomètres vous seront chargés à 0,30 $/km sur votre prochaine paie.</div>':''}
       ${f.kmType==='perso'?'<div class="kmnote"><strong>KM Véhicule personnel</strong> — Vos kilomètres seront transmis à la paie en commentaire pour traitement. Sélectionnez le projet administratif (ADMIN, ADMINMTL, ADMINSHERB) et décrivez votre trajet.</div>':''}`;
     const selDate=card.querySelector('select');if(selDate)selDate.value=f.date;
@@ -2380,7 +3147,12 @@ async function ajouterFichiers(id,files){
           const page=await pdf.getPage(p);const vp=page.getViewport({scale:2.0});
           const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
           await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
-          f.fichiers.push(await enregistrerPiece({name:pdf.numPages>1?`${file.name} — page ${p}/${pdf.numPages}`:file.name,type:'image/jpeg',data:cv.toDataURL('image/jpeg',0.92),isPdfPage:true,pdfName:file.name}));
+          // Texte du PDF (s'il en a) : sert à la lecture automatique, sans passer par l'image
+          let texte='';
+          try{texte=(await page.getTextContent()).items.map(it=>it.str+(it.hasEOL?'\n':' ')).join('').slice(0,4000);}catch(e){}
+          const pc=await enregistrerPiece({name:pdf.numPages>1?`${file.name} — page ${p}/${pdf.numPages}`:file.name,type:'image/jpeg',data:cv.toDataURL('image/jpeg',0.92),isPdfPage:true,pdfName:file.name});
+          if(pc&&texte.trim())pc.texte=texte;
+          f.fichiers.push(pc);
         }
       }catch(e){alert(`Impossible de traiter "${file.name}". Essayez avec une image.`);}
     } else {
@@ -2394,7 +3166,131 @@ async function ajouterFichiers(id,files){
   renderPreview(id);majBtnPDF();
   if(refuses.length)alert('Fichier(s) non joint(s) :\n\n'+refuses.join('\n')+
     '\n\nFormats acceptés : photo (JPG, PNG, WEBP, GIF, BMP) ou PDF.\nUne photo HEIC d’iPhone doit d’abord être convertie en JPG.');
+  // Première pièce d'une carte encore vide : proposer la lecture automatique
+  else if(!f.isKm&&!(parseFloat(f.mont)>0)&&(f.fichiers||[]).length&&!window.__sansLectureAuto)lireFacture(id,true);
 }
+// ══ LECTURE AUTOMATIQUE DES FACTURES (6 déc 2026) ════════════════════════════
+// Photo : Tesseract.js (embarqué dans vendor/, hors ligne, français, chargé
+// seulement au premier usage). PDF : son propre texte, lu par pdf.js à l'import
+// (fi.texte), plus fiable qu'une lecture d'image. On PROPOSE montant, date,
+// fournisseur et no de facture; l'employé corrige avant d'appliquer. Rien n'est
+// rempli sans son accord : une lecture peut se tromper (reçu froissé, thermique pâle).
+let __tessPromesse=null;
+function chargerTesseract(){
+  if(window.Tesseract)return Promise.resolve();
+  if(!__tessPromesse)__tessPromesse=new Promise((ok,ko)=>{
+    const s=document.createElement('script');s.src='./vendor/tesseract.min.js';
+    s.onload=ok;s.onerror=()=>{__tessPromesse=null;ko(new Error('Lecteur introuvable'));};
+    document.head.appendChild(s);
+  });
+  return __tessPromesse;
+}
+async function ocrImage(dataUrl){
+  await chargerTesseract();
+  const base=new URL('./vendor/',location.href).href;
+  // workerBlobURL:false : le travailleur est chargé tel quel (fonctionne en file://)
+  const w=await Tesseract.createWorker('fra',1,{workerPath:base+'tesseract-worker.min.js',
+    corePath:base+'tesseract-core-simd-lstm.wasm.js',langPath:base.replace(/\/$/,''),workerBlobURL:false,cacheMethod:'none',gzip:true});
+  try{return (await w.recognize(dataUrl)).data.text||'';}finally{w.terminate();}
+}
+const FOURNISSEURS_CONNUS=[
+  ['Petro-Canada',/p[eé]tro[\s-]?canada/i],['Esso',/\besso\b/i],['Shell',/\bshell\b/i],['Ultramar',/ultramar/i],
+  ['Couche-Tard',/couche[\s-]?tard|circle\s?k/i],['Irving',/\birving\b/i],['Harnois',/harnois/i],['Sonic',/\bsonic\b/i],
+  ['Crevier',/crevier/i],['Pétro-T',/p[eé]tro[\s-]?t\b/i],['Canadian Tire',/canadian\s?tire/i],['Home Dépôt',/home\s?d[eé]p[oô]t/i],
+  ['Rona',/\brona\b/i],['BMR',/\bbmr\b/i],['Réno-Dépôt',/r[eé]no[\s-]?d[eé]p[oô]t/i],['Costco',/costco/i],['Walmart',/wal[\s-]?mart/i],
+  ['Lowe\'s',/lowe'?s/i],['Princess Auto',/princess\s?auto/i],['NAPA',/\bnapa\b/i],['Lumen',/\blumen\b/i],['Best Western',/best\s?western/i],
+  ['Holiday Inn',/holiday\s?inn/i],['Comfort Inn',/comfort\s?inn/i],['Hampton Inn',/hampton/i],['Tim Hortons',/tim\s?horton/i],
+  ['McDonald\'s',/mc\s?donald/i],['Subway',/subway/i],['Bureau en Gros',/bureau\s?en\s?gros|staples/i],['Dollarama',/dollarama/i],
+  ['Metro',/\bmetro\b/i],['IGA',/\biga\b/i],['Maxi',/\bmaxi\b/i],['Super C',/super\s?c\b/i],['Jean Coutu',/jean\s?coutu/i],['Pharmaprix',/pharmaprix/i],
+];
+const MOIS_TXT={jan:1,janv:1,janvier:1,january:1,feb:2,fev:2,fevr:2,fevrier:2,february:2,mar:3,mars:3,march:3,apr:4,avr:4,avril:4,april:4,
+  mai:5,may:5,jun:6,juin:6,june:6,jul:7,juil:7,juillet:7,july:7,aug:8,aou:8,aout:8,august:8,sep:9,sept:9,septembre:9,september:9,
+  oct:10,octobre:10,october:10,nov:11,novembre:11,november:11,dec:12,decembre:12,december:12};
+function analyserTexteFacture(txt,refKey){
+  const lignes=String(txt||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const montants=l=>[...l.matchAll(/(?<![\d.,])(\d{1,3}(?:[  ]\d{3})+|\d{1,5})\s?[.,]\s?(\d{2})(?![\d%])/g)]
+    .map(m=>parseFloat(m[1].replace(/[  ]/g,'')+'.'+m[2])).filter(v=>v>0&&v<20000);
+  // Montant : la ligne « TOTAL » (pas sous-total ni taxes), sinon « montant / à payer », sinon le plus grand
+  const exclus=/sous|sub|tps|tvq|gst|qst|hst|tax|[eé]conom|rabais|points|change|monnaie|remis/i;
+  let mont=null;
+  for(const re of [/\btotal\b/i,/montant|[àa] payer|amount|balance|grand|d[uû]\b/i]){
+    const c=lignes.filter(l=>re.test(sansAccent(l))&&!exclus.test(sansAccent(l))).flatMap(montants);
+    if(c.length){mont=Math.max(...c);break;}
+  }
+  if(mont==null){const tous=lignes.flatMap(montants);if(tous.length)mont=Math.max(...tous);}
+  // Date : toutes les dates possibles; on garde la plus proche de la semaine affichée
+  const cands=[];
+  const ajD=(y,m,d)=>{y=+y;if(y<100)y+=2000;m=+m;d=+d;if(y>=2020&&y<=2040&&m>=1&&m<=12&&d>=1&&d<=31){const dt=new Date(y,m-1,d);if(dt.getDate()===d)cands.push(fmt(dt));}};
+  const t=sansAccent(lignes.join(' \n '));
+  for(const m of t.matchAll(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/g))ajD(m[1],m[2],m[3]);
+  for(const m of t.matchAll(/\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2}|\d{2})\b/g)){ajD(m[3],m[2],m[1]);ajD(m[3],m[1],m[2]);}
+  for(const m of t.matchAll(/\b(\d{1,2})\s*([a-z]{3,9})\.?,?\s*(20\d{2})\b/g))if(MOIS_TXT[m[2]])ajD(m[3],MOIS_TXT[m[2]],m[1]);
+  for(const m of t.matchAll(/\b([a-z]{3,9})\.?\s*(\d{1,2}),?\s*(20\d{2})\b/g))if(MOIS_TXT[m[1]])ajD(m[3],MOIS_TXT[m[1]],m[2]);
+  let date=null;
+  if(cands.length){
+    const ref=new Date((refKey||fmt(new Date()))+'T12:00').getTime();
+    date=[...new Set(cands)].sort((a,b)=>Math.abs(new Date(a+'T12:00')-ref)-Math.abs(new Date(b+'T12:00')-ref))[0];
+  }
+  // Fournisseur : une enseigne connue, sinon la première ligne qui ressemble à un nom
+  let four='';
+  for(const [nom,re] of FOURNISSEURS_CONNUS)if(re.test(lignes.join(' '))){four=nom;break;}
+  if(!four){
+    const l=lignes.slice(0,6).find(x=>/[a-zA-ZÀ-ÿ]{3}/.test(x)&&!/facture|re[çc]u|receipt|invoice|bienvenue|welcome|merci|date|t[ée]l|www|http|\d{3}[\s.-]\d{3}/i.test(x));
+    if(l)four=l.replace(/[^\wÀ-ÿ&' .-]/g,'').trim().slice(0,40);
+  }
+  // No de facture : après « facture / invoice / reçu / transaction / # », doit contenir un chiffre
+  let noF='';
+  for(const l of lignes){
+    const m=l.match(/(?:factur\w*|fact\.?|invoice|inv\.?|re[çc]u|receipt|transaction|trans\.?|#)\s*(?:n[o°º]\.?|num[eé]ro|no)?\s*[:#.]?\s*([A-Z0-9][A-Z0-9-]{2,19})/i);
+    if(m&&/\d/.test(m[1])){noF=m[1];break;}
+  }
+  return {mont,date,four,noF};
+}
+async function lireFacture(id,auto){
+  const f=facts.find(x=>x.id===id);if(!f)return;
+  const pieces=(f.fichiers||[]).slice(0,2);
+  if(!pieces.length){if(!auto)alert('Joignez d\'abord la photo ou le PDF de la facture.');return;}
+  const btn=document.querySelector(`.fcrd[data-fid="${id}"] .btn-lire`);
+  const btnTxt=btn&&btn.textContent;
+  if(btn){btn.disabled=true;btn.textContent='⏳ Lecture de la facture…';}
+  let texte='';
+  try{
+    for(const fi of pieces){
+      if(fi.texte&&fi.texte.trim().length>20){texte+=fi.texte+'\n';continue;}
+      const img=await lireDataPiece(fi);
+      if(img)texte+=await ocrImage(img)+'\n';
+    }
+  }catch(e){
+    if(btn){btn.disabled=false;btn.textContent=btnTxt;}
+    if(!auto)alert('La lecture automatique n\'a pas fonctionné sur cet appareil.\n\nRemplissez la carte à la main.');
+    return;
+  }
+  if(btn){btn.disabled=false;btn.textContent=btnTxt;}
+  const p=analyserTexteFacture(texte,f.date);
+  if(p.mont==null&&!p.date&&!p.four&&!p.noF){if(!auto)alert('Rien de lisible sur cette pièce. Remplissez la carte à la main.');return;}
+  const horsSem=p.date&&!jours.some(j=>j.key===p.date);
+  const champ=(lbl,nom,val,type='text')=>`<label style="display:block;font-size:12px;font-weight:700;margin:8px 0 3px;">${lbl}</label>
+    <input type="${type}" name="${nom}" value="${echapHtml(val==null?'':String(val))}" ${type==='number'?'step="0.01" min="0"':''} style="width:100%;padding:8px 10px;font-size:15px;">`;
+  const r=await dialogue('🔍 Ce que KiloHeure a lu sur la facture',`
+    <p style="margin-bottom:6px;font-size:13px;">Vérifiez et corrigez au besoin : une lecture automatique peut se tromper.</p>
+    ${champ('Montant total ($)','mont',p.mont!=null?p.mont.toFixed(2):'','number')}
+    ${champ('Date du reçu','date',p.date||'','date')}
+    ${horsSem?`<div style="font-size:12px;color:var(--rouge);margin-top:4px;">Cette date n'est pas dans la semaine affichée : la carte gardera sa date (${f.date}).</div>`:''}
+    ${champ('Fournisseur','four',p.four)}
+    ${champ('No de facture','noF',p.noF)}
+    <details style="margin-top:10px;font-size:11px;"><summary style="cursor:pointer;color:var(--gris-mid);">Texte lu</summary>
+      <pre style="white-space:pre-wrap;max-height:140px;overflow:auto;background:var(--gris-bg);padding:6px;border-radius:3px;">${echapHtml(texte.trim().slice(0,1500))}</pre></details>`,
+    [{texte:'Appliquer',valeur:'ok',principal:true},{texte:'Ignorer',valeur:'non'}]);
+  if(r.valeur!=='ok')return;
+  const c=r.choix||{};
+  const m=parseFloat(String(c.mont||'').replace(',','.'));
+  if(m>0)f.mont=m.toFixed(2);
+  if(c.date&&jours.some(j=>j.key===c.date))f.date=c.date;
+  if(String(c.four||'').trim())f.four=String(c.four).trim();
+  if(String(c.noF||'').trim())f.noF=String(c.noF).trim();
+  rFacts();
+}
+
 // Une photo de téléphone pèse 3 à 8 Mo et tout est gardé dans le fichier de
 // données, réécrit à chaque sauvegarde: on ramène le grand côté à 2200 px,
 // assez pour lire une facture, en JPEG. Les petites images restent intactes.
@@ -2478,6 +3374,7 @@ function retirerFichierSource(fid,nom){
 function badgeColor(b){return{bh:'#1B2A4A',be:'#B84A00',bk:'#1B2A4A',bm:'#6A4A00',ba:'#8898AA'}[b]||'#1B2A4A';}
 
 function construireHtmlPDF(){
+    facts.forEach(normaliserFacture); // mêmes codes que le Excel (grille de Karl)
     const pr=gv('emp-prenom'),nm=gv('emp-nom'),nu=gv('emp-num');
     const semDeb=jours.length>0?jours[0].key:'\u2014';
     const semFin=jours.length>0?jours[jours.length-1].key:'\u2014';
@@ -2485,14 +3382,14 @@ function construireHtmlPDF(){
     const factsAvec=facts.filter(f=>!f.isKm&&(f.fichiers||[]).length>0);
     const totalFich=factsAvec.reduce((s,f)=>s+(f.fichiers||[]).length,0);
     const lignes=facts.filter(f=>!f.isKm).map(f=>{
-      const m=parseFloat(f.mont)||0,nb=(f.fichiers||[]).length;
-      return `<tr><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;white-space:nowrap;">${f.date}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;"><span style="background:#1B2A4A;color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:2px;text-transform:uppercase;">${f.prime||'\u2014'}</span></td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${f.proj||'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${f.act||'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${f.noF||'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;font-weight:700;">${m?m.toFixed(2)+' $':'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${f.desc||''}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;color:#888;font-size:11px;">${nb?nb+' fichier(s)':'\u2014'}</td></tr>`;
+      const m=parseFloat(f.mont)||0,nb=(f.fichiers||[]).length,au=estAutre(f);
+      return `<tr${au?' style="background:#FFF3B0;"':''}><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;white-space:nowrap;">${f.date}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;"><span style="background:${au?'#B8860B':'#1B2A4A'};color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:2px;text-transform:uppercase;">${au?'Autre':(f.prime||'\u2014')}</span></td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${f.proj||'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${f.act||'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${f.noF||'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;font-weight:700;">${m?m.toFixed(2)+' $':'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${echapHtml(f.desc||'')}${au?`<div style="margin-top:4px;font-size:11px;color:#5c4a00;"><b>Hors fichier Maestro, à traiter à la main.</b><br>Justification : ${echapHtml(String(f.justif||'').trim()||'(manquante)')}</div>`:''}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;color:#888;font-size:11px;">${nb?nb+' fichier(s)':'\u2014'}</td></tr>`;
     }).join('');
     let sectHtml='';
     for(const f of factsAvec){
       const m=parseFloat(f.mont)||0,primeLbl=f.prime||'D\u00e9pense';
       for(const fi of (f.fichiers||[])){
-        sectHtml+=`<div class="pgx" style="padding:28px 36px;"><div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid #1B2A4A;"><span style="background:#1B2A4A;color:#fff;font-size:11px;font-weight:800;padding:3px 12px;border-radius:2px;text-transform:uppercase;">${primeLbl}</span><span style="font-size:13px;font-weight:700;color:#1B2A4A;">${f.date}</span>${f.noF?`<span style="font-size:12px;color:#666;background:#f0f2f5;padding:2px 8px;border-radius:2px;">No&nbsp;${f.noF}</span>`:''}${m?`<span style="font-size:14px;font-weight:800;color:#1B2A4A;margin-left:auto;">${m.toFixed(2)}&nbsp;$</span>`:''}</div>${f.desc?`<p style="font-size:12px;color:#555;margin-bottom:14px;font-style:italic;">${f.desc}</p>`:''}<div style="font-size:11px;color:#aaa;margin-bottom:10px;">${fi.isPdfPage?`PDF : ${fi.pdfName}`:fi.name}</div><div class="imgbox"><img src="${srcPiece(fi)}"></div><div style="margin-top:14px;font-size:10px;color:#ccc;display:flex;justify-content:space-between;"><span>${pr} ${nm} \u2014 No&nbsp;${nu}</span><span>Semaine du ${semDeb} au ${semFin}</span></div></div>`;
+        sectHtml+=`<div class="pgx" style="padding:28px 36px;">${estAutre(f)?`<div style="background:#FFF3B0;border:2px solid #E8A020;border-radius:4px;padding:10px 14px;margin-bottom:14px;color:#5c4a00;"><div style="font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;">Autre — à traiter à la main</div><div style="font-size:12px;margin-top:3px;">Cette dépense n'est pas dans le fichier Maestro. Justification : ${echapHtml(String(f.justif||'').trim()||'(manquante)')}</div></div>`:''}<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid #1B2A4A;"><span style="background:#1B2A4A;color:#fff;font-size:11px;font-weight:800;padding:3px 12px;border-radius:2px;text-transform:uppercase;">${primeLbl}</span><span style="font-size:13px;font-weight:700;color:#1B2A4A;">${f.date}</span>${f.noF?`<span style="font-size:12px;color:#666;background:#f0f2f5;padding:2px 8px;border-radius:2px;">No&nbsp;${f.noF}</span>`:''}${m?`<span style="font-size:14px;font-weight:800;color:#1B2A4A;margin-left:auto;">${m.toFixed(2)}&nbsp;$</span>`:''}</div>${f.desc?`<p style="font-size:12px;color:#555;margin-bottom:14px;font-style:italic;">${f.desc}</p>`:''}<div style="font-size:11px;color:#aaa;margin-bottom:10px;">${fi.isPdfPage?`PDF : ${fi.pdfName}`:fi.name}</div><div class="imgbox"><img src="${srcPiece(fi)}"></div><div style="margin-top:14px;font-size:10px;color:#ccc;display:flex;justify-content:space-between;"><span>${pr} ${nm} \u2014 No&nbsp;${nu}</span><span>Semaine du ${semDeb} au ${semFin}</span></div></div>`;
       }
     }
     const htmlDoc=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Factures \u2014 ${pr} ${nm}</title><style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'Segoe UI',Arial,sans-serif;color:#1B2A4A;font-size:14px;}@page{size:Letter;margin:0;}
@@ -2530,13 +3427,113 @@ async function genererPDF(){
 // Active ou non par employe: celui qui utilise Driversnote n'en a pas besoin.
 const RK_KEY='kiloheure_registre';
 const RK_ACTIF='kiloheure_registre_actif';
-let registre={vehicule:{nom:'',gv:'',odo:'',odoDate:''},annees:{},entrees:[]};
+// Plusieurs véhicules et relevés d'odomètre (6 déc 2026, demande de Gabriel,
+// qui change souvent de véhicule) :
+//  - registre.vehicules = [{id,nom,gv,odo,odoDate,odoFins:{an:km}}], vehCourant = id;
+//  - registre.releves = [{id,vehId,date,odo}] : mises à jour de l'odomètre en
+//    cours d'année → km personnels à ce jour = parcouru − km pro consignés;
+//  - chaque trajet porte vehId (un trajet sans vehId = le 1er véhicule).
+// Les données ne vont que vers l'avant : registre.vehicule (un seul véhicule,
+// avant 2.15) est GARDÉ et tenu égal au véhicule courant, et annees[an].odoFin
+// reste celui du 1er véhicule, pour qu'une version plus ancienne relise tout.
+let registre={vehicule:{nom:'',gv:'',odo:'',odoDate:''},annees:{},entrees:[],vehicules:[],vehCourant:'',releves:[]};
 
 function rkActif(){ return stGet(RK_ACTIF)==='1'; }
 function rkCharger(){
   try{ const d=JSON.parse(stGet(RK_KEY)||'null'); if(d){
-    registre={vehicule:d.vehicule||{nom:'',gv:'',odo:'',odoDate:''},annees:d.annees||{},entrees:d.entrees||[]};
+    registre={...d,vehicule:d.vehicule||{nom:'',gv:'',odo:'',odoDate:''},annees:d.annees||{},entrees:d.entrees||[],
+      vehicules:d.vehicules||[],vehCourant:d.vehCourant||'',releves:d.releves||[]};
   }}catch(e){}
+  rkMigrerVehicules();
+}
+function rkMigrerVehicules(){
+  if(!Array.isArray(registre.vehicules))registre.vehicules=[];
+  if(!registre.vehicules.length)registre.vehicules.push({id:'v1',...registre.vehicule});
+  if(!registre.vehicules.some(v=>v.id===registre.vehCourant))registre.vehCourant=registre.vehicules[0].id;
+  if(!Array.isArray(registre.releves))registre.releves=[];
+}
+const rkVehCourant=()=>{rkMigrerVehicules();return registre.vehicules.find(v=>v.id===registre.vehCourant);};
+const rkVehCourantId=()=>rkVehCourant().id;
+const rkVehDe=e=>(e&&e.vehId)||registre.vehicules[0].id;
+const rkNomVeh=v=>v?([v.nom,v.gv].filter(Boolean).join(' — ')||'Véhicule sans nom'):'';
+// Le 1er véhicule écrit aussi les anciens champs (lus par les versions d'avant)
+function rkMiroir(){
+  const v=rkVehCourant();
+  registre.vehicule={nom:v.nom||'',gv:v.gv||'',odo:v.odo||'',odoDate:v.odoDate||''};
+}
+function rkOdoFinVeh(v,an){
+  if(v.odoFins&&v.odoFins[an]!=null)return v.odoFins[an];
+  return v.id===registre.vehicules[0].id?((registre.annees[an]||{}).odoFin||''):'';
+}
+function rkChoisirVeh(id){ registre.vehCourant=id; rkMiroir(); rkSauver(); rkRender(); }
+async function rkAjouterVeh(){
+  const r=await dialogue('🚗 Ajouter un véhicule',`
+    <p style="margin-bottom:10px;">Le nouveau véhicule devient le véhicule utilisé pour les prochains trajets.
+    Vos trajets déjà inscrits restent sur leur véhicule.</p>
+    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Véhicule</label>
+    <input type="text" name="nom" placeholder="Ex: F-150 blanc" style="width:100%;padding:9px 10px;font-size:15px;margin-bottom:8px;">
+    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">No GV</label>
+    <input type="text" name="gv" placeholder="GV-1234" style="width:100%;padding:9px 10px;font-size:15px;margin-bottom:8px;text-transform:uppercase;">
+    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Odomètre à la prise du véhicule (km)</label>
+    <input type="number" name="odo" min="0" step="1" inputmode="numeric" style="width:100%;padding:9px 10px;font-size:15px;margin-bottom:8px;">
+    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Date</label>
+    <input type="date" name="odoDate" value="${fmt(new Date())}" style="width:100%;padding:9px 10px;font-size:15px;">`,
+    [{texte:'Ajouter',valeur:'ok',principal:true},{texte:'Annuler',valeur:'non'}]);
+  if(r.valeur!=='ok')return;
+  const c=r.choix||{};
+  if(!String(c.nom||'').trim()&&!String(c.gv||'').trim()){alert('Donnez au moins un nom ou un numéro GV au véhicule.');return;}
+  const id='v'+Date.now();
+  registre.vehicules.push({id,nom:String(c.nom||'').trim(),gv:c.gv?normGV(c.gv):'',odo:String(c.odo||''),odoDate:c.odoDate||''});
+  registre.vehCourant=id; rkMiroir(); rkSauver(); rkRender();
+}
+function rkRetirerVeh(){
+  const v=rkVehCourant();
+  if(registre.vehicules.length<2)return;
+  const n=registre.entrees.filter(e=>rkVehDe(e)===v.id).length+registre.releves.filter(x=>x.vehId===v.id).length;
+  if(n){alert('Ce véhicule a des trajets ou des relevés d\'odomètre : il reste au registre pour garder votre historique.');return;}
+  if(!confirm('Retirer le véhicule « '+rkNomVeh(v)+' » du registre?'))return;
+  const premier=registre.vehicules[0].id===v.id;
+  registre.vehicules=registre.vehicules.filter(x=>x.id!==v.id);
+  // Un trajet sans vehId appartient au 1er véhicule : si le 1er change, on les attache
+  if(premier)registre.entrees.forEach(e=>{if(!e.vehId)e.vehId=registre.vehicules[0].id;});
+  registre.vehCourant=registre.vehicules[0].id; rkMiroir(); rkSauver(); rkRender();
+}
+// Mise à jour de l'odomètre : un relevé daté pour le véhicule courant
+async function rkReleve(){
+  const v=rkVehCourant();
+  const der=rkDernierReleve(v.id);
+  const r=await dialogue('📟 Mettre à jour l\'odomètre',`
+    <p style="margin-bottom:10px;">Lisez l'odomètre de <b>${echapHtml(rkNomVeh(v))}</b>.
+    KiloHeure calcule vos kilomètres personnels jusqu'à aujourd'hui : distance parcourue moins vos trajets professionnels.</p>
+    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Odomètre (km)</label>
+    <input type="number" name="odo" min="0" step="1" inputmode="numeric" placeholder="${der?'Dernier : '+der.odo:''}" style="width:100%;padding:9px 10px;font-size:16px;margin-bottom:8px;">
+    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Date du relevé</label>
+    <input type="date" name="date" value="${fmt(new Date())}" style="width:100%;padding:9px 10px;font-size:15px;">`,
+    [{texte:'Enregistrer',valeur:'ok',principal:true},{texte:'Annuler',valeur:'non'}]);
+  if(r.valeur!=='ok')return;
+  const odo=parseFloat(String(r.choix.odo||'').replace(',','.'));
+  if(!(odo>0)){alert('Entrez la lecture de l\'odomètre.');return;}
+  const base=parseFloat(v.odo);
+  if(base>0&&odo<base){alert('Cette lecture ('+odo+' km) est plus petite que l\'odomètre de départ du véhicule ('+base+' km).');return;}
+  registre.releves.push({id:Date.now()+Math.floor(Math.random()*1000),vehId:v.id,date:r.choix.date||fmt(new Date()),odo:String(Math.round(odo))});
+  rkSauver(); rkRender();
+}
+function rkDelReleve(id){
+  if(!confirm('Retirer ce relevé d\'odomètre?'))return;
+  registre.releves=registre.releves.filter(x=>x.id!==id); rkSauver(); rkRender();
+}
+const rkRelevesVeh=vid=>registre.releves.filter(x=>x.vehId===vid).sort((a,b)=>String(a.date).localeCompare(String(b.date))||(+a.odo)-(+b.odo));
+const rkDernierReleve=vid=>{const l=rkRelevesVeh(vid);return l.length?l[l.length-1]:null;};
+// Km personnels à ce jour, d'après le dernier relevé : (relevé − odomètre de départ)
+// − km professionnels consignés pour ce véhicule entre les deux dates.
+function rkPersoAJour(v){
+  const der=rkDernierReleve(v.id), base=parseFloat(v.odo);
+  if(!der||!(base>=0)||isNaN(base))return null;
+  const parcouru=parseFloat(der.odo)-base;
+  const ent=registre.entrees.filter(e=>rkVehDe(e)===v.id&&String(e.date)<=der.date&&(!v.odoDate||String(e.date)>=v.odoDate));
+  const pro=ent.filter(e=>e.type==='pro').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+  const persoConsigne=ent.filter(e=>e.type==='perso').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+  return {der,parcouru,pro,perso:parcouru-pro,persoConsigne};
 }
 function rkSauver(){ stSet(RK_KEY,JSON.stringify(registre)); rkEcrireFichier(); }
 
@@ -2549,17 +3546,26 @@ function rkSemaineDe(dateStr){
 function rkEntreesSemaine(wk){ return registre.entrees.filter(e=>rkSemaineDe(e.date)===wk); }
 function rkAnneeDe(dateStr){ return String(dateStr).slice(0,4); }
 
-function rkVeh(champ,val){ registre.vehicule[champ]=val; rkSauver(); rkBilan(); }
+function rkVeh(champ,val){
+  const v=rkVehCourant(); v[champ]=val; rkMiroir(); rkSauver(); rkBilan();
+  if(registre.vehicules.length>1&&(champ==='nom'||champ==='gv'))rkRenderVehicules();
+}
 function rkOdoFin(val){
   const an=String(getDim(offS).getFullYear());
-  if(!registre.annees[an])registre.annees[an]={};
-  registre.annees[an].odoFin=val; rkSauver(); rkBilan();
+  const v=rkVehCourant();
+  if(!v.odoFins)v.odoFins={};
+  v.odoFins[an]=val;
+  if(v.id===registre.vehicules[0].id){
+    if(!registre.annees[an])registre.annees[an]={};
+    registre.annees[an].odoFin=val;
+  }
+  rkSauver(); rkBilan();
 }
 function rkAdd(){
   const dim=getDim(offS);
   const def=jours.length?jours[0].key:fmt(dim);
   registre.entrees.push({id:Date.now()+Math.floor(Math.random()*1000),
-    date:def,km:'',type:'pro',desc:'',note:''});
+    date:def,km:'',type:'pro',desc:'',note:'',vehId:rkVehCourantId()});
   rkSauver(); rkRender();
 }
 function rkUp(id,champ,val){
@@ -2576,12 +3582,15 @@ function rkDel(id){
 function rkRender(){
   const wrap=document.getElementById('rk-rows');
   if(!wrap)return;
-  // Champs vehicule
-  const v=registre.vehicule;
-  const set=(id,val)=>{const el=document.getElementById(id);if(el&&el.value!==val)el.value=val||'';};
+  // Champs du véhicule courant
+  const v=rkVehCourant();
+  const set=(id,val)=>{const el=document.getElementById(id);if(el&&el.value!==(val||''))el.value=val||'';};
   set('rk-nom',v.nom); set('rk-gv',v.gv); set('rk-odo',v.odo); set('rk-odod',v.odoDate);
   const an=String(getDim(offS).getFullYear());
-  set('rk-odofin',(registre.annees[an]||{}).odoFin);
+  set('rk-odofin',rkOdoFinVeh(v,an));
+  rkRenderVehicules(); rkRenderReleves();
+  const plusieurs=registre.vehicules.length>1;
+  const optsVeh=sel=>registre.vehicules.map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${echapHtml(rkNomVeh(x))}</option>`).join('');
   const sem=document.getElementById('rk-sem'); if(sem)sem.textContent='\u2014 '+libSemaine();
   const el=document.getElementById('rk-an'); if(el)el.textContent='\u2014 '+an;
 
@@ -2593,17 +3602,47 @@ function rkRender(){
     wrap.innerHTML=liste.map(e=>`
       <div class="rk-row">
         <input type="date" value="${e.date}" onchange="rkUp(${e.id},'date',this.value);rkRender()">
-        <input type="number" min="0" step="0.1" placeholder="km" value="${e.km}" oninput="rkUp(${e.id},'km',this.value)">
+        <input type="number" inputmode="decimal" min="0" step="0.1" placeholder="km" value="${e.km}" oninput="rkUp(${e.id},'km',this.value)">
         <div class="rk-type">
           <label><input type="radio" name="rkt${e.id}" ${e.type==='pro'?'checked':''} onchange="rkUp(${e.id},'type','pro');rkTotaux()"> Pro</label>
           <label><input type="radio" name="rkt${e.id}" ${e.type==='perso'?'checked':''} onchange="rkUp(${e.id},'type','perso');rkTotaux()"> Perso</label>
         </div>
         <input type="text" placeholder="Raison / Description / No job" value="${(e.desc||'').replace(/"/g,'&quot;')}" oninput="rkUp(${e.id},'desc',this.value)">
         <input type="text" placeholder="Note (optionnel)" value="${(e.note||'').replace(/"/g,'&quot;')}" oninput="rkUp(${e.id},'note',this.value)">
+        ${plusieurs?`<select class="rk-vtrajet" title="V\u00e9hicule du trajet" onchange="rkUp(${e.id},'vehId',this.value)">${optsVeh(rkVehDe(e))}</select>`:''}
         <button class="btndel" onclick="rkDel(${e.id})" title="Supprimer">\u00d7</button>
       </div>`).join('');
   }
+  wrap.classList.toggle('rk-multi',plusieurs);
   rkTotaux(); rkBilan();
+}
+// Barre des v\u00e9hicules : le menu n'appara\u00eet qu'\u00e0 partir de deux v\u00e9hicules
+function rkRenderVehicules(){
+  const el=document.getElementById('rk-vbar'); if(!el)return;
+  const plusieurs=registre.vehicules.length>1;
+  el.innerHTML=(plusieurs?`<select id="rk-vsel" onchange="rkChoisirVeh(this.value)" title="V\u00e9hicule affich\u00e9 et utilis\u00e9 pour les nouveaux trajets">
+      ${registre.vehicules.map(x=>`<option value="${x.id}" ${x.id===registre.vehCourant?'selected':''}>${echapHtml(rkNomVeh(x))}</option>`).join('')}</select>`:'')+
+    `<button class="rk-vbtn" onclick="rkAjouterVeh()">+ Ajouter un v\u00e9hicule</button>`+
+    (plusieurs?`<button class="rk-vbtn rk-vbtn-del" onclick="rkRetirerVeh()">Retirer ce v\u00e9hicule</button>`:'');
+}
+// Relev\u00e9s d'odom\u00e8tre du v\u00e9hicule courant et km personnels \u00e0 ce jour
+function rkRenderReleves(){
+  const el=document.getElementById('rk-releves'); if(!el)return;
+  const v=rkVehCourant(), l=rkRelevesVeh(v.id), a=rkPersoAJour(v);
+  const lst=l.slice(-5).reverse().map(x=>`<div class="rk-rel"><span>${x.date}</span><strong>${Number(x.odo).toLocaleString('fr-CA')} km</strong>
+      <button class="btndel" onclick="rkDelReleve(${x.id})" title="Retirer ce relev\u00e9">\u00d7</button></div>`).join('');
+  let ajour='';
+  if(a)ajour=`<div class="recap-taux" style="margin-top:10px;">
+      <div class="rtx rtx-bq"><div class="rtx-val">${a.parcouru.toFixed(0)}</div><div class="rtx-lbl">parcouru depuis ${v.odoDate||'le d\u00e9part'}</div></div>
+      <div class="rtx"><div class="rtx-val">${a.pro.toFixed(1)}</div><div class="rtx-lbl">km professionnels consign\u00e9s</div></div>
+      <div class="rtx rtx-dbl"><div class="rtx-val">${a.perso.toFixed(1)}</div><div class="rtx-lbl">km personnels au ${a.der.date}</div></div>
+    </div>
+    <div class="rk-aide">Personnels = odom\u00e8tre (${Number(a.der.odo).toLocaleString('fr-CA')}) \u2212 d\u00e9part (${Number(v.odo).toLocaleString('fr-CA')}) \u2212 trajets professionnels.
+      ${a.persoConsigne?`Trajets personnels inscrits au registre : ${a.persoConsigne.toFixed(1)} km.`:''}</div>`;
+  else if(l.length)ajour=`<div class="rk-aide">Entrez l'odom\u00e8tre initial du v\u00e9hicule pour calculer vos km personnels \u00e0 ce jour.</div>`;
+  else ajour=`<div class="rk-aide">Mettez l'odom\u00e8tre \u00e0 jour de temps en temps : KiloHeure calcule vos km personnels jusqu'\u00e0 ce jour.</div>`;
+  el.innerHTML=`<div class="rk-relhd"><button class="rk-vbtn" onclick="rkReleve()">\ud83d\udcdf Mettre \u00e0 jour l'odom\u00e8tre</button></div>
+    ${lst?`<div class="rk-rels">${lst}</div>`:''}${ajour}`;
 }
 
 function rkTotaux(){
@@ -2624,11 +3663,13 @@ function rkTotaux(){
 function rkBilan(){
   const el=document.getElementById('rk-bilan'); if(!el)return;
   const an=String(getDim(offS).getFullYear());
-  const anEnt=registre.entrees.filter(e=>rkAnneeDe(e.date)===an);
+  // Avec plusieurs véhicules, le bilan est celui du véhicule affiché
+  const v=rkVehCourant(), plusieurs=registre.vehicules.length>1;
+  const anEnt=registre.entrees.filter(e=>rkAnneeDe(e.date)===an&&(!plusieurs||rkVehDe(e)===v.id));
   const pro=anEnt.filter(e=>e.type==='pro').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
   const perso=anEnt.filter(e=>e.type==='perso').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
-  const odoI=parseFloat(registre.vehicule.odo)||0;
-  const odoF=parseFloat((registre.annees[an]||{}).odoFin)||0;
+  const odoI=parseFloat(v.odo)||0;
+  const odoF=parseFloat(rkOdoFinVeh(v,an))||0;
   const parcouru=(odoF&&odoI)?odoF-odoI:0;
   const ecart=parcouru?parcouru-(pro+perso):0;
   el.innerHTML=`<div class="recap-taux">
@@ -2643,13 +3684,20 @@ function rkBilan(){
 }
 
 // CSV du registre, calque sur le gabarit Gemitech (separateur point-virgule)
+// Un seul véhicule : exactement le même fichier qu'avant. Plusieurs véhicules :
+// une section par véhicule qui a des trajets cette année, l'une sous l'autre.
 function rkCsv(annee){
-  const v=registre.vehicule;
-  const ent=registre.entrees.filter(e=>rkAnneeDe(e.date)===annee)
+  rkMigrerVehicules();
+  if(registre.vehicules.length<2)return rkCsvVeh(annee,registre.vehicules[0],registre.entrees);
+  const avec=registre.vehicules.filter(v=>registre.entrees.some(e=>rkVehDe(e)===v.id&&rkAnneeDe(e.date)===annee));
+  return (avec.length?avec:[rkVehCourant()]).map(v=>rkCsvVeh(annee,v,registre.entrees.filter(e=>rkVehDe(e)===v.id))).join('\r\n\r\n');
+}
+function rkCsvVeh(annee,v,entrees){
+  const ent=entrees.filter(e=>rkAnneeDe(e.date)===annee)
     .sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   const pro=ent.filter(e=>e.type==='pro').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
   const perso=ent.filter(e=>e.type==='perso').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
-  const odoF=(registre.annees[annee]||{}).odoFin||'';
+  const odoF=rkOdoFinVeh(v,annee)||'';
   const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
   const L=[];
   L.push(['Registre kilometrage '+(v.nom||''),'',v.gv||'','',''].map(q).join(';'));
@@ -2667,6 +3715,83 @@ function rkCsv(annee){
   L.push(['Total professionnel',pro.toFixed(1),'km','',''].map(q).join(';'));
   L.push(['Total personnel',perso.toFixed(1),'km','',''].map(q).join(';'));
   return L.join('\r\n');
+}
+// ── Rapport annuel du registre KM en PDF (6 déc 2026) ──
+// Un document propre pour la paie ou les impôts : véhicule par véhicule, relevés
+// d'odomètre, totaux et tous les trajets. jsPDF, donc identique sur l'ordinateur
+// et le téléphone.
+function rkPdfAnnuel(an){
+  rkMigrerVehicules();
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'pt',format:'letter'});
+  const L=612,H=792,M=40;
+  let y=M;
+  const nom=[gv('emp-prenom'),gv('emp-nom')].filter(Boolean).join(' ')||'Employé';
+  const sautSi=h=>{if(y+h>H-M){doc.addPage();y=M;}};
+  const txt=(t,x,taille=10,coul=[27,42,74],gras=false)=>{doc.setFont('helvetica',gras?'bold':'normal');doc.setFontSize(taille);doc.setTextColor(...coul);doc.text(String(t),x,y);};
+  const km=n=>(parseFloat(n)||0).toLocaleString('fr-CA',{minimumFractionDigits:1,maximumFractionDigits:1});
+  // En-tête
+  doc.setFillColor(27,42,74);doc.rect(0,0,L,64,'F');
+  y=30;txt('Registre de kilométrage — '+an,M,17,[255,255,255],true);
+  y=50;txt(`${nom}${gv('emp-num')?' — No '+gv('emp-num'):''}${gv('emp-cie')?' — '+gv('emp-cie'):''}`,M,10,[205,214,230]);
+  doc.setFillColor(212,55,28);doc.rect(0,64,L,3,'F');
+  y=92;
+  const vehs=registre.vehicules.filter(v=>registre.entrees.some(e=>rkVehDe(e)===v.id&&rkAnneeDe(e.date)===an)||registre.releves.some(r=>r.vehId===v.id&&rkAnneeDe(r.date)===an));
+  const liste=vehs.length?vehs:[rkVehCourant()];
+  let totPro=0,totPerso=0;
+  liste.forEach((v,iv)=>{
+    const ent=registre.entrees.filter(e=>rkVehDe(e)===v.id&&rkAnneeDe(e.date)===an).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+    const pro=ent.filter(e=>e.type==='pro').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+    const perso=ent.filter(e=>e.type==='perso').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+    totPro+=pro;totPerso+=perso;
+    const rel=rkRelevesVeh(v.id).filter(r=>rkAnneeDe(r.date)===an);
+    const odoF=parseFloat(rkOdoFinVeh(v,an))||0, odoI=parseFloat(v.odo)||0;
+    const aj=rkPersoAJour(v);
+    sautSi(130);
+    if(iv)y+=10;
+    doc.setFillColor(232,237,245);doc.rect(M,y-14,L-2*M,22,'F');
+    txt('Véhicule : '+rkNomVeh(v),M+8,12,[27,42,74],true);y+=24;
+    txt(`Odomètre initial : ${odoI?odoI.toLocaleString('fr-CA')+' km':'non saisi'}${v.odoDate?' (le '+v.odoDate+')':''}`,M,10);y+=14;
+    if(rel.length){txt('Relevés d\'odomètre : '+rel.map(r=>r.date+' — '+Number(r.odo).toLocaleString('fr-CA')+' km').join(' · '),M,9,[90,100,115]);y+=14;}
+    if(odoF){txt(`Odomètre au 31 décembre : ${odoF.toLocaleString('fr-CA')} km${odoI?' — parcouru : '+(odoF-odoI).toLocaleString('fr-CA')+' km':''}`,M,10);y+=14;}
+    txt(`Professionnel : ${km(pro)} km      Personnel inscrit : ${km(perso)} km      Total : ${km(pro+perso)} km`,M,10,[27,42,74],true);y+=14;
+    if(aj){txt(`Personnel d'après l'odomètre au ${aj.der.date} : ${km(aj.perso)} km (parcouru ${km(aj.parcouru)} − professionnel ${km(aj.pro)})`,M,10,[212,55,28],true);y+=14;}
+    // Tableau des trajets
+    y+=8;
+    const col=[M,M+70,M+130,M+190,M+400];
+    const entete=()=>{doc.setFillColor(27,42,74);doc.rect(M,y-11,L-2*M,16,'F');
+      ['Date','Km','Type','Raison / Description','Note'].forEach((h,i)=>txt(h,col[i]+4,8,[255,255,255],true));y+=16;};
+    sautSi(40);entete();
+    if(!ent.length){txt('Aucun trajet inscrit pour ce véhicule en '+an+'.',M+4,9,[120,130,145]);y+=14;}
+    ent.forEach((e,i)=>{
+      if(y+12>H-M){doc.addPage();y=M;entete();}
+      if(i%2){doc.setFillColor(246,248,251);doc.rect(M,y-9,L-2*M,13,'F');}
+      txt(e.date,col[0]+4,8,[90,100,115]);
+      txt(km(e.km),col[1]+4,8);
+      txt(e.type==='pro'?'Professionnel':'Personnel',col[2]+4,8,e.type==='pro'?[27,42,74]:[106,31,168]);
+      txt(doc.splitTextToSize(String(e.desc||''),205)[0]||'',col[3]+4,8);
+      txt(doc.splitTextToSize(String(e.note||''),130)[0]||'',col[4]+4,8,[120,130,145]);
+      y+=13;
+    });
+  });
+  if(liste.length>1){sautSi(40);y+=12;doc.setDrawColor(27,42,74);doc.line(M,y-10,L-M,y-10);
+    txt(`Tous les véhicules — professionnel : ${km(totPro)} km · personnel inscrit : ${km(totPerso)} km`,M,11,[27,42,74],true);y+=14;}
+  // Pied de page sur chaque page
+  const n=doc.getNumberOfPages();
+  for(let p=1;p<=n;p++){doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(136,152,170);
+    doc.text(`KiloHeure — rapport produit le ${fmt(new Date())} — page ${p} de ${n}`,M,H-20);}
+  return doc.output('blob');
+}
+async function rkTelechargerPdf(){
+  const an=String(getDim(offS).getFullYear());
+  if(!registre.entrees.some(e=>rkAnneeDe(e.date)===an)&&!registre.releves.some(r=>rkAnneeDe(r.date)===an)){alert('Aucun trajet ni relevé d\'odomètre en '+an+'.');return;}
+  const nomF=`Registre_KM_annuel_${gv('emp-nom')||'employe'}_${an}.pdf`;
+  const fichier=new File([rkPdfAnnuel(an)],nomF,{type:'application/pdf'});
+  try{
+    if(!IS_ELECTRON&&navigator.canShare&&navigator.canShare({files:[fichier]})){await navigator.share({files:[fichier],title:'Registre KM '+an});return;}
+  }catch(e){if(e&&e.name==='AbortError')return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(fichier);a.download=nomF;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
 // Ecrit le fichier de l'annee dans Donnees/Registre_KM/
 let __rkTimer=null;
@@ -2692,6 +3817,76 @@ function rkToggle(on){
   stSet(RK_ACTIF,on?'1':'0');
   rkMajVisibilite();
 }
+
+// ══ TUTORIEL (6 déc 2026, demande de Gabriel) ════════════════════════════════
+// Montré une fois, à la première ouverture, puis offert dans Options > Utilisateur.
+// Des cartes simples plutôt qu'un pointage sur les vrais boutons : rien à casser
+// quand la page change, et ça se lit aussi bien sur le téléphone.
+const TUTO_KEY='kiloheure_tutoriel_vu';
+function tutoEtapes(){
+  const tel=!IS_ELECTRON;
+  return [
+    {ico:'👋',titre:'Bienvenue dans KiloHeure',html:`<p>Vous saisissez vos <b>heures</b>, vos <b>primes</b> et vos <b>factures</b> de la semaine.
+      Un seul bouton prépare ensuite le courriel à la paie, avec le fichier Excel pour Maestro et le PDF de vos factures.</p>
+      <p>Ce petit guide prend une minute. Vous pourrez le revoir dans ⚙ Options &gt; Utilisateur.</p>`},
+    {ico:'🪪',titre:'1. Identification',html:`<p>Remplissez votre <b>numéro d'employé</b>, votre <b>compagnie</b>, votre nom et votre <b>métier</b>,
+      puis cliquez <b>Sauvegarder mon profil</b> : vous n'aurez plus à le refaire.</p>
+      <p>Le <b>bon de travail</b> s'inscrit sur toutes vos lignes : laissez-le vide, sauf si vous travaillez presque toujours sur le même projet (ex. ADMIN).</p>`},
+    {ico:'🕒',titre:'2. Vos heures',html:`<p>La semaine va du <b>dimanche au samedi</b>. Changez de semaine avec ◀ ▶ ou en cliquant sur les dates (calendrier).</p>
+      <p>Pour chaque journée : <b>+ Ajouter une ligne</b>, puis l'activité, le numéro de projet, le début et la fin.
+      Vous pouvez taper <code>745</code> ou <code>7:45</code>. Le samedi et le dimanche sont en taux Double.</p>
+      <p><b>Balancer</b> met les 8 premières heures de la journée en Simple et le reste en Demi.</p>`},
+    {ico:'🍽️',titre:'3. Repas et kilomètres',html:`<p>Sous une ligne de chantier, les boutons <b>Déjeuner, Dîner, Souper, Éloignement</b> ajoutent la prime sur le projet de la ligne.
+      Cochez les trois repas : ils deviennent « Journée complète ».</p>
+      <p>L'icône <b>🚗</b> au bout de la ligne inscrit les kilomètres de la plage au registre KM, avec un commentaire qui commence par le projet.</p>`},
+    {ico:'🧾',titre:'4. Factures et remboursements',html:`<p>Onglet <b>Factures &amp; Remboursements</b> : ajoutez une dépense, choisissez son <b>type</b>, le projet et le montant,
+      puis joignez la <b>photo de la facture</b>${tel?' (appareil photo du téléphone)':' (glissez-la sur la carte)'}.</p>
+      <p>Le remboursement de cellulaire se coche en bas de l'onglet, une fois par semaine.</p>`},
+    {ico:'✉️',titre:'5. Révision et envoi',html:`<p>À l'étape <b>Révision &amp; Export</b>, vérifiez le tableau, puis <b>Préparer le courriel pour la paie</b>.</p>
+      <p>${tel?'Le menu <b>Partager</b> du téléphone s\'ouvre : choisissez Outlook (ou Gmail), les pièces jointes sont déjà là.':'Un courriel Outlook s\'ouvre avec les pièces jointes : relisez-le et envoyez-le.'}
+      Une semaine envoyée se verrouille, pour éviter de la modifier par erreur.</p>`},
+    {ico:'💾',titre:'6. Vos données',html:tel
+      ?`<p>Vos données restent <b>sur ce téléphone</b>. Faites de temps en temps <b>⚙ Options &gt; Sauvegarde &gt; Sauvegarder mes données</b> :
+        un seul fichier contient tout, photos comprises, et se rouvre sur un autre téléphone ou sur l'ordinateur.</p>`
+      :`<p>Vos données restent <b>sur cet ordinateur</b>, dans le dossier Donnees, et une copie de secours est faite chaque jour.
+        <b>⚙ Options &gt; Sauvegarde</b> permet aussi de les envoyer sur votre téléphone.</p>`,
+      fin:`<p>Dans <b>⚙ Options</b> : mode sombre, listes de projets et d'activités, registre de kilométrage. Bonne semaine!</p>`},
+  ];
+}
+let __tutoI=0;
+function tutoOuvrir(){
+  document.getElementById('tuto-overlay')?.remove();
+  __tutoI=0;
+  const o=document.createElement('div');
+  o.id='tuto-overlay';o.className='tuto-overlay';
+  o.innerHTML='<div class="tuto-carte" role="dialog" aria-modal="true" aria-labelledby="tuto-titre"></div>';
+  document.body.appendChild(o);
+  tutoRendre();
+}
+function tutoRendre(){
+  const c=document.querySelector('#tuto-overlay .tuto-carte'); if(!c)return;
+  const E=tutoEtapes(), n=E.length, e=E[__tutoI], der=__tutoI===n-1;
+  c.innerHTML=`<button class="tuto-passer" onclick="tutoFermer()">Passer</button>
+    <div class="tuto-ico">${e.ico}</div>
+    <div class="tuto-titre" id="tuto-titre">${e.titre}</div>
+    <div class="tuto-txt">${e.html}${e.fin||''}</div>
+    <div class="tuto-points">${E.map((_,i)=>`<span class="${i===__tutoI?'on':''}"></span>`).join('')}</div>
+    <div class="tuto-nav">
+      <button class="btn bgh" onclick="tutoAller(-1)" ${__tutoI?'':'style="visibility:hidden"'}>◀ Précédent</button>
+      <button class="btn bpr" onclick="${der?'tutoFermer()':'tutoAller(1)'}">${der?'Commencer':'Suivant ▶'}</button>
+    </div>`;
+}
+function tutoAller(d){ __tutoI=Math.max(0,Math.min(tutoEtapes().length-1,__tutoI+d)); tutoRendre(); }
+function tutoFermer(){
+  document.getElementById('tuto-overlay')?.remove();
+  stSet(TUTO_KEY,String(Date.now()));
+}
+document.addEventListener('keydown',ev=>{
+  if(!document.getElementById('tuto-overlay'))return;
+  if(ev.key==='Escape')tutoFermer();
+  else if(ev.key==='ArrowRight')tutoAller(1);
+  else if(ev.key==='ArrowLeft')tutoAller(-1);
+});
 
 // ══ DRIVERSNOTE ══════════════════════════════════════════════════════════════
 const DN_KEY='driversnote_api_key';
@@ -2830,6 +4025,7 @@ async function preparerCourriel(){
   if(!IS_ELECTRON)return preparerCourrielWeb();
   const de=dernierEnvoi();
   if(de&&!confirm('Cette semaine a déjà été envoyée à la paie le '+libEnvoi(de.ts)+'.\n\nPréparer un NOUVEL envoi? Les fichiers du premier envoi restent dans les archives.'))return;
+  if(!confirmerVerifs())return;
   const btn=document.getElementById('btn-courriel');
   const btnHtml=btn.innerHTML;
   btn.disabled=true;btn.innerHTML='<span class="exp-icon">⏳</span><span class="exp-txt"><span class="exp-lbl">Préparation en cours...</span></span>';
@@ -2864,7 +4060,7 @@ async function preparerCourriel(){
     }
     const dest=PAIE_EMAILS[cie]||'paie@groupesge.ca';
     const sujet=`Feuille de temps — ${pr} ${nm} — Semaine du ${libSemaine()}`;
-    const corps=`Bonjour,\n\nVeuillez trouver ci-joint ma feuille de temps ainsi que les pièces justificatives pour la semaine du ${libSemaine()}.${ligneKm}${ligneRk}\n\nMerci,\n${pr} ${nm}\nNo employé : ${gv('emp-num')}`;
+    const corps=`Bonjour,\n\nVeuillez trouver ci-joint ma feuille de temps ainsi que les pièces justificatives pour la semaine du ${libSemaine()}.${ligneFactures()}${ligneKm}${ligneRk}\n\nMerci,\n${pr} ${nm}\nNo employé : ${gv('emp-num')}`;
     const res=await window.kiloheureAPI.preparerCourriel({
       sem,
       excelNom:`KiloHeure_${nm}_${sem}.xlsx`,
@@ -2916,6 +4112,8 @@ function pdfDepuisImages(titre,pages){
   });
   toutes.forEach((p,i)=>{
     if(i>0)doc.addPage();
+    // Dépense « Autre » : bandeau jaune derrière le titre (hors fichier Maestro)
+    if(p.jaune){doc.setFillColor(255,243,176);doc.setDrawColor(232,160,32);doc.rect(M-6,M-6,L-2*M+12,p.lignes.length?44:22,'FD');}
     doc.setFontSize(9); doc.setTextColor(136,152,170);
     doc.text(titre,M,M-12);
     doc.setFontSize(11); doc.setTextColor(27,42,74);
@@ -2936,7 +4134,9 @@ async function pdfFacturesWeb(nom,sem){
   if(!liste.length)return null;
   // 1re page: sommaire des dépenses (comme le PDF de l'ordinateur)
   const {jsPDF}=window.jspdf;
-  const lignes=liste.map(f=>`${f.date}   ${(f.prime||'Dépense').padEnd(6)}   ${(f.proj||'—')}   ${(parseFloat(f.mont)||0).toFixed(2)} $   ${f.noF?'Fact. '+f.noF+'  ':''}${f.desc||''}`);
+  liste.forEach(normaliserFacture);
+  // « Autre » : hors fichier Maestro, signalée (le sommaire jsPDF est du texte)
+  const lignes=liste.map(f=>`${f.date}   ${(estAutre(f)?'AUTRE':(f.prime||'Dépense')).padEnd(6)}   ${(f.proj||'—')}   ${(parseFloat(f.mont)||0).toFixed(2)} $   ${f.noF?'Fact. '+f.noF+'  ':''}${f.desc||''}${estAutre(f)?'   [HORS MAESTRO — à traiter à la main. Justification : '+(String(f.justif||'').trim()||'manquante')+']':''}`);
   const tot=liste.reduce((s,f)=>s+(parseFloat(f.mont)||0),0);
   const pages=[{titre:`Sommaire des dépenses — total ${tot.toFixed(2)} $`,sous:lignes.join('\n')}];
   for(const f of liste){
@@ -2944,8 +4144,9 @@ async function pdfFacturesWeb(nom,sem){
       const img=await lireDataPiece(fi);
       if(!img)continue;
       const m=parseFloat(f.mont)||0;
-      pages.push({titre:`${f.prime||'DÉPENSE'} — ${f.date} — ${m.toFixed(2)} $`,
-        sous:(f.noF?'Fact. '+f.noF+' — ':'')+(f.desc||''),img});
+      const au=estAutre(f);
+      pages.push({titre:`${au?'AUTRE — À TRAITER À LA MAIN — ':(f.prime||'DÉPENSE')+' — '}${f.date} — ${m.toFixed(2)} $`,
+        sous:(au?'Hors fichier Maestro. Justification : '+(String(f.justif||'').trim()||'manquante')+' — ':'')+(f.noF?'Fact. '+f.noF+' — ':'')+(f.desc||''),img,jaune:au});
     }
   }
   return pdfDepuisImages(`Pièces justificatives — ${nom} — ${sem}`,pages);
@@ -2978,6 +4179,7 @@ function pdfRegistreKMWeb(nom){
 async function preparerCourrielWeb(){
   const de=dernierEnvoi();
   if(de&&!confirm('Cette semaine a déjà été envoyée à la paie le '+libEnvoi(de.ts)+'.\n\nPréparer un NOUVEL envoi?'))return;
+  if(!confirmerVerifs())return;
   const btn=document.getElementById('btn-courriel');
   const btnHtml=btn.innerHTML;
   btn.disabled=true;btn.innerHTML='<span class="exp-icon">⏳</span><span class="exp-txt"><span class="exp-lbl">Préparation en cours...</span></span>';
@@ -2999,7 +4201,7 @@ async function preparerCourrielWeb(){
     }
     const dest=PAIE_EMAILS[cie]||'paie@groupesge.ca';
     const sujet=`Feuille de temps — ${pr} ${nm} — Semaine du ${libSemaine()}`;
-    const corps=`Bonjour,\n\nVeuillez trouver ci-joint ma feuille de temps ainsi que les pièces justificatives pour la semaine du ${libSemaine()}.\n\nMerci,\n${pr} ${nm}\nNo employé : ${gv('emp-num')}\n\nÀ envoyer à : ${dest}`;
+    const corps=`Bonjour,\n\nVeuillez trouver ci-joint ma feuille de temps ainsi que les pièces justificatives pour la semaine du ${libSemaine()}.${ligneFactures()}\n\nMerci,\n${pr} ${nm}\nNo employé : ${gv('emp-num')}\n\nÀ envoyer à : ${dest}`;
     if(navigator.canShare&&navigator.canShare({files:fichiers})){
       await navigator.share({files:fichiers,title:sujet,text:corps});
     } else {
@@ -3016,10 +4218,80 @@ async function preparerCourrielWeb(){
 }
 
 // ── Résumé ────────────────────────────────────────────────────────────────────
+// ── Vérifications avant l'envoi (6 déc 2026) ─────────────────────────────────
+// Des AVERTISSEMENTS, pas des blocages : la validation de l'export (projet,
+// type de dépense…) reste dans construireClasseur. Ici on attrape ce qui passe
+// l'import Maestro mais qui est probablement une erreur de saisie.
+function minutesDe(hhmm){const[h,m]=String(hhmm).split(':').map(Number);return h*60+m;}
+function projetsDejaUtilises(){
+  const vus=new Set(), wk=weekKey();
+  Object.entries(sems).forEach(([k,s])=>{
+    if(k===wk||!s)return;
+    Object.values(s.entr||{}).forEach(l=>(l||[]).forEach(e=>{if(e.proj)vus.add(normProj(e.proj));}));
+    (s.facts||[]).forEach(f=>{if(f.proj)vus.add(normProj(f.proj));});
+  });
+  return vus;
+}
+function verifsAvantEnvoi(){
+  const av=[];
+  const lib=k=>{const j=jours.find(x=>x.key===k);return j?(JF[new Date(k+'T12:00').getDay()]+' '+k):k;};
+  jours.forEach(j=>{
+    const l=(entr[j.key]||[]).filter(e=>hCalc(e.deb,e.fin));
+    // Plages qui se chevauchent (une plage de nuit finit le lendemain : +24 h)
+    const p=l.map(e=>{const d=minutesDe(e.deb);let f=minutesDe(e.fin);if(f<=d)f+=1440;return{d,f,e};}).sort((a,b)=>a.d-b.d);
+    for(let i=1;i<p.length;i++)if(p[i].d<p[i-1].f)
+      av.push(`${lib(j.key)} : les plages ${p[i-1].e.deb}-${p[i-1].e.fin} et ${p[i].e.deb}-${p[i].e.fin} se chevauchent.`);
+    const tot=l.reduce((s,e)=>s+(hCalc(e.deb,e.fin)||0),0);
+    if(tot>16)av.push(`${lib(j.key)} : ${tot.toFixed(2)} h dans la journée (plus de 16 h).`);
+  });
+  // Activité qui ne va pas avec le projet : Maestro valide le couple projet +
+  // activité. Un G#### sur un projet qui n'est pas un chantier (ADMIN…), ou une
+  // activité administrative (7xxxx) sur un chantier, est presque toujours refusé.
+  jours.forEach(j=>(entr[j.key]||[]).forEach(e=>{
+    if(!hCalc(e.deb,e.fin))return;
+    const p=normProj(e.proj),a=String(e.act||'');
+    if(p&&a){
+      if(/^G\d/.test(a)&&!/^G\d/.test(p)&&!PROJ_ACT_UI[p])av.push(`${lib(j.key)} : activité ${a} sur le projet ${p}. Les activités G#### vont sur un chantier; Maestro risque de refuser la ligne.`);
+      else if(/^G\d/.test(p)&&/^\d/.test(a))av.push(`${lib(j.key)} : activité ${a} sur le chantier ${p}. Un chantier prend une activité G####; Maestro risque de refuser la ligne.`);
+      else {const d=actsMaestro(p);if(d&&!descsProjet(p)[a])av.push(`${lib(j.key)} : l'activité ${a} n'existe pas (ou est fermée) sur le projet ${p} dans Maestro; la ligne risque d'être refusée.`);}
+    }
+    // Quart de nuit du samedi : la portion après minuit est datée du dimanche,
+    // qui ouvre la semaine SUIVANTE. Elle part dans ce fichier-ci (pas dans le
+    // prochain) : à savoir pour la paie.
+    if(j===jours[jours.length-1]&&partsMinuit(j.key,e.deb,e.fin))av.push(`${lib(j.key)} : la plage ${e.deb}-${e.fin} passe minuit; la portion après minuit est datée du dimanche (semaine suivante) et part dans l'envoi de cette semaine.`);
+    // G8101 (matériel et services) est une activité de dépense : sur une ligne
+    // d'heures, elle part avec la prime ACHJB, ce qui n'a jamais été validé.
+    if(e.prime)av.push(`${lib(j.key)} : des heures sur l'activité ${a} (${e.prime}). C'est une activité de dépense; pour un achat, faites plutôt une carte dans Factures.`);
+    if(String(e.com||'').length>255)av.push(`${lib(j.key)} : commentaire de ${String(e.com).length} caractères. Maestro en garde 255.`);
+  }));
+  facts.filter(f=>!f.isKm).forEach(f=>{
+    if(f.cat!=='autre'&&parseFloat(f.mont)&&commentaireFacture(f).length>255)av.push(`Dépense du ${f.date} : fournisseur + description + no font ${commentaireFacture(f).length} caractères. Maestro en garde 255.`);
+    if(!(f.fichiers||[]).length)av.push(`Dépense du ${f.date}${f.four?' ('+f.four+')':''} de ${(parseFloat(f.mont)||0).toFixed(2)} $ : aucune photo de la facture.`);
+  });
+  // Projet G#### jamais vu dans les autres semaines : faute de frappe possible.
+  // Seulement s'il y a un historique, sinon tout serait « nouveau » la 1re semaine.
+  const vus=projetsDejaUtilises();
+  if(vus.size){
+    const nouveaux=new Set();
+    jours.forEach(j=>(entr[j.key]||[]).forEach(e=>{const p=normProj(e.proj);if(hCalc(e.deb,e.fin)&&/^G\d/.test(p)&&!vus.has(p))nouveaux.add(p);}));
+    facts.filter(f=>!f.isKm).forEach(f=>{const p=normProj(f.proj);if(/^G\d/.test(p)&&!vus.has(p))nouveaux.add(p);});
+    nouveaux.forEach(p=>av.push(`Projet ${p} : jamais utilisé dans vos semaines précédentes. Vérifiez le numéro.`));
+  }
+  return av;
+}
+// Avant de préparer le courriel : afficher les avertissements et laisser choisir
+function confirmerVerifs(){
+  const av=verifsAvantEnvoi();
+  if(!av.length)return true;
+  return confirm('Vérifications avant l\'envoi :\n\n• '+av.join('\n• ')+'\n\nEnvoyer quand même?');
+}
+
 function buildRes(){
   const pr=gv('emp-prenom'),nm=gv('emp-nom'),nu=gv('emp-num'),tl=document.getElementById('ttog').checked;
   rSem();
   majApresEnvoi();
+  {const av=verifsAvantEnvoi(),el=document.getElementById('rev-verifs');
+   if(el)el.innerHTML=av.length?`<div class="astrip ai rev-verifs"><strong>À vérifier avant l'envoi (${av.length})</strong><ul>${av.map(a=>'<li>'+echapHtml(a)+'</li>').join('')}</ul></div>`:'';}
   const nbJ=jours.filter(j=>aDesHeures(j.key)).length;
   document.getElementById('rinfo').textContent=`Employ\u00e9 : ${pr} ${nm}  \u2014  No ${nu}  \u2014  ${nbJ} journ\u00e9e(s)  \u2014  ${facts.length} d\u00e9pense(s)`+(tl?'  \u2014  Remboursement cellulaire inclus':'');
   const ri=document.getElementById('rinfo');
@@ -3037,6 +4309,19 @@ function buildRes(){
     primesDuJour(j.key).forEach(ri=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${j.key}</td><td>${ri.prime}</td><td>${ri.proj}</td><td>${ri.surAdmin?'73150':(PRIME_ACT_REV[ri.prime]||'—')}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>${ri.desc}</td>`;tb.appendChild(tr);});
   });
   if(tl){const tr=document.createElement('tr');tr.innerHTML=`<td>${fmt(lundiSemaine())}</td><td>TELEC</td><td>${telRegion()}</td><td>87000</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>Remboursement cellulaire</td>`;tb.appendChild(tr);}
+  // Factures (2.15) : m\u00eames lignes que le Excel, montant \u00e0 la place des heures
+  factsMaestro().forEach(f=>{
+    const t=DEP_TYPES[f.cat];
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${f.date}</td><td>${echapHtml(t?t.prime:f.prime||'\u2014')}</td><td>${echapHtml(normProj(f.proj)||'\u2014')}</td><td>${echapHtml(t?t.act:f.act||'\u2014')}</td><td>\u2014</td><td>\u2014</td><td><strong>${(parseFloat(f.mont)||0).toFixed(2)} $</strong></td><td>Prime</td><td>\u2014</td><td>${echapHtml(commentaireFacture(f))}</td>`;
+    tb.appendChild(tr);
+  });
+  // \u00ab Autre \u00bb : montr\u00e9es en jaune, mais elles ne sont pas dans le fichier Maestro
+  factsAutres().forEach(f=>{
+    const tr=document.createElement('tr');tr.style.background='#FFF3B0';tr.style.color='#5c4a00';
+    tr.innerHTML=`<td>${f.date}</td><td>AUTRE</td><td>${echapHtml(f.proj||'\u2014')}</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td><strong>${(parseFloat(f.mont)||0).toFixed(2)} $</strong></td><td colspan="2">Hors fichier Maestro</td><td>${echapHtml(String(f.justif||'').trim()||'\u26a0 justification manquante')}</td>`;
+    tb.appendChild(tr);
+  });
   document.getElementById('rth').textContent=totH.toFixed(2)+' h';
   // Récap par type de taux
   const recap={Simple:0,Demi:0,Double:0,Banque:0};
@@ -3120,13 +4405,33 @@ function construireClasseur(){
 
   // ── VALIDATION PRÉ-EXPORT ──
   const erreurs=[];
+  // Identification : chaque ligne du Excel porte ces colonnes; vides ou mal
+  // formées, c'est tout le fichier que Maestro refuse (test de compatibilité,
+  // 6 déc 2026). Longueurs : dictionnaire de Maestro (bon de travail 10).
+  if(!ci)erreurs.push('Identification : choisissez votre compagnie');
+  if(!/^\d+$/.test(nu))erreurs.push('Identification : le numéro d’employé ne doit contenir que des chiffres ('+(nu||'vide')+')');
+  if(!metier||!METIERS.some(m=>m.code===metier))erreurs.push('Identification : choisissez votre métier');
+  if(bo.length>10)erreurs.push('Identification : le bon de travail a '+bo.length+' caractères (10 au maximum dans Maestro)');
   jours.forEach(j=>{
     (entr[j.key]||[]).forEach((e,idx)=>{
       const h=hCalc(e.deb,e.fin);if(!h)return;
       if(!e.proj||!e.proj.trim())erreurs.push(`${j.lbl} — ligne ${idx+1} : No projet manquant`);
-      else if(!/^[A-Z0-9]+$/.test(normProj(e.proj)))erreurs.push(`${j.lbl} — ligne ${idx+1} : code projet invalide (${e.proj})`);
+      // Espace et point permis : « FORMATION SUBV. » est un vrai projet Maestro
+      // (avant le 6 déc 2026, il bloquait l'export). 20 caractères au plus.
+      else if(!/^[A-Z0-9][A-Z0-9 .\-]{0,19}$/.test(normProj(e.proj)))erreurs.push(`${j.lbl} — ligne ${idx+1} : code projet invalide (${e.proj})`);
       if(!e.act||!String(e.act).trim())erreurs.push(`${j.lbl} — ligne ${idx+1} : activité manquante`);
     });
+  });
+  // Factures (2.15) : chacune devient une ligne de prime, elle doit donc avoir
+  // ses codes et un projet du bon côté (grille de Karl).
+  facts.filter(f=>!f.isKm&&parseFloat(f.mont)).forEach(f=>{
+    normaliserFacture(f);
+    const no=`Dépense No ${facts.indexOf(f)+1} (${f.date}, ${f.mont} $)`;
+    const t=DEP_TYPES[f.cat];
+    if(!f.cat)erreurs.push(`${no} : type de dépense à choisir`);
+    else if(t&&t.cote==='proj'&&!estProjetG(f.proj))erreurs.push(`${no} : un ${t.court.toLowerCase()} sur un projet demande un numéro de projet G####`);
+    else if(t&&t.cote==='admin'&&!estProjetAdmin(f.proj))erreurs.push(`${no} : ${t.court.toLowerCase()} va sur l'ADMIN de la région (ADMIN, ADMINSHERB, ADMINMTL)`);
+    else if(f.cat==='autre'&&!String(f.justif||'').trim())erreurs.push(`${no} : dépense « Autre » — la justification est obligatoire`);
   });
   if(erreurs.length){
     alert('Impossible d\u2019exporter — corrigez d\u2019abord :\n\n'+erreurs.join('\n'));
@@ -3142,7 +4447,7 @@ function construireClasseur(){
     });
   });
   if(suspectes.length&&!confirm('Durées inhabituelles détectées :\n\n'+suspectes.join('\n')+
-      '\n\nUne heure de fin identique à l\u2019heure de début compte 24 h.\n\nContinuer quand même?')){
+      '\n\nContinuer quand même?')){
     return null;
   }
 
@@ -3166,7 +4471,9 @@ function construireClasseur(){
         r[8]='L';
         r[10]=metier;
         r[18]=TAUX_MAP[e.taux]||'A'; // S Type de taux
-        r[19]=heures;
+        // Heures au centième : avec l'arrondi aux 5 min ou à la minute (Options),
+        // 7:05-15:00 donnait 7.9167. Les quarts d'heure (validés) ne changent pas.
+        r[19]=Math.round((heures+Number.EPSILON)*100)/100;
         r[20]=e.bq?1:0; // U Banque: 1=oui, 0=non
         r[24]=bo;
         r[25]=commentaire;
@@ -3215,8 +4522,30 @@ function construireClasseur(){
     rows.push(r);
   }
 
-  // Les factures et remboursements ne vont JAMAIS dans le fichier Maestro.
-  // Ils sont transmis a la paie via le PDF des pieces justificatives.
+  // Factures et remboursements (2.15, accord de Karl-Andrew Francoeur, 2 déc
+  // 2026). Avant, ils partaient seulement par le PDF et Karl les recopiait à la
+  // main dans Maestro (écran Heures), une ligne de prime par facture : c'est
+  // exactement ce qu'on produit ici. Le PDF reste joint pour qu'il confirme.
+  // Date = celle de la carte (date du reçu), montant en quantité (comme le
+  // cellulaire), commentaire « Fournisseur - Description - #no ». Les cartes KM
+  // n'y vont pas (traitées par le registre et le courriel).
+  // Banque (col. 20) vide, comme toutes les lignes de prime validées.
+  // Les cartes « Autre » n'y vont pas (PDF seulement, surlignées en jaune).
+  factsMaestro().forEach(f=>{
+    const t=DEP_TYPES[f.cat];
+    const r=new Array(26).fill('');
+    r[0]=toDate(f.date); r[1]=ci; r[2]=nu; r[3]=nc;
+    r[4]=t?t.prime:String(f.prime||'').trim();
+    r[6]=normProj(f.proj);
+    r[7]=t?t.act:String(f.act||'').trim();
+    r[8]=t?t.grp:String(f.prime||'').trim();
+    r[10]=metier;
+    r[18]='P';
+    // Arrondi au cent: EPSILON évite 1.005 → 1.00 (erreur de virgule flottante)
+    { const m=parseFloat(f.mont); r[19]=Math.sign(m)*Math.round((Math.abs(m)+Number.EPSILON)*100)/100; }
+    r[24]=bo; r[25]=commentaireFacture(f);
+    rows.push(r);
+  });
 
 
 
@@ -3268,13 +4597,20 @@ function autoSave(){
   }catch(e){}
 }
 
-function sauvegarder(){
+// Bouton « Enregistrer » (Heures & Factures et Révision). La sauvegarde
+// automatique tourne déjà aux 3 s; ce bouton écrit TOUT DE SUITE, sans le délai
+// de 400 ms de persister(), pour que l'employé qui ferme juste après soit sûr.
+function sauvegarder(bouton){
   try{
-    stockerSemCourante(); // inclure la semaine en cours dans sems
-    const e={ts:Date.now(),empNum:gv('emp-num'),empCie:gv('emp-cie'),empPrenom:gv('emp-prenom'),empNom:gv('emp-nom'),empGrp:gv('emp-grp'),empBon:gv('emp-bon'),empGV:gv('emp-gv'),offS,semaine:weekKey(),stp,sems,telec:document.getElementById('ttog').checked,telval:gv('tval')};
-    const s=JSON.stringify(e);
+    if(!__restaurationFaite)return; // jamais écraser un brouillon pas encore relu
+    const s=instantane();
     stSet(SAVE_KEY,s); __dernierEtat=s;
-    const btn=document.querySelector('.bsave');
+    if(!window.__figer){
+      clearTimeout(__saveTimer);
+      if(IS_ELECTRON)window.kiloheureAPI.saveAll(JSON.stringify(__store)).catch(()=>{});
+      else idbEcrire({...__store});
+    }
+    const btn=(bouton&&bouton.classList&&bouton.classList.contains('bsave'))?bouton:document.querySelector('.bsave');
     if(btn){const sub=btn.querySelector('.exp-sub'),lbl=btn.querySelector('.exp-lbl'),os=sub.textContent,ol=lbl.textContent;lbl.textContent='Enregistr\u00e9!';sub.textContent=new Date().toLocaleTimeString('fr-CA');btn.style.background='#0d5c2e';setTimeout(()=>{lbl.textContent=ol;sub.textContent=os;btn.style.background='';},3000);}
   }catch(e){alert('Erreur lors de l\'enregistrement.');}
 }
@@ -3371,7 +4707,7 @@ function chargerSauvegarde(){
     Object.values(sems).forEach(s=>{
       Object.values(s.entr||{}).forEach(rows=>{
         (rows||[]).forEach(e=>{
-          if(e.ci>=CODES_BASE){e.ci=ciActivite(e.act);return;}
+          if(e.ci>=CODES_BASE){e.ci=ciActivite(e.act,e.actLbl);return;}
           const cd=CODES[e.ci];
           if(cd&&e.act!==cd.act){e.act=cd.act;e.grp=cd.grp;e.prime=cd.prime||'';}
         });
@@ -3410,9 +4746,16 @@ function chargerSauvegarde(){
 }
 
 // ── Tom Select ────────────────────────────────────────────────────────────────
+// Téléphone (écran tactile, hors Electron) : pas de Tom Select. Sa case de
+// recherche ouvrait le clavier à chaque toucher d'un menu (Compagnie, Métier,
+// Projet, Activité…) et laissait taper du texte dans une liste fermée. La liste
+// native du téléphone s'ouvre sans clavier (demande de Gabriel, 6 déc 2026).
+const TACTILE=!IS_ELECTRON&&!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
 function initTS(){
   document.querySelectorAll('select:not(.ts-hidden-accessible)').forEach(sel=>{
     if(sel.tomselect)return;
+    if(TACTILE){sel.classList.add('sel-natif');return;}
+    if(sel.dataset.sansTs)return; // menu rempli après coup (ex. années du tableau de bord) : Tom Select ne verrait pas ses options
     const oc=sel.getAttribute('onchange')||'';
     // Exclure: Taux (Simple/Demi/Double), select date factures
     if(oc.includes("'taux'"))return;
@@ -3428,12 +4771,18 @@ function ouvrirMenu(){
   document.getElementById('menu-overlay').classList.add('open');
   mnuRefresh();
 }
-function fermerMenu(){document.getElementById('menu-overlay').classList.remove('open');}
+function fermerMenu(){document.getElementById('menu-overlay').classList.remove('open');fermerFenetre('rech');fermerFenetre('bord');}
+function fermerFenetre(n){const o=document.getElementById(n+'-overlay');if(o)o.classList.remove('open');}
+function ouvrirRecherche(){
+  document.getElementById('rech-overlay').classList.add('open');
+  const r=document.getElementById('rech-txt');rechercher(r.value);setTimeout(()=>r.focus(),50);
+}
+function ouvrirBord(){document.getElementById('bord-overlay').classList.add('open');mnuBord();}
 function mnuTab(t){
   document.querySelectorAll('.mnu-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
   document.querySelectorAll('.mnu-sec').forEach(s=>s.classList.toggle('active',s.id==='mnu-'+t));
   if(t==='version')mnuVersions();
-  if(t==='copies')mnuCopies();
+  if(t==='copies'){mnuCopies();mnuCopiesWeb();}
   if(t==='listes')lstRendreTout();
 }
 // ── Options > Listes: ce qu'affichent les menus déroulants ──
@@ -3444,7 +4793,9 @@ const echapHtml=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 const sansDoublon=l=>{const v=new Set();return l.filter(p=>!v.has(p.code)&&v.add(p.code));};
 const LST={
   proj:    {catalogue:()=>projetsCatalogue(), defaut:()=>projParDefaut(), projets:true},
-  act:     {catalogue:activitesCatalogue, defaut:()=>activitesCatalogue().map(c=>c.code), toujours:ACT_TOUJOURS},
+  // 2.19.1 : la liste de Karl (seuls les projets futurs suivent ces coches, voir
+  // filtreActSur), plus les activités ajoutées à la main. Même clé listes().act.
+  act:     {catalogue:activitesKarlCatalogue, defaut:()=>activitesKarlCatalogue().map(c=>c.code), toujours:ACT_TOUJOURS},
   // Activités dont les lignes affichent les boutons de perdiem (voir actPerdiem)
   perdiem: {catalogue:activitesCatalogue, defaut:()=>PERDIEM_DEFAUT.slice()},
   facProj: {catalogue:()=>sansDoublon([...(listes().perso||[]),...PROJETS_FIXES,...PROJETS_MAESTRO]), defaut:()=>PROJETS_FIXES.map(p=>p.code), projets:true},
@@ -3473,12 +4824,34 @@ function lstConstruire(){
         <div class="mnu-lbl" style="margin:0;">${s.titre} <span id="lst-${t}-nb" class="lst-nb"></span></div>
         <div class="lst-actions"><button onclick="lstTout('${t}',true)">Tout</button><button onclick="lstTout('${t}',false)">Aucun</button><button onclick="lstDefaut('${t}')">Par défaut</button></div>
       </div>
+      ${t==='act'?`<div style="font-size:12px;color:var(--gris-mid);line-height:1.45;margin-bottom:6px;">Dans Maestro, le même code
+        ne veut pas dire la même chose d'un projet à l'autre (G1401 = Préparation en chantier en installation, Transformateur de puissance en VPO).
+        Les coches vont donc par <b>famille de projets</b> : décocher une activité la cache dans tous les projets de cette famille, et seulement là.
+        Les projets non relevés (ADMIN, PAIE, G9999, anciens projets) offrent toutes les activités.</div>
+      <div class="mnu-lbl" style="margin:8px 0 4px;">Liste de Karl — projets ouverts après G${DERNIER_PROJET_RELEVE}</div>`:''}
       <input type="text" class="lst-filtre" id="lst-${t}-filtre" placeholder="Rechercher (ex. ${s.exemple})" oninput="lstRendre('${t}')">
       <div class="lst-liste" id="lst-${t}"></div>
+      ${t==='act'?`<div class="lst-entete" style="margin-top:14px;">
+        <div class="mnu-lbl" style="margin:0;">Projets actuels (relevés dans Maestro) <span id="lst-fam-nb" class="lst-nb"></span></div>
+        <div class="lst-actions"><button onclick="lstFamTout(null,true)">Tout</button><button onclick="lstFamTout(null,false)">Aucun</button><button onclick="lstFamDefaut()">Par défaut</button></div>
+      </div>
+      <input type="text" class="lst-filtre" id="lst-fam-filtre" placeholder="Rechercher (ex. Thermographie, G1405, G7195)" oninput="lstRendreFamilles()">
+      <div class="lst-liste lst-fam" id="lst-fam"></div>`:''}
       ${s.ajout&&t==='act'?`<div class="lst-ajout">
         <input type="text" id="lst-act-ajout-code" placeholder="Code d'activité (ex. G3105)" maxlength="12">
         <input type="text" id="lst-act-ajout-lbl" placeholder="Description (ex. Ingénierie)" maxlength="60">
         <button class="btn bgh" onclick="lstAjouterActivite()">Ajouter</button>
+      </div>
+      <div class="mnu-lbl" style="margin:20px 0 4px;">Descriptions par projet <span id="lst-actproj-nb" class="lst-nb"></span></div>
+      <div style="font-size:12px;color:var(--gris-mid);line-height:1.45;margin-bottom:6px;">Dans Maestro, chaque projet a sa propre liste d'activités :
+        le même code peut vouloir dire autre chose (G1403 = Disjoncteur sur un projet, Ingénierie sur un autre).
+        La description inscrite ici remplace celle de la liste, pour ce projet seulement. Maestro reçoit toujours le code.</div>
+      <div class="lst-liste" id="lst-actproj"></div>
+      <div class="lst-ajout">
+        <input type="text" id="lst-ap-proj" placeholder="No projet (ex. G7361)" maxlength="20">
+        <input type="text" id="lst-ap-code" placeholder="Code (ex. G1403)" maxlength="12" style="flex:0 0 110px;">
+        <input type="text" id="lst-ap-lbl" placeholder="Description (ex. Ingénierie)" maxlength="60">
+        <button class="btn bgh" onclick="lstAjouterActProj()">Ajouter</button>
       </div>`:s.ajout?`<div class="lst-ajout">
         <input type="text" id="lst-${t}-ajout-code" placeholder="No projet (ex. G7298)" maxlength="20">
         <input type="text" id="lst-${t}-ajout-lbl" placeholder="Description (optionnel)" maxlength="60">
@@ -3486,7 +4859,104 @@ function lstConstruire(){
       </div>`:''}`;
   });
 }
-function lstRendreTout(){lstConstruire();Object.keys(LST).forEach(lstRendre);}
+function lstRendreTout(){lstConstruire();Object.keys(LST).forEach(lstRendre);lstRendreActProj();lstRendreFamilles();}
+// ── Coches par famille de projets (voir familleProjet, listes().actMasq) ──
+// Familles et couples qui répondent à la recherche (code, description, famille ou
+// numéro d'un projet de la famille)
+function lstFamVus(){
+  const el=document.getElementById('lst-fam-filtre');
+  const f=((el&&el.value)||'').trim().toLowerCase();
+  return famillesCatalogue().map(F=>{
+    if(!f||F.titre.toLowerCase().includes(f)||F.projets.some(p=>p.toLowerCase()===f))return F;
+    return {...F,items:F.items.filter(it=>it.code.toLowerCase().includes(f)||it.desc.toLowerCase().includes(f))};
+  }).filter(F=>F.items.length);
+}
+function lstRendreFamilles(){
+  const el=document.getElementById('lst-fam');if(!el)return;
+  const vus=lstFamVus();
+  const defil=el.scrollTop;setTimeout(()=>{el.scrollTop=defil;},0);
+  let nbTot=0,nbOn=0;
+  famillesCatalogue().forEach(F=>F.items.forEach(it=>{nbTot++;if(!actMasquee(F.fam,it.code,it.desc))nbOn++;}));
+  el.innerHTML=vus.length?vus.map(F=>{
+    const on=F.items.filter(it=>!actMasquee(F.fam,it.code,it.desc)).length;
+    const nbP=F.projets.length;
+    return `<div class="lst-fam-t">
+        <span>${echapHtml(F.titre)}</span>
+        <span class="lst-nb">${nbP>1?nbP+' projets · ':''}${on} sur ${F.items.length}</span>
+        <span class="lst-fam-a"><button data-fam="${echapHtml(F.fam)}" onclick="lstFamTout(this.dataset.fam,true)">Tout</button><button data-fam="${echapHtml(F.fam)}" onclick="lstFamTout(this.dataset.fam,false)">Aucun</button></span>
+      </div>`+F.items.map(it=>`<label class="lst-o">
+        <input type="checkbox" ${actMasquee(F.fam,it.code,it.desc)?'':'checked'}
+          data-fam="${echapHtml(F.fam)}" data-k="${echapHtml(cleAct(it.code,it.desc))}" onchange="lstFamBasculer(this.dataset.fam,this.dataset.k,this.checked)">
+        <span class="lst-t">${echapHtml(it.code+' — '+it.desc)}</span>
+        ${it.projets?`<span class="lst-tag" title="${echapHtml(it.projets.join(', '))}">${it.projets.length<=3?echapHtml(it.projets.join(', ')):it.projets.length+' projets'}</span>`:''}
+      </label>`).join('');
+  }).join(''):'<div class="mnu-vide" style="padding:10px;">Aucun résultat.</div>';
+  const nb=document.getElementById('lst-fam-nb');if(nb)nb.textContent='('+nbOn+' sur '+nbTot+')';
+}
+function lstFamEnregistrer(){
+  const L=listes();
+  Object.keys(L.actMasq||{}).forEach(f=>{if(!L.actMasq[f].length)delete L.actMasq[f];});
+  if(L.actMasq&&!Object.keys(L.actMasq).length)delete L.actMasq;
+  sauverListes();lstRendreFamilles();lstAppliquer();
+}
+function lstFamBasculer(fam,k,on){
+  const L=listes();L.actMasq=L.actMasq||{};
+  const m=new Set(L.actMasq[fam]||[]);
+  if(on)m.delete(k);else m.add(k);
+  L.actMasq[fam]=[...m];
+  lstFamEnregistrer();
+}
+// fam null = toutes les familles affichées par la recherche
+function lstFamTout(fam,on){
+  const L=listes();L.actMasq=L.actMasq||{};
+  lstFamVus().filter(F=>!fam||F.fam===fam).forEach(F=>{
+    const m=new Set(L.actMasq[F.fam]||[]);
+    F.items.forEach(it=>{const k=cleAct(it.code,it.desc);if(on)m.delete(k);else m.add(k);});
+    L.actMasq[F.fam]=[...m];
+  });
+  lstFamEnregistrer();
+}
+function lstFamDefaut(){delete listes().actMasq;lstFamEnregistrer();}
+// Descriptions d'activités par projet (voir descsProjet)
+function lstRendreActProj(){
+  const el=document.getElementById('lst-actproj');if(!el)return;
+  const ap=listes().actProj||{};
+  const items=[];
+  Object.keys(ap).sort().forEach(p=>Object.keys(ap[p]||{}).sort().forEach(code=>items.push({p,code,lbl:ap[p][code]})));
+  el.innerHTML=items.length?items.map(it=>`<div class="lst-o" style="cursor:default;">
+      <span class="lst-tag" style="flex:0 0 96px;">${echapHtml(it.p)}</span>
+      <span class="lst-t">${echapHtml(it.code+' — '+it.lbl)}</span>
+      <button class="lst-sup" title="Retirer cette description" data-p="${echapHtml(it.p)}" data-code="${echapHtml(it.code)}" onclick="lstRetirerActProj(this.dataset.p,this.dataset.code)">×</button>
+    </div>`).join(''):'<div class="mnu-vide" style="padding:10px;">Aucune. Les lignes affichent la description de la liste ci-dessus.</div>';
+  const nb=document.getElementById('lst-actproj-nb');if(nb)nb.textContent=items.length?'('+items.length+')':'';
+}
+function lstAjouterActProj(){
+  const elP=document.getElementById('lst-ap-proj'),elC=document.getElementById('lst-ap-code'),elL=document.getElementById('lst-ap-lbl');
+  const p=normProjDesc(elP.value),code=String(elC.value||'').trim().toUpperCase(),lbl=String(elL.value||'').trim();
+  if(!p||!/^[A-Z0-9 .]+$/.test(p)){alert('Entrez un numéro de projet valide (ex. G7361).');return;}
+  if(!/^[A-Z]?\d{3,6}$/.test(code)){alert("Entrez un code d'activité valide (ex. G1403).");return;}
+  if(!lbl){alert('Entrez la description de cette activité sur ce projet (ex. Ingénierie).');return;}
+  const L=listes();
+  L.actProj=L.actProj||{};
+  L.actProj[p]=Object.assign({},L.actProj[p],{[code]:lbl});
+  ajouterCodeParProjet(code);
+  // Un code coché dans la liste restreinte des types d'activité reste offert
+  if(L.act){const choix=new Set(L.act);choix.add(code);L.act=[...choix];}
+  sauverListes();
+  elC.value='';elL.value=''; // le projet reste : on en ajoute souvent plusieurs d'affilée
+  elC.focus();
+  lstRendreActProj();lstRendre('act');lstRendre('perdiem');
+  lstAppliquer();
+}
+function lstRetirerActProj(p,code){
+  const L=listes();
+  if(!L.actProj||!L.actProj[p])return;
+  delete L.actProj[p][code];
+  if(!Object.keys(L.actProj[p]).length)delete L.actProj[p];
+  sauverListes();
+  lstRendreActProj();lstRendre('act');lstRendre('perdiem');
+  lstAppliquer();
+}
 // Redessiner ce qui est ouvert pour que les menus suivent tout de suite
 function lstAppliquer(){if(stp===3){buildH();rFacts();}}
 function lstRendre(type){
@@ -3494,10 +4964,10 @@ function lstRendre(type){
   const filtre=(document.getElementById('lst-'+type+'-filtre').value||'').trim().toLowerCase();
   const choix=lstChoix(type);
   const perso=new Set((listes().perso||[]).map(p=>p.code));
-  const actPerso=new Set((listes().actPerso||[]).map(a=>a.code));
+  const actPerso=new Set((listes().actPerso||[]).map(a=>a.code+'|'+a.lbl)); // code + description (alias)
   const toujours=LST[type].toujours||[];
   const items=LST[type].catalogue().map(p=>({code:p.code,lbl:p.lbl,
-    perso:LST[type].projets&&perso.has(p.code),actPerso:type==='act'&&actPerso.has(p.code),fixe:toujours.includes(p.code)}));
+    perso:LST[type].projets&&perso.has(p.code),actPerso:type==='act'&&actPerso.has(p.code+'|'+p.lbl),fixe:toujours.includes(p.code)}));
   const vus=items.filter(it=>!filtre||it.lbl.toLowerCase().includes(filtre)||it.code.toLowerCase().includes(filtre));
   const defil=el.scrollTop; // garder la position en cochant au milieu de la liste
   setTimeout(()=>{el.scrollTop=defil;},0);
@@ -3507,7 +4977,7 @@ function lstRendre(type){
       <span class="lst-t">${echapHtml(it.lbl)}</span>
       ${it.fixe?'<span class="lst-tag" title="Requis par la règle des projets PAIE / FORMATION">Toujours offert</span>':''}
       ${it.perso?`<span class="lst-tag">Ajouté</span><button class="lst-sup" title="Retirer ce projet ajouté (heures et factures)" data-code="${echapHtml(it.code)}" onclick="event.preventDefault();lstRetirerPerso(this.dataset.code)">×</button>`:''}
-      ${it.actPerso?`<span class="lst-tag">Ajoutée</span><button class="lst-sup" title="Retirer cette activité ajoutée" data-code="${echapHtml(it.code)}" onclick="event.preventDefault();lstRetirerActivite(this.dataset.code)">×</button>`:''}
+      ${it.actPerso?`<span class="lst-tag">Ajoutée</span><button class="lst-sup" title="Retirer cette activité ajoutée" data-code="${echapHtml(it.code)}" data-lbl="${echapHtml(it.lbl)}" onclick="event.preventDefault();lstRetirerActivite(this.dataset.code,this.dataset.lbl)">×</button>`:''}
     </label>`).join(''):'<div class="mnu-vide" style="padding:10px;">Aucun résultat.</div>';
   const nb=document.getElementById('lst-'+type+'-nb');
   if(nb)nb.textContent='('+items.filter(it=>choix.has(it.code)||it.fixe).length+' sur '+items.length+')';
@@ -3575,11 +5045,15 @@ function lstAjouterActivite(){
   const connu=CODES.find(c=>c.act===code);
   const lbl=desc?code+' — '+desc:(connu?connu.label:code);
   const L=listes();
-  if(!connu||(L.actPerso||[]).some(a=>a.code===code)){
-    L.actPerso=(L.actPerso||[]).filter(a=>a.code!==code);
+  // Un code déjà connu avec une AUTRE description devient un alias (ex. G1403
+  // « Étude court-circuit » à côté de G1403 « Analyse d'huile ») : les deux
+  // s'affichent, Maestro reçoit le même code. Même code + même description :
+  // rien de nouveau, on le coche seulement.
+  const memeLibelle=CODES.some(c=>c.act===code&&c.label===lbl);
+  if(!connu||!memeLibelle){
+    L.actPerso=(L.actPerso||[]).filter(a=>!(a.code===code&&a.lbl===lbl));
     L.actPerso.push({code,lbl});
-    const i=ajouterActiviteCodes(code,lbl);
-    if(i>=CODES_BASE)CODES[i].label=lbl;
+    ajouterActiviteCodes(code,lbl);
   }
   if(L.act){const choix=new Set(L.act);choix.add(code);L.act=[...choix];}
   sauverListes();
@@ -3588,10 +5062,12 @@ function lstAjouterActivite(){
   lstRendre('act');lstRendre('perdiem');
   lstAppliquer();
 }
-function lstRetirerActivite(code){
+function lstRetirerActivite(code,lbl){
   const L=listes();
-  L.actPerso=(L.actPerso||[]).filter(a=>a.code!==code);
-  ['act','perdiem'].forEach(t=>{if(L[t])L[t]=L[t].filter(c=>c!==code);});
+  L.actPerso=(L.actPerso||[]).filter(a=>!(a.code===code&&(!lbl||a.lbl===lbl)));
+  // Le code reste coché s'il est encore offert ailleurs (activité Maestro ou autre alias)
+  const encore=CODES.some((c,i)=>c.act===code&&i<CODES_BASE)||(L.actPerso||[]).some(a=>a.code===code);
+  if(!encore)['act','perdiem'].forEach(t=>{if(L[t])L[t]=L[t].filter(c=>c!==code);});
   sauverListes();lstRendre('act');lstRendre('perdiem');
   lstAppliquer();
 }
@@ -3767,6 +5243,16 @@ function fusionnerSauvegarde(localStore,doc,choix){
     if(k===SAUV_KEY||/^store_|_secours_/.test(k))return;
     if(store[k]===undefined||store[k]===null||store[k]==='')store[k]=doc.store[k];
   });
+  // Banque d'heures (2.18): retraits réunis par id; solde de départ de l'appareil, sinon du fichier
+  try{
+    const bL=JSON.parse(store[BANQUE_KEY]||'null'), bF=JSON.parse(doc.store[BANQUE_KEY]||'null');
+    if(bL&&bF&&bL!==bF){
+      const ids=new Set((bL.retraits||[]).map(r=>r.id));
+      bL.retraits=(bL.retraits||[]).concat((bF.retraits||[]).filter(r=>!ids.has(r.id)));
+      if(!bL.depart&&bF.depart)bL.depart=bF.depart;
+      store[BANQUE_KEY]=JSON.stringify(bL);
+    }
+  }catch(e){}
   // Projets ajoutés à la main (Options > Listes): réunis
   try{
     const ll=JSON.parse(localStore[LISTES_KEY]||'{}'),lf=JSON.parse(doc.store[LISTES_KEY]||'{}');
@@ -3775,7 +5261,13 @@ function fusionnerSauvegarde(localStore,doc,choix){
     const actPerso=[...(ll.actPerso||[])];(lf.actPerso||[]).forEach(a=>{if(!actPerso.some(x=>x.code===a.code))actPerso.push(a);});
     if(perso.length)ll.perso=perso;
     if(actPerso.length)ll.actPerso=actPerso;
-    if(perso.length||actPerso.length)store[LISTES_KEY]=JSON.stringify(ll);
+    // Descriptions par projet: réunies, celles de cet appareil gagnent
+    const actProj={};
+    [lf.actProj||{},ll.actProj||{}].forEach(src=>Object.keys(src).forEach(p=>{actProj[p]=Object.assign(actProj[p]||{},src[p]);}));
+    if(Object.keys(actProj).length)ll.actProj=actProj;
+    // Activités masquées par famille : celles de cet appareil, sinon celles du fichier
+    if(!ll.actMasq&&lf.actMasq)ll.actMasq=lf.actMasq;
+    if(perso.length||actPerso.length||ll.actProj||ll.actMasq)store[LISTES_KEY]=JSON.stringify(ll);
   }catch(e){}
   // Registre KM manuel: trajets réunis, véhicule de cet appareil gardé
   try{
@@ -3784,6 +5276,10 @@ function fusionnerSauvegarde(localStore,doc,choix){
       const vus=new Set((rl.entrees||[]).map(e=>JSON.stringify(e)));
       (rf.entrees||[]).forEach(e=>{if(!vus.has(JSON.stringify(e)))(rl.entrees=rl.entrees||[]).push(e);});
       rl.annees={...(rf.annees||{}),...(rl.annees||{})};
+      // Véhicules et relevés d'odomètre (2.15) : réunis par id, ceux de l'appareil gagnent
+      const unir=(a,b)=>{const ids=new Set((a||[]).map(x=>String(x.id)));return [...(a||[]),...(b||[]).filter(x=>!ids.has(String(x.id)))];};
+      if(rf.vehicules||rl.vehicules)rl.vehicules=unir(rl.vehicules,rf.vehicules);
+      if(rf.releves||rl.releves)rl.releves=unir(rl.releves,rf.releves);
       store[RK_KEY]=JSON.stringify(rl);
     }
   }catch(e){}
@@ -3801,9 +5297,13 @@ function dialogue(titre,html,boutons){
     fond.addEventListener('click',ev=>{
       const b=ev.target.closest('[data-i]');if(!b)return;
       const choix={};fond.querySelectorAll('input[type=radio]:checked').forEach(r=>{choix[r.name]=r.value;});
+      // Champs texte ou nombre nommés (ex. km de la ligne d'heures)
+      fond.querySelectorAll('input[name]:not([type=radio]):not([type=checkbox])').forEach(c=>{choix[c.name]=c.value;});
       fond.remove();res({valeur:boutons[+b.dataset.i].valeur,choix});
     });
     document.body.appendChild(fond);
+    // Champ marqué autofocus (ex. km de la voiture) : prêt à taper, le pavé numérique s'ouvre
+    const af=fond.querySelector('[autofocus]');if(af)setTimeout(()=>{try{af.focus();}catch(e){}},50);
   });
 }
 
@@ -3896,6 +5396,7 @@ async function restaurerCopie(nom){
 // ── Options > Version: passer d'une version à une autre (voir main.js) ──
 async function mnuVersions(){
   const el=document.getElementById('mnu-ver-list');
+  if(!el)return; // onglet Version retiré (6 déc 2026)
   if(!IS_ELECTRON||!window.kiloheureAPI.versionsListe){el.innerHTML='<div class="mnu-vide">Disponible dans la version Desktop seulement.</div>';return;}
   let r;
   try{r=await window.kiloheureAPI.versionsListe();}catch(e){el.innerHTML='<div class="mnu-vide">Liste des versions indisponible.</div>';return;}
@@ -3929,6 +5430,7 @@ function utiliserVersion(id,dejaConfirme){
 }
 function mnuRefresh(){
   dnChargerCle();
+  majSaisieOptions();
   const rkt=document.getElementById('rk-tog'); if(rkt)rkt.checked=rkActif();
   // Thème
   const dark=document.body.classList.contains('dark');
@@ -4037,8 +5539,215 @@ function ouvrirSemaine(wk){
   go(3);
 }
 
+// ══ RECHERCHE DANS L'HISTORIQUE (6 déc 2026) ═════════════════════════════════
+// Toutes les semaines (sems) + le registre KM. Recherche sans accents ni casse.
+const sansAccent=s=>String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function rechercherDonnees(q){
+  const mots=sansAccent(q).split(/\s+/).filter(Boolean);
+  if(!mots.length)return [];
+  stockerSemCourante();
+  const ok=txt=>{const t=sansAccent(txt);return mots.every(m=>t.includes(m));};
+  const res=[];
+  Object.entries(sems).forEach(([wk,s])=>{
+    if(!s)return;
+    Object.entries(s.entr||{}).forEach(([k,l])=>(l||[]).forEach(e=>{
+      const h=hCalc(e.deb,e.fin);
+      const txt=[normProj(e.proj),e.act,e.actLbl,e.com,e.taux].join(' ');
+      if(h&&ok(txt))res.push({wk,date:k,type:'Heures',titre:`${normProj(e.proj)||'—'} · ${e.act||''} · ${e.deb}-${e.fin} (${h.toFixed(2)} h)`,sous:e.com||''});
+    }));
+    (s.facts||[]).forEach(f=>{
+      const m=(parseFloat(f.mont)||0).toFixed(2);
+      const txt=[f.four,f.desc,f.noF,f.prime,normProj(f.proj),f.act,f.justif,m,m.replace('.',','),f.isKm?'km kilometres':'facture depense'].join(' ');
+      if(ok(txt))res.push({wk,date:f.date,type:f.isKm?'KM':'Facture',titre:f.isKm?`${m} km · ${f.desc||''}`:`${f.four||f.prime||'Dépense'} · ${m} $${f.noF?' · #'+f.noF:''}`,sous:[normProj(f.proj),f.desc].filter(Boolean).join(' — ')});
+    });
+  });
+  (registre.entrees||[]).forEach(e=>{
+    const txt=[e.desc,e.note,e.km,e.type==='pro'?'professionnel':'personnel','trajet registre'].join(' ');
+    if(ok(txt))res.push({wk:rkSemaineDe(e.date),date:e.date,type:'Trajet',titre:`${e.km} km ${e.type==='pro'?'pro':'perso'} · ${e.desc||''}`,sous:e.note||''});
+  });
+  return res.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+}
+function rechercher(q){
+  const el=document.getElementById('rech-res'); if(!el)return;
+  if(!String(q||'').trim()){el.innerHTML='';return;}
+  const r=rechercherDonnees(q);
+  if(!r.length){el.innerHTML='<div class="mnu-vide">Aucun résultat.</div>';return;}
+  el.innerHTML=`<div style="font-size:12px;color:var(--gris-mid);margin-bottom:6px;">${r.length} résultat(s)${r.length>150?' — les 150 plus récents':''}</div>`+
+    r.slice(0,150).map(x=>`<div class="mnu-item rech-item" onclick="ouvrirSemaine('${x.wk}')" title="Ouvrir la semaine du ${x.wk}">
+      <div class="mi-main"><span class="rech-type rech-${sansAccent(x.type)}">${x.type}</span> ${x.date} — ${echapHtml(x.titre)}
+        ${x.sous?`<div class="mi-sub">${echapHtml(x.sous)}</div>`:''}</div></div>`).join('');
+}
+
+// ══ TABLEAU DE BORD (6 déc 2026) ═════════════════════════════════════════════
+// Cumuls de l'année, toutes semaines confondues. Les montants de perdiem sont
+// ceux de REPAS_INFO (non confirmés par la paie) : affichés comme estimation.
+const TAUX_KM_PERSO=0.30; // $/km, déjà utilisé pour les km perso en véhicule de compagnie
+function statsAnnee(an){
+  stockerSemCourante();
+  const st={heures:0,simple:0,demi:0,double:0,banque:0,jours:new Set(),repas:{dej:0,din:0,sou:0,jou:0,peloi:0},
+    parMois:Array.from({length:12},()=>({h:0,perdiem:0,dep:0})),depenses:0,nbDep:0,semEnvoyees:0,semAvecHeures:0,kmDnPerso:0,kmDnPro:0};
+  Object.entries(sems).forEach(([wk,s])=>{
+    if(!s)return;
+    let aH=false;
+    Object.entries(s.entr||{}).forEach(([k,l])=>{
+      if(String(k).slice(0,4)!==an)return;
+      const mo=+String(k).slice(5,7)-1;
+      (l||[]).forEach(e=>{
+        const h=hCalc(e.deb,e.fin); if(!h)return;
+        aH=true; st.heures+=h; st.jours.add(k); st.parMois[mo].h+=h;
+        if(e.bq)st.banque+=h; else if(e.taux==='Demi')st.demi+=h; else if(e.taux==='Double')st.double+=h; else st.simple+=h;
+        const r=e.repas||{};
+        ['dej','din','sou','jou','peloi'].forEach(c=>{if(r[c]){st.repas[c]++;st.parMois[mo].perdiem+=REPAS_INFO[c].mont||0;}});
+      });
+    });
+    (s.facts||[]).forEach(f=>{
+      if(f.isKm||String(f.date).slice(0,4)!==an)return;
+      const m=parseFloat(f.mont)||0; st.depenses+=m; st.nbDep++; st.parMois[+String(f.date).slice(5,7)-1].dep+=m;
+    });
+    (s.kmTrips||[]).forEach(t=>{if(String(t.date).slice(0,4)!==an)return;if(t.type==='Personnel')st.kmDnPerso+=t.km||0;else st.kmDnPro+=t.km||0;});
+    if(String(wk).slice(0,4)===an){if(aH)st.semAvecHeures++;if((s.envois||[]).length)st.semEnvoyees++;}
+  });
+  const rk=(registre.entrees||[]).filter(e=>rkAnneeDe(e.date)===an);
+  st.kmRkPro=rk.filter(e=>e.type==='pro').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+  st.kmRkPerso=rk.filter(e=>e.type==='perso').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+  st.perdiem=st.parMois.reduce((s,m)=>s+m.perdiem,0);
+  return st;
+}
+function mnuBord(){
+  const sel=document.getElementById('bord-an'), el=document.getElementById('bord-contenu'); if(!sel||!el)return;
+  stockerSemCourante();
+  const ans=new Set([String(new Date().getFullYear())]);
+  Object.keys(sems).forEach(k=>ans.add(k.slice(0,4)));
+  (registre.entrees||[]).forEach(e=>ans.add(rkAnneeDe(e.date)));
+  const liste=[...ans].filter(a=>/^\d{4}$/.test(a)).sort().reverse();
+  const an=sel.value&&liste.includes(sel.value)?sel.value:liste[0];
+  sel.innerHTML=liste.map(a=>`<option ${a===an?'selected':''}>${a}</option>`).join('');
+  const s=statsAnnee(an);
+  const kmPerso=s.kmRkPerso+s.kmDnPerso;
+  // Km perso « à ce jour » du véhicule courant (relevés d'odomètre), s'il y en a
+  const aj=registre.vehicules&&registre.vehicules.length?rkPersoAJour(rkVehCourant()):null;
+  const tuile=(v,l,c='')=>`<div class="rtx ${c}"><div class="rtx-val">${v}</div><div class="rtx-lbl">${l}</div></div>`;
+  const moisMax=Math.max(1,...s.parMois.map(m=>m.h));
+  el.innerHTML=`
+    <div class="bord-sec">Heures</div>
+    <div class="recap-taux">${tuile(s.heures.toFixed(1),'heures travaillées','rtx-tot')}${tuile(s.simple.toFixed(1),'Simple')}${tuile(s.demi.toFixed(1),'Demi','rtx-demi')}${tuile(s.double.toFixed(1),'Double','rtx-dbl')}${tuile(s.banque.toFixed(1),'mises en banque','rtx-bq')}</div>
+    <div class="bord-note">${s.jours.size} journée(s) travaillée(s) · ${s.semEnvoyees} semaine(s) envoyée(s) à la paie sur ${s.semAvecHeures} avec des heures.
+      « Mises en banque » = heures <b>déposées</b> en ${an}. Le solde, toutes années confondues, est juste en dessous.</div>
+    <div class="bord-sec">Banque d'heures</div>
+    ${htmlBanque()}
+    <div class="bord-sec">Perdiem (estimation)</div>
+    <div class="recap-taux">${tuile(s.perdiem.toFixed(2)+' $','total estimé','rtx-tot')}${tuile(s.repas.dej,'déjeuners')}${tuile(s.repas.din,'dîners')}${tuile(s.repas.sou,'soupers')}${tuile(s.repas.jou,'journées complètes')}${tuile(s.repas.peloi,'nuits d\'éloignement','rtx-bq')}</div>
+    <div class="bord-note">Montants utilisés : déjeuner 20 $, dîner 23 $, souper 40 $, journée complète ${MONT_JOU} $ (à confirmer avec la paie). L'éloignement est compté en nuits, sans montant.</div>
+    <div class="bord-sec">Dépenses et kilomètres</div>
+    <div class="recap-taux">${tuile(s.depenses.toFixed(2)+' $',s.nbDep+' dépense(s) remboursée(s)')}${tuile((s.kmRkPro+s.kmDnPro).toFixed(0),'km professionnels')}${tuile(kmPerso.toFixed(0),'km personnels','rtx-dbl')}${tuile((kmPerso*TAUX_KM_PERSO).toFixed(2)+' $','avantage estimé (0,30 $/km)','rtx-bq')}</div>
+    <div class="bord-note">Km : registre KM manuel${s.kmDnPerso||s.kmDnPro?' + trajets importés de Driversnote':''}.
+      ${aj?`D'après le dernier relevé d'odomètre (${aj.der.date}), ${rkNomVeh(rkVehCourant())} : <b>${aj.perso.toFixed(0)} km personnels</b> depuis ${rkVehCourant().odoDate||'le départ'}.`:''}
+      L'avantage réel est calculé par la paie; ceci n'est qu'un ordre de grandeur.</div>
+    <div class="bord-sec">Mois par mois</div>
+    ${htmlBordMois(s,an,moisMax)}`;
+}
+// ── Solde de la banque d'heures (2.18) ───────────────────────────────────────
+// KiloHeure ne voit que les dépôts (lignes cochées « Banque »). L'employé donne
+// un solde de départ (ex. celui de son talon de paie, à une date) et note ses
+// retraits; solde = départ + dépôts depuis cette date − retraits depuis.
+// C'est une estimation personnelle : rien n'est envoyé à la paie.
+// Clé du store « kiloheure_banque » = {depart:{date,h}|null, retraits:[{id,date,h,note}]}.
+const BANQUE_KEY='kiloheure_banque';
+function banqueLire(){
+  try{const b=JSON.parse(stGet(BANQUE_KEY)||'null');if(b&&typeof b==='object')return {depart:b.depart||null,retraits:Array.isArray(b.retraits)?b.retraits:[]};}catch(e){}
+  return {depart:null,retraits:[]};
+}
+const banqueEcrire=b=>stSet(BANQUE_KEY,JSON.stringify(b));
+function banqueSolde(){
+  stockerSemCourante();
+  const b=banqueLire(), dep=b.depart&&b.depart.date||'';
+  let depots=0;
+  Object.values(sems).forEach(s=>Object.entries((s&&s.entr)||{}).forEach(([k,l])=>{
+    if(dep&&k<dep)return;
+    (l||[]).forEach(e=>{if(e.bq){const h=hCalc(e.deb,e.fin);if(h)depots+=h;}});
+  }));
+  const retraits=b.retraits.filter(r=>!dep||r.date>=dep).reduce((t,r)=>t+(parseFloat(r.h)||0),0);
+  const depart=b.depart?parseFloat(b.depart.h)||0:0;
+  return {b,depart,depots,retraits,solde:depart+depots-retraits};
+}
+function htmlBanque(){
+  const x=banqueSolde(), b=x.b;
+  const tuile=(v,l,c='')=>`<div class="rtx ${c}"><div class="rtx-val">${v}</div><div class="rtx-lbl">${l}</div></div>`;
+  const auj=fmt(new Date());
+  const liste=b.retraits.slice().sort((p,q)=>q.date.localeCompare(p.date)).map(r=>`<div class="bq-ret"><span>${r.date}</span><span><b>${(parseFloat(r.h)||0).toFixed(2)} h</b></span><span>${echapHtml(r.note||'')}</span>
+      <button type="button" class="btndel" title="Retirer ce retrait" onclick="banqueRetirer(${r.id})">✕</button></div>`).join('');
+  return `<div class="recap-taux">${tuile(x.solde.toFixed(2)+' h','solde estimé','rtx-tot')}${tuile(x.depart.toFixed(2),'solde de départ')}${tuile('+'+x.depots.toFixed(2),'déposées','rtx-bq')}${tuile('−'+x.retraits.toFixed(2),'retirées','rtx-dbl')}</div>
+    <div class="bord-note">${b.depart?`Depuis le solde de départ du <b>${b.depart.date}</b>.`:'Aucun solde de départ : le calcul part de la première semaine saisie dans KiloHeure.'}
+      Estimation personnelle, rien n'est envoyé à la paie; le talon de paie fait foi.</div>
+    <div class="bq-form">
+      <div class="bq-ligne"><span class="bq-tit">Solde de départ</span>
+        <input type="date" id="bq-dep-date" value="${b.depart?b.depart.date:auj}">
+        <input type="text" id="bq-dep-h" inputmode="decimal" placeholder="Heures (ex: 12.5)" value="${b.depart?b.depart.h:''}">
+        <button type="button" class="btn bgh" onclick="banqueDepart()">Enregistrer</button>
+        ${b.depart?'<button type="button" class="btn bgh" onclick="banqueDepart(true)">Effacer</button>':''}</div>
+      <div class="bq-ligne"><span class="bq-tit">Retrait</span>
+        <input type="date" id="bq-ret-date" value="${auj}">
+        <input type="text" id="bq-ret-h" inputmode="decimal" placeholder="Heures (ex: 8)">
+        <input type="text" id="bq-ret-note" placeholder="Note (ex: congé du 24 déc)" maxlength="80">
+        <button type="button" class="btn bgh" onclick="banqueAjouterRetrait()">Ajouter</button></div>
+      ${liste?`<div class="bq-liste">${liste}</div>`:''}
+    </div>`;
+}
+const banqueH=v=>{const n=parseFloat(String(v||'').replace(',','.'));return isFinite(n)?Math.round(n*100)/100:NaN;};
+function banqueDepart(effacer){
+  const b=banqueLire();
+  if(effacer){if(!confirm('Effacer le solde de départ?'))return;b.depart=null;}
+  else{
+    const d=document.getElementById('bq-dep-date').value, h=banqueH(document.getElementById('bq-dep-h').value);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||isNaN(h)){alert('Indiquez une date et un nombre d\'heures (ex: 12.5).');return;}
+    b.depart={date:d,h};
+  }
+  banqueEcrire(b);mnuBord();
+}
+function banqueAjouterRetrait(){
+  const d=document.getElementById('bq-ret-date').value, h=banqueH(document.getElementById('bq-ret-h').value);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||isNaN(h)||h<=0){alert('Indiquez une date et un nombre d\'heures plus grand que 0.');return;}
+  const b=banqueLire();
+  b.retraits.push({id:Date.now(),date:d,h,note:document.getElementById('bq-ret-note').value.trim()});
+  banqueEcrire(b);mnuBord();
+}
+function banqueRetirer(id){
+  const b=banqueLire();
+  b.retraits=b.retraits.filter(r=>r.id!==id);
+  banqueEcrire(b);mnuBord();
+}
+// Section « Mois par mois » (2.18) : titres de colonnes, mois futurs de l'année
+// en cours cachés (sauf s'ils ont déjà des données), ligne de total, et un
+// message clair quand l'année est vide au lieu de 12 lignes de tirets.
+function htmlBordMois(s,an,moisMax){
+  const rien=s.parMois.every(m=>!m.h&&!m.perdiem&&!m.dep);
+  if(rien){
+    const test=typeof CANAL_TEST!=='undefined'&&CANAL_TEST;
+    return `<div class="bm-vide">Aucune heure ni dépense saisie en ${an} sur cet appareil.
+      ${test?'<br>La version TEST garde ses données à part de la version stable : saisissez une semaine ou restaurez une sauvegarde (Options › Sauvegarde) pour voir ce tableau.':'Les mois se rempliront au fil des semaines saisies.'}</div>`;
+  }
+  // Année en cours : jusqu'au mois actuel, ou plus loin si une donnée y est déjà
+  let dernier=11;
+  if(an===String(new Date().getFullYear())){
+    dernier=new Date().getMonth();
+    s.parMois.forEach((m,i)=>{if((m.h||m.perdiem||m.dep)&&i>dernier)dernier=i;});
+  }
+  const mois=s.parMois.slice(0,dernier+1);
+  const tot=mois.reduce((t,m)=>({h:t.h+m.h,perdiem:t.perdiem+m.perdiem,dep:t.dep+m.dep}),{h:0,perdiem:0,dep:0});
+  const argent=v=>v?v.toFixed(0)+' $':'—';
+  const ligne=(nom,m,cls,barre)=>`<div class="bm-l ${cls}"><span class="bm-m">${nom}</span>
+      <span class="bm-barre">${barre?`<span style="width:${(m.h/moisMax*100).toFixed(1)}%"></span>`:''}</span>
+      <span class="bm-v">${m.h?m.h.toFixed(1)+' h':'—'}</span><span class="bm-v2">${argent(m.perdiem)}</span><span class="bm-v2">${argent(m.dep)}</span></div>`;
+  return `<div class="bord-mois">
+    <div class="bm-l bm-tete"><span>Mois</span><span>Heures travaillées</span><span class="bm-v">Heures</span><span class="bm-v2">Perdiem</span><span class="bm-v2">Dépenses</span></div>
+    ${mois.map((m,i)=>ligne(MO[i],m,(m.h||m.perdiem||m.dep)?'':'bm-zero',true)).join('')}
+    ${ligne('Total',tot,'bm-total',false)}
+  </div>
+  ${dernier<11?`<div class="bord-note">Les mois à venir de ${an} s'ajouteront au fil de l'année.</div>`:''}`;
+}
+
 // ══ VÉRIFICATION DE MISE À JOUR ══════════════════════════════════════════════
-const APP_VERSION='2.14.0';
+const APP_VERSION='2.19.2';
 const UPDATE_URL='https://lac-gab.github.io/kiloheure/version.json';
 const DOWNLOAD_URL='https://github.com/lac-Gab/kiloheure/releases/latest';
 function verifierMAJ(){
@@ -4076,6 +5785,16 @@ window.addEventListener('load',async()=>{
     await chargerUrlsPieces();
     document.body.classList.add('web');
     const fp=document.getElementById('ftr-plateforme');if(fp)fp.textContent='Téléphone';
+    // Canal test : bien visible, pour ne jamais confondre avec l'application
+    // stable installée sur le même téléphone (données séparées, voir CANAL_TEST)
+    if(CANAL_TEST){
+      document.title='TEST — '+document.title;
+      if(fp)fp.textContent='Téléphone — VERSION TEST';
+      const bt=document.createElement('div');
+      bt.textContent='VERSION TEST — données séparées de la version stable';
+      bt.style.cssText='position:sticky;top:0;z-index:9999;background:#FFB300;color:#1B2A4A;font-weight:700;text-align:center;padding:4px 8px;font-size:13px;';
+      document.body.prepend(bt);
+    }
     // Fonctions qui demandent l'ordinateur: Driversnote (le navigateur bloque
     // l'appel), versions et copies dans des fichiers (remplacées sur téléphone)
     ['btn-dn-import'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
@@ -4085,6 +5804,8 @@ window.addEventListener('load',async()=>{
       navigator.serviceWorker.register('./sw.js').catch(()=>{});
   }
   rkMajVisibilite();
+  // Tutoriel à la toute première ouverture (une seule fois; Options > Utilisateur pour le revoir)
+  if(!stGet(TUTO_KEY))setTimeout(()=>tutoOuvrir(),500);
   // Sauvegarde automatique: toutes les 3 s si quelque chose a change, et a la fermeture
   setInterval(autoSave,3000);
   window.addEventListener('beforeunload',sauverAvantFermeture);
